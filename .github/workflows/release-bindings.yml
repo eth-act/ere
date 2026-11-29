@@ -2,8 +2,11 @@ name: Release bindings
 
 on:
   pull_request:
-  release:
-    types: [published]
+  workflow_call:
+    inputs:
+      tag_name:
+        required: true
+        type: string
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -70,7 +73,7 @@ jobs:
   upload:
     name: upload-release-assets
     needs: build
-    if: ${{ github.event_name == 'release' }}
+    if: ${{ inputs.tag_name != '' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -83,5 +86,5 @@ jobs:
       - name: Attach artifacts to release
         uses: softprops/action-gh-release@v3
         with:
-          tag_name: ${{ github.event.release.tag_name }}
+          tag_name: ${{ inputs.tag_name }}
           files: artifacts/**/*

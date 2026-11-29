@@ -13,11 +13,13 @@ permissions:
 jobs:
   release-please:
     runs-on: ubuntu-latest
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
     steps:
       - uses: googleapis/release-please-action@v5
         id: release
         with:
-          token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
           target-branch: ${{ github.ref_name }}
 
       - uses: actions/checkout@v7
@@ -43,3 +45,10 @@ jobs:
           git add Cargo.lock
           git commit -m "chore: update Cargo.lock"
           git push
+
+  release-bindings:
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+    uses: ./.github/workflows/release-bindings.yml
+    with:
+      tag_name: ${{ needs.release-please.outputs.tag_name }}

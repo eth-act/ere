@@ -28,7 +28,7 @@ use crate::{baseline::app_exe_commit, error::Error};
 
 /// Width of the stacked main trace at which more internal-recursive layers do not make a proof
 /// smaller.
-pub(crate) const MIN_STACKED_WIDTH: usize = 18;
+const MIN_STACKED_WIDTH: usize = 18;
 
 /// Limit of the internal-recursive layers above the root of the aggregation tree, the value of
 /// [`MAX_ROOT_TRACEGEN_RETRIES`] that the OpenVM SDK uses for the same layers in its EVM prover.
@@ -195,7 +195,7 @@ fn wrap_to_min_stacked_width(
 }
 
 /// Returns the number of columns of the stacked main trace, the first commitment of the proof.
-pub(crate) fn stacked_width(proof: &VmStarkProof) -> usize {
+fn stacked_width(proof: &VmStarkProof) -> usize {
     proof.inner.stacking_proof.stacking_openings[0].len()
 }
 
