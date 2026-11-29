@@ -16,7 +16,7 @@ use openvm_circuit::arch::{
 use openvm_sdk::{
     DeferralSetup, F, SC, StdIn,
     keygen::AppProvingKey,
-    prover::{AggProver, StarkProver},
+    prover::{AggProver, InternalLayerMetadata, StarkProver},
 };
 use openvm_sdk_config::{SdkVmConfig, SdkVmCpuBuilder};
 use openvm_stark_sdk::{
@@ -25,6 +25,16 @@ use openvm_stark_sdk::{
 use openvm_verify_stark_host::VmStarkProof;
 
 use crate::{baseline::app_exe_commit, error::Error};
+
+/// Width of the stacked main trace at which more internal-recursive layers do not make a proof
+/// smaller.
+pub(crate) const MIN_STACKED_WIDTH: usize = 18;
+
+/// Limit of the internal-recursive layers above the root of the aggregation tree, the value of
+/// [`MAX_ROOT_TRACEGEN_RETRIES`] that the OpenVM SDK uses for the same layers in its EVM prover.
+///
+/// [`MAX_ROOT_TRACEGEN_RETRIES`]: https://github.com/openvm-org/openvm/blob/v2.1.0-preview/crates/sdk/src/prover/evm.rs#L88
+const MAX_WRAP_LAYERS: usize = 8;
 
 pub(crate) enum Request {
     Commit(
@@ -141,15 +151,52 @@ fn serve<E, VB>(
                     &agg_prover,
                     &app_exe,
                     |prover| {
-                        let (proof, _) = prover
-                            .prove(stdin, &[])
+                        let continuation_proof = prover
+                            .app_prover
+                            .prove(stdin)
+                            .map_err(|err| Error::Prove(eyre::Report::from(err).into()))?;
+                        let (proof, metadata) = agg_prover
+                            .prove_vm(continuation_proof)
                             .map_err(|err| Error::Prove(err.into()))?;
-                        Ok(proof)
+                        wrap_to_min_stacked_width(&agg_prover, proof, metadata)
                     },
                 ));
             }
         }
     }
+}
+
+/// Wraps `proof`, the root of the aggregation tree, in internal-recursive layers while its stacked
+/// main trace is wider than `MIN_STACKED_WIDTH`, and fails after `MAX_WRAP_LAYERS` layers.
+///
+/// A root with one child needs one layer and a root with more children needs two, while
+/// `StarkProver::prove` always adds one.
+fn wrap_to_min_stacked_width(
+    agg_prover: &AggProver,
+    mut proof: VmStarkProof,
+    mut metadata: InternalLayerMetadata,
+) -> Result<VmStarkProof, Error> {
+    let mut layers = 0;
+    loop {
+        let width = stacked_width(&proof);
+        if width <= MIN_STACKED_WIDTH {
+            return Ok(proof);
+        }
+        if layers == MAX_WRAP_LAYERS {
+            return Err(Error::Prove(
+                eyre::eyre!("stacked width {width} above {MIN_STACKED_WIDTH} after {layers} internal-recursive layers").into(),
+            ));
+        }
+        proof = agg_prover
+            .wrap_proof(proof, &mut metadata)
+            .map_err(|err| Error::Prove(err.into()))?;
+        layers += 1;
+    }
+}
+
+/// Returns the number of columns of the stacked main trace, the first commitment of the proof.
+pub(crate) fn stacked_width(proof: &VmStarkProof) -> usize {
+    proof.inner.stacking_proof.stacking_openings[0].len()
 }
 
 /// Runs `f` on the prover of `app_exe`, which replaces the prover of another program. An error or
