@@ -62,9 +62,6 @@ jobs:
           go-version-file: bindings/golang/go.mod
           cache: false
 
-      - name: Run C binding tests
-        run: cargo test --release -p ere-verifier-c
-
       - name: Build the static library
         run: bash bindings/scripts/build.sh ${{ matrix.target }} libere_verifier_c.tar.gz
 

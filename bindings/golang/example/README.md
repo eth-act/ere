@@ -14,14 +14,14 @@ The archive contains `libere_verifier_c.a` and `ere_verifier.h`.
 
 ## Run against the repository fixtures
 
-For a quick local trial, build the library from source. The build also generates the header under bindings/c/build through the C crate build script. The build produces a static and a shared library side by side, so copy the static library and the header into one directory, then point cgo at it for the header and the linker at it for the library. The fixtures under zkvms/openvm/verifier supply a valid openvm proof.
+For a quick local trial, build the library from source with `bindings/scripts/build.sh`. The script also generates the header under bindings/c/build. Copy the static library and the header into one directory, then point cgo at it for the header and the linker at it for the library. The fixtures under zkvms/openvm/verifier supply a valid openvm proof.
 
 ```bash
-cargo build --release -p ere-verifier-c
-WORKSPACE="$(dirname $(cargo locate-project --message-format plain))"
+WORKSPACE="$(dirname $(cargo locate-project --workspace --message-format plain))"
+bash "$WORKSPACE/bindings/scripts/build.sh" x86_64-unknown-linux-gnu
 
 mkdir -p /tmp/ere-lib
-cp "$WORKSPACE/target/release/libere_verifier_c.a" /tmp/ere-lib/
+cp "$WORKSPACE/target/x86_64-unknown-linux-gnu/release/libere_verifier_c.a" /tmp/ere-lib/
 cp "$WORKSPACE/bindings/c/build/ere_verifier.h" /tmp/ere-lib/
 
 CGO_CFLAGS="-I/tmp/ere-lib" \

@@ -1,21 +1,45 @@
+//! Tests of the C API of `libere_verifier_c`, which `ere-verifier-rust` links.
+
 use core::{
+    ffi::c_void,
     ptr::{NonNull, null, null_mut},
     slice,
 };
 
-use ere_verifier::zkVMKind;
-use ere_verifier_c::{
-    ERE_ERR_BAD_KIND, ERE_ERR_DECODE_PROGRAM_VK, ERE_ERR_DECODE_PROOF, ERE_ERR_NULL_PTR,
-    ERE_ERR_VERIFY, ERE_OK, EreVerifier, ere_bytes_free, ere_verifier_free, ere_verifier_new,
-    ere_verifier_verify, ere_verifier_zkvm_kind,
-};
+use ere_verifier_rust::{Error, ZkVMKind};
+
+unsafe extern "C" {
+    fn ere_verifier_new(
+        zkvm_kind: u32,
+        encoded_program_vk_ptr: *const u8,
+        encoded_program_vk_len: usize,
+        output: *mut *mut c_void,
+    ) -> i32;
+    fn ere_verifier_verify(
+        handle: *const c_void,
+        encoded_proof_ptr: *const u8,
+        encoded_proof_len: usize,
+        public_values_ptr: *mut *mut u8,
+        public_values_len: *mut usize,
+    ) -> i32;
+    fn ere_verifier_zkvm_kind(handle: *const c_void, output: *mut u32) -> i32;
+    fn ere_verifier_free(handle: *mut c_void);
+    fn ere_bytes_free(ptr: *mut u8, len: usize);
+}
+
+const ERE_OK: i32 = 0;
+const ERE_ERR_NULL_PTR: i32 = Error::NullPtr as i32;
+const ERE_ERR_BAD_KIND: i32 = Error::BadKind as i32;
+const ERE_ERR_DECODE_PROGRAM_VK: i32 = Error::DecodeProgramVk as i32;
+const ERE_ERR_DECODE_PROOF: i32 = Error::DecodeProof as i32;
+const ERE_ERR_VERIFY: i32 = Error::Verify as i32;
 
 #[derive(Debug)]
-struct TestWrapper(*mut EreVerifier);
+struct TestWrapper(*mut c_void);
 
 impl TestWrapper {
-    fn new(zkvm_kind: zkVMKind, encoded_program_vk: &[u8]) -> Result<Self, i32> {
-        let mut output: *mut EreVerifier = null_mut();
+    fn new(zkvm_kind: ZkVMKind, encoded_program_vk: &[u8]) -> Result<Self, i32> {
+        let mut output: *mut c_void = null_mut();
         let rc = unsafe {
             ere_verifier_new(
                 zkvm_kind as u32,
@@ -35,12 +59,10 @@ impl TestWrapper {
             })
     }
 
-    fn zkvm_kind(&self) -> Result<zkVMKind, i32> {
+    fn zkvm_kind(&self) -> Result<u32, i32> {
         let mut output: u32 = 0;
-        let rc = unsafe { ere_verifier_zkvm_kind(&*self.0, &mut output) };
-        (rc == ERE_OK)
-            .then(|| zkVMKind::from_u8(output.try_into().unwrap()).unwrap())
-            .ok_or(rc)
+        let rc = unsafe { ere_verifier_zkvm_kind(self.0, &mut output) };
+        (rc == ERE_OK).then_some(output).ok_or(rc)
     }
 
     fn verify(&self, encoded_proof: &[u8]) -> Result<Vec<u8>, i32> {
@@ -48,7 +70,7 @@ impl TestWrapper {
         let mut len: usize = 0;
         let rc = unsafe {
             ere_verifier_verify(
-                &*self.0,
+                self.0,
                 encoded_proof.as_ptr(),
                 encoded_proof.len(),
                 &mut ptr,
@@ -86,28 +108,28 @@ macro_rules! test_verifier {
 
                 #[test]
                 fn test_verifier() {
-                    let verifier = TestWrapper::new(zkVMKind::$zkvm_kind, PROGRAM_VK).unwrap();
+                    let verifier = TestWrapper::new(ZkVMKind::$zkvm_kind, PROGRAM_VK).unwrap();
                     let zkvm_kind = verifier.zkvm_kind().unwrap();
                     let public_values = verifier.verify(PROOF).unwrap();
-                    assert_eq!(zkvm_kind, zkVMKind::$zkvm_kind);
+                    assert_eq!(zkvm_kind, ZkVMKind::$zkvm_kind as u32);
                     assert_eq!(&*public_values, PUBLIC_VALUES);
                 }
 
                 #[test]
                 fn test_invalid_program_vk_decode() {
                     let truncated = &PROGRAM_VK[..PROGRAM_VK.len() - 1];
-                    let err = TestWrapper::new(zkVMKind::$zkvm_kind, truncated).unwrap_err();
+                    let err = TestWrapper::new(ZkVMKind::$zkvm_kind, truncated).unwrap_err();
                     assert_eq!(err, ERE_ERR_DECODE_PROGRAM_VK);
 
                     let mut extended = PROGRAM_VK.to_vec();
                     extended.push(0xFF);
-                    let err = TestWrapper::new(zkVMKind::$zkvm_kind, &extended).unwrap_err();
+                    let err = TestWrapper::new(ZkVMKind::$zkvm_kind, &extended).unwrap_err();
                     assert_eq!(err, ERE_ERR_DECODE_PROGRAM_VK);
                 }
 
                 #[test]
                 fn test_invalid_proof_decode() {
-                    let verifier = TestWrapper::new(zkVMKind::$zkvm_kind, PROGRAM_VK).unwrap();
+                    let verifier = TestWrapper::new(ZkVMKind::$zkvm_kind, PROGRAM_VK).unwrap();
 
                     let truncated = &PROOF[..PROOF.len() - 1];
                     let err = verifier.verify(truncated).unwrap_err();
@@ -122,7 +144,7 @@ macro_rules! test_verifier {
                 #[test]
                 fn test_invalid_proof_verify() {
                     // Proof with byte flipped
-                    let verifier = TestWrapper::new(zkVMKind::$zkvm_kind, PROGRAM_VK).unwrap();
+                    let verifier = TestWrapper::new(ZkVMKind::$zkvm_kind, PROGRAM_VK).unwrap();
                     let proof = proof_with_byte_flipped();
                     let err = verifier.verify(&proof).unwrap_err();
                     assert_eq!(err, ERE_ERR_VERIFY);
@@ -145,7 +167,7 @@ macro_rules! test_verifier {
                         .find_map(|i| {
                             let mut vk = PROGRAM_VK.to_vec();
                             vk[i] ^= 0xFF;
-                            TestWrapper::new(zkVMKind::$zkvm_kind, &vk).ok()
+                            TestWrapper::new(ZkVMKind::$zkvm_kind, &vk).ok()
                         })
                         .unwrap()
                 }

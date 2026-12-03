@@ -75,7 +75,7 @@ This repository contains the following crates:
   - [`ere-verifier-sp1`]
   - [`ere-verifier-zisk`]
 - [`ere-verifier`] - Verifier over all supported zkVMs, which takes a `zkVMKind` and an encoded program VK and proof
-- [`ere-verifier-c`] - C ABI of [`ere-verifier`], with Go and Rust bindings in `bindings/`
+- [`ere-verifier-c`] - C ABI of the verifiers of all zkVMs, with Go and Rust bindings in `bindings/`
 - [`ere-dockerized`] - Docker wrapper that spawns [`ere-server`] containers to run zkVM operations without local SDK installation
 - [`ere-cluster-client-zisk`] - ZisK distributed-cluster client used by [`ere-prover-zisk`] when `ProverResource::Cluster` is selected
 - [`ere-codec`] - Canonical byte codec (`Encode`/`Decode` + macros) shared across crates

@@ -3913,7 +3913,6 @@ name = "ere-verifier-c"
 version = "0.20.4"
 dependencies = [
  "cbindgen",
- "ere-verifier",
  "paste",
 ]
 

@@ -1,4 +1,6 @@
-//! C ABI wrapper around [`ere_verifier::Verifier`].
+//! C ABI of the verifiers of all zkVMs. Each call goes to the C exports of one zkVM verifier,
+//! which `ere_verifier_core::export_c_verifier!` gives. `bindings/scripts/build.sh` links the
+//! dispatcher and the verifier of each zkVM into one static library.
 //!
 //! # Thread safety
 //!
@@ -17,10 +19,8 @@
 
 mod error;
 
-use core::{ptr, slice};
+use core::{ffi::c_void, ptr, slice};
 use std::panic::{AssertUnwindSafe, catch_unwind};
-
-use ere_verifier::{Error, Verifier, zkVMKind};
 
 pub use crate::error::{
     ERE_ERR_BAD_KIND, ERE_ERR_DECODE_PROGRAM_VK, ERE_ERR_DECODE_PROOF, ERE_ERR_INTERNAL,
@@ -29,18 +29,112 @@ pub use crate::error::{
 
 /// Opaque handle to a verifier bound to a program verifying key. Created by
 /// [`ere_verifier_new`] and released by [`ere_verifier_free`].
-pub struct EreVerifier(Verifier);
+pub struct EreVerifier {
+    zkvm_kind: u32,
+    inner: *mut c_void,
+}
+
+// The verifier of each zkVM is `Send + Sync`, and `inner` is a handle of that verifier.
+unsafe impl Send for EreVerifier {}
+unsafe impl Sync for EreVerifier {}
+
+/// Gives the dispatch functions over the C exports of each zkVM, with one row for each zkVM. A row
+/// is the value of `zkvm_kind` and the zkVM name in the export names.
+macro_rules! zkvms {
+    ($($zkvm_kind:literal => $zkvm:ident),* $(,)?) => {
+        paste::paste! {
+            unsafe extern "C" {
+                $(
+                    fn [<ere_verifier_ $zkvm _new>](
+                        encoded_program_vk_ptr: *const u8,
+                        encoded_program_vk_len: usize,
+                        output: *mut *mut c_void,
+                    ) -> i32;
+                    fn [<ere_verifier_ $zkvm _verify>](
+                        handle: *const c_void,
+                        encoded_proof_ptr: *const u8,
+                        encoded_proof_len: usize,
+                        public_values_ptr: *mut *mut u8,
+                        public_values_len: *mut usize,
+                    ) -> i32;
+                    fn [<ere_verifier_ $zkvm _free>](handle: *mut c_void);
+                    fn [<ere_verifier_ $zkvm _bytes_free>](ptr: *mut u8, len: usize);
+                )*
+            }
+
+            fn is_zkvm_kind(zkvm_kind: u32) -> bool {
+                matches!(zkvm_kind, $($zkvm_kind)|*)
+            }
+
+            unsafe fn dispatch_new(
+                zkvm_kind: u32,
+                encoded_program_vk: &[u8],
+                output: *mut *mut c_void,
+            ) -> i32 {
+                let (ptr, len) = (encoded_program_vk.as_ptr(), encoded_program_vk.len());
+                match zkvm_kind {
+                    $($zkvm_kind => unsafe { [<ere_verifier_ $zkvm _new>](ptr, len, output) },)*
+                    _ => unreachable!(),
+                }
+            }
+
+            unsafe fn dispatch_verify(
+                verifier: &EreVerifier,
+                encoded_proof: &[u8],
+                public_values_ptr: *mut *mut u8,
+                public_values_len: *mut usize,
+            ) -> i32 {
+                let (ptr, len) = (encoded_proof.as_ptr(), encoded_proof.len());
+                match verifier.zkvm_kind {
+                    $($zkvm_kind => unsafe {
+                        [<ere_verifier_ $zkvm _verify>](
+                            verifier.inner,
+                            ptr,
+                            len,
+                            public_values_ptr,
+                            public_values_len,
+                        )
+                    },)*
+                    _ => unreachable!(),
+                }
+            }
+
+            unsafe fn dispatch_free(verifier: &EreVerifier) {
+                match verifier.zkvm_kind {
+                    $($zkvm_kind => unsafe { [<ere_verifier_ $zkvm _free>](verifier.inner) },)*
+                    _ => unreachable!(),
+                }
+            }
+
+            unsafe fn dispatch_bytes_free(zkvm_kind: u32, ptr: *mut u8, len: usize) {
+                match zkvm_kind {
+                    $($zkvm_kind => unsafe { [<ere_verifier_ $zkvm _bytes_free>](ptr, len) },)*
+                    _ => unreachable!(),
+                }
+            }
+        }
+    };
+}
+
+// The values are the C ABI of `zkVMKind` in `ere-catalog`.
+zkvms! {
+    0 => openvm,
+    1 => sp1,
+    2 => zisk,
+    3 => lambdavm,
+    4 => pico,
+}
 
 /// Constructs a verifier bound to an encoded program verifying key for the
 /// selected zkVM.
 ///
 /// `zkvm_kind` selects the target zkVM.
 ///
-/// - `0` - [`zkVMKind::OpenVM`]
-/// - `1` - [`zkVMKind::SP1`]
-/// - `2` - [`zkVMKind::Zisk`]
-/// - `3` - [`zkVMKind::LambdaVM`]
-/// - `4` - [`zkVMKind::Pico`]
+/// - `0` - OpenVM
+/// - `1` - SP1
+/// - `2` - ZisK
+/// - `3` - LambdaVM
+/// - `4` - Pico
 ///
 /// On success, writes the new handle into `*output` and returns [`ERE_OK`]. The
 /// caller owns the handle and must release it with [`ere_verifier_free`]. On
@@ -70,24 +164,23 @@ pub unsafe extern "C" fn ere_verifier_new(
         }
         unsafe { *output = ptr::null_mut() };
 
-        let Some(kind) = u8::try_from(zkvm_kind).ok().and_then(zkVMKind::from_u8) else {
+        if !is_zkvm_kind(zkvm_kind) {
             return ERE_ERR_BAD_KIND;
-        };
+        }
         let Some(encoded_program_vk) =
             (unsafe { as_slice(encoded_program_vk_ptr, encoded_program_vk_len) })
         else {
             return ERE_ERR_NULL_PTR;
         };
 
-        match Verifier::new(kind, encoded_program_vk) {
-            Ok(verifier) => {
-                let boxed = Box::new(EreVerifier(verifier));
+        let mut inner = ptr::null_mut();
+        match unsafe { dispatch_new(zkvm_kind, encoded_program_vk, &mut inner) } {
+            ERE_OK => {
+                let boxed = Box::new(EreVerifier { zkvm_kind, inner });
                 unsafe { *output = Box::into_raw(boxed) };
                 ERE_OK
             }
-            Err(Error::DecodeProgramVk(_)) => ERE_ERR_DECODE_PROGRAM_VK,
-            Err(Error::Panic(_)) => ERE_ERR_PANIC,
-            Err(_) => ERE_ERR_INTERNAL,
+            status => status,
         }
     })
 }
@@ -146,14 +239,18 @@ pub unsafe extern "C" fn ere_verifier_verify(
             return ERE_ERR_NULL_PTR;
         };
 
-        let verifier = unsafe { &(*handle).0 };
-        let public_values = match verifier.verify(encoded_proof) {
-            Ok(public_values) => public_values.0,
-            Err(Error::DecodeProof(_)) => return ERE_ERR_DECODE_PROOF,
-            Err(Error::Verification(_)) => return ERE_ERR_VERIFY,
-            Err(Error::Panic(_)) => return ERE_ERR_PANIC,
-            Err(_) => return ERE_ERR_INTERNAL,
-        };
+        let verifier = unsafe { &*handle };
+        let (mut inner_ptr, mut inner_len) = (ptr::null_mut(), 0);
+        let status =
+            unsafe { dispatch_verify(verifier, encoded_proof, &mut inner_ptr, &mut inner_len) };
+        if status != ERE_OK {
+            return status;
+        }
+        // The bytes move to the allocator of this library, so `ere_bytes_free` needs no zkVM kind.
+        let public_values = unsafe { as_slice(inner_ptr, inner_len) }
+            .expect("verifier returns a valid buffer")
+            .to_vec();
+        unsafe { dispatch_bytes_free(verifier.zkvm_kind, inner_ptr, inner_len) };
 
         if !public_values.is_empty() {
             let len = public_values.len();
@@ -186,8 +283,7 @@ pub unsafe extern "C" fn ere_verifier_zkvm_kind(
             return ERE_ERR_NULL_PTR;
         }
 
-        let verifier = unsafe { &(*handle).0 };
-        unsafe { *output = verifier.zkvm_kind().as_u32() };
+        unsafe { *output = (*handle).zkvm_kind };
 
         ERE_OK
     })
@@ -203,7 +299,8 @@ pub unsafe extern "C" fn ere_verifier_zkvm_kind(
 pub unsafe extern "C" fn ere_verifier_free(handle: *mut EreVerifier) {
     guard(|| {
         if !handle.is_null() {
-            drop(unsafe { Box::from_raw(handle) });
+            let verifier = unsafe { Box::from_raw(handle) };
+            unsafe { dispatch_free(&verifier) };
         }
         ERE_OK
     });
@@ -252,15 +349,4 @@ fn guard(body: impl FnOnce() -> i32) -> i32 {
     // Each body clears its outputs before any call that can panic and writes its results last, so a
     // caught panic leaves the outputs of a failure.
     catch_unwind(AssertUnwindSafe(body)).unwrap_or(ERE_ERR_PANIC)
-}
-
-#[cfg(test)]
-mod tests {
-    use crate::{ERE_ERR_PANIC, ERE_OK, guard};
-
-    #[test]
-    fn guard_returns_panic_status() {
-        assert_eq!(guard(|| panic!("verifier panic")), ERE_ERR_PANIC);
-        assert_eq!(guard(|| ERE_OK), ERE_OK);
-    }
 }
