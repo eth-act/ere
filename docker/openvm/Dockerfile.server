@@ -17,9 +17,9 @@ ARG RUSTFLAGS
 # Env variable read by OpenVM crate `openvm-cuda-builder`, comma-separated numeric arch IDs (e.g. "120" or "89,120")
 ARG CUDA_ARCH=120
 
-RUN cargo build --release --package ere-prover-openvm --bin ere-server-openvm --features server${CUDA:+,cuda} \
-    && mkdir bin && mv target/release/ere-server-openvm bin/ere-server \
-    && cargo clean && rm -rf $CARGO_HOME/registry/
+RUN cargo build --release --manifest-path zkvms/openvm/Cargo.toml --package ere-prover-openvm --bin ere-server-openvm --features server${CUDA:+,cuda} \
+    && mkdir bin && mv zkvms/openvm/target/release/ere-server-openvm bin/ere-server \
+    && cargo clean --manifest-path zkvms/openvm/Cargo.toml && rm -rf $CARGO_HOME/registry/
 
 FROM $RUNTIME_IMAGE AS runtime
 FROM $RUNTIME_CUDA_IMAGE AS runtime_cuda

@@ -27,7 +27,7 @@ LIB="libere_verifier_c.a"
 # The zkVM name of each verifier, as the dispatcher table in bindings/c/src/lib.rs
 # names it, and the workspace that builds the verifier.
 VERIFIERS=(
-    "openvm $REPO"
+    "openvm $REPO/zkvms/openvm"
     "sp1 $REPO/zkvms/sp1"
     "zisk $REPO/zkvms/zisk"
     "lambdavm $REPO/zkvms/lambdavm"

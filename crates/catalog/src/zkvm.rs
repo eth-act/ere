@@ -140,7 +140,7 @@ mod tests {
         for (kind, cargo_lock, crate_name, dep_name) in [
             (
                 zkVMKind::OpenVM,
-                "Cargo.lock",
+                "zkvms/openvm/Cargo.lock",
                 "ere-platform-openvm",
                 "openvm",
             ),
