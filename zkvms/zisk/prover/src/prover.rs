@@ -112,6 +112,8 @@ pub(crate) mod tests {
     use zisk_core::STACK_SIZE;
     use zisk_prover_backend::GuestProgram;
     use zisk_rom_setup::{get_assembly_file_paths_from_id, get_elf_data_hash};
+    use zisk_transpiler_common::ZiskTranspiler;
+    use ziskemu::{MEM_WRITE_COST, ROM_READ_COST};
 
     use crate::{
         prover::ZiskProver,
@@ -221,8 +223,13 @@ pub(crate) mod tests {
             profile_root_cost(&profile, "[base]"),
             estimation.cost["base"]
         );
-        // The ROM and RAM init is a part of the `memory` component.
-        assert!(profile_root_cost(&profile, "[init]") < estimation.cost["memory"]);
+        // The steps spend each `memory` cell except the ones of the ROM and RAM init.
+        let rom = ZiskTranspiler::new(&basic_elf()).run().unwrap();
+        assert_eq!(
+            profile_root_cost(&profile, "[init]"),
+            rom.get_rom_init_64bit_words() as u64 * ROM_READ_COST
+                + rom.get_ram_init_64bit_words() as u64 * MEM_WRITE_COST
+        );
         assert!(profile.peak_stack_bytes < STACK_SIZE);
     }
 

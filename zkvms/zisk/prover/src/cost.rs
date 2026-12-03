@@ -4,7 +4,7 @@ use crate::error::EstimateCostError;
 
 mod profile;
 
-pub(crate) use profile::{record_accesses, running_cost, stack_pointer_write};
+pub(crate) use profile::{record_step, running_cost, stack_pointer_write};
 
 const TOTAL: &str = "total";
 

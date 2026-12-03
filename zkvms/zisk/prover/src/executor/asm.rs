@@ -301,8 +301,8 @@ fn make(build_dir: &Path, args: &[String]) -> Result<(), Error> {
     Ok(())
 }
 
-/// Spawns `command` from a thread that lives as long as the process. The service sets
-/// `PR_SET_PDEATHSIG`, which kills it when the spawning thread ends.
+/// Spawns `command` from a thread that lives as long as the process. A service binary in the cache
+/// can set `PR_SET_PDEATHSIG`, which kills it when the spawning thread ends.
 fn spawn(command: Command) -> Result<Child, Error> {
     type Request = (Command, Sender<Result<Child, Error>>);
     static SPAWNER: LazyLock<Sender<Request>> = LazyLock::new(|| {

@@ -22,7 +22,7 @@ use zisk_core::{
     SYS_SIZE, ZiskRom,
 };
 use zisk_transpiler_common::ZiskTranspiler;
-use ziskemu::{Emu, EmuOptions};
+use ziskemu::{Emu, EmuOptions, StatsCosts};
 
 use crate::{
     cost::{self, COMPONENTS},
@@ -174,6 +174,7 @@ impl ZiskSdk {
         );
         let mut running = [0; COMPONENTS.len()];
         let mut memory = PeakMemory::new(RAM_ADDR..RAM_ADDR + RAM_SIZE, &self.non_heap);
+        let mut costs = StatsCosts::new_no_compact();
         let (emu, report) = self.run_with_stats(input, |emu, pc| {
             let instruction = emu.rom.get_instruction(pc);
             let context = &emu.ctx.inst_ctx;
@@ -181,11 +182,18 @@ impl ZiskSdk {
                 .meta_rd
                 .and_then(|rd| RasAction::from_jump(rd, instruction.meta_rs1?));
             // The step ran in the frame that runs before a frame change.
-            cost::record_accesses(&mut memory, call_tree.frame(), instruction, context);
+            cost::record_step(
+                &mut memory,
+                call_tree.frame(),
+                &mut costs,
+                instruction,
+                context,
+                pc,
+            );
             // An odd PC is an internal instruction of the RISC-V instruction that runs.
             // https://github.com/0xPolygonHermez/zisk/blob/v1.4.0-alpha/core/src/zisk_rom.rs#L683-L701
             if action.is_some() || (context.pc % 2 == 0 && !call_tree.contains(context.pc)) {
-                running = cost::running_cost(emu.ctx.stats.get_costs());
+                running = cost::running_cost(&costs);
                 call_tree.charge(&running);
                 // A call writes its return address to `rd`, 8 bytes past a fused `auipc`.
                 // https://github.com/0xPolygonHermez/zisk/blob/v1.4.0-alpha/transpilers/riscv/src/riscv2zisk_context.rs#L1299-L1323
@@ -197,7 +205,7 @@ impl ZiskSdk {
             memory.stack_pointer(context.regs[2], cost::stack_pointer_write(instruction));
         })?;
         // The steps after the last frame change belong to the frame that runs at the end.
-        running = cost::running_cost(emu.ctx.stats.get_costs());
+        running = cost::running_cost(&costs);
         call_tree.charge(&running);
 
         // The report adds `base` and the ROM and RAM init in `memory` to what the steps spend.

@@ -12,13 +12,11 @@
 //! left its `.md5` marker there. `ERE_ZISK_SETUP_ON_INIT` moves this into
 //! construction, so allow for the download time there.
 //!
-//! Set `ZISK_USE_INSTALLED=1`, so the setup and the first execution of a program build its ASM
-//! services from the SDK that [`install_zisk_sdk.sh`] installs. Otherwise, when
-//! `cargo` is on `PATH`, the setup builds them in the cargo checkout of the ZisK
-//! crates.
+//! The first execution of a program, and the setup of the ASM prover, build its ASM services from
+//! the SDK that [`install_zisk_sdk.sh`] installs.
 //!
-//! `preprocess` builds these ASM binaries into the ZisK cache, so the setup reuses them. A guest
-//! too large for the address space of the ASM emulator fails there.
+//! `preprocess` builds these ASM binaries into the ZisK cache, also when `ERE_ZISK_ASM_PROVER` is
+//! not set. A guest too large for the address space of the ASM emulator fails there.
 //!
 //! ## `zkVMProver` requirements
 //!
@@ -59,6 +57,7 @@
 //!   write the memory of its service process, so execute and prove only trusted programs.
 //! - Guest prints do not appear.
 //! - Other targets and guests with the `cycle-scope` feature use the Rust emulator.
+//! - A service that runs a guest stays until the run ends, also after a hard kill of its process.
 //!
 //! Execution, cost estimation, profiling and proving reject a stdin above
 //! `zisk_core::MAX_STDIN_SIZE`, which is 2 GiB - 16 bytes.
@@ -89,12 +88,22 @@
 //! | `[base]` | The `base` component                      |
 //! | `[init]` | The `memory` cost of the ROM and RAM init |
 //!
+//! ## Proving
+//!
+//! A local prove runs the guest on the Rust emulator. `ERE_ZISK_ASM_PROVER` selects the ASM prover,
+//! which is much faster for a long guest and has these limits.
+//!
+//! - A guest that fails in a prove can make each later prove fail until the process restarts.
+//! - Each new program adds its ROM and three ASM services, which stay until the process ends.
+//! - The services share about 17 GB of `/dev/shm`. In Docker, raise the limit with `--shm-size`.
+//!
 //! ## Environment variables
 //!
 //! | Variable                               | Type  | Default        | Description                                            |
 //! | -------------------------------------- | ----- | -------------- | ------------------------------------------------------ |
+//! | `ERE_ZISK_ASM_PROVER`                  | Flag  |                | Prove with the ASM prover, not the Rust emulator       |
 //! | `ERE_ZISK_SETUP_ON_INIT`               | Flag  |                | Setup local prover on `new` and `setup`, not lazily    |
-//! | `ERE_ZISK_UNLOCK_MAPPED_MEMORY`        | Flag  |                | Configure the prover to unlock mapped memory           |
+//! | `ERE_ZISK_UNLOCK_MAPPED_MEMORY`        | Flag  |                | Configure the ASM prover to unlock mapped memory       |
 //! | `ERE_ZISK_MINIMAL_MEMORY`              | Value | `true`         | Configure the prover to use minimal memory             |
 //! | `ERE_ZISK_CPU_MOPS`                    | Flag  |                | Configure the GPU prover to run its planner on the CPU |
 //! | `ERE_ZISK_PACKED`                      | Flag  |                | Configure the prover to use the packed trace layout    |

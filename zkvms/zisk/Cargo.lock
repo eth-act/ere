@@ -1721,7 +1721,7 @@ name = "ere-platform-zisk"
 version = "0.20.4"
 dependencies = [
  "ere-platform-core",
- "ziskos 1.4.0-alpha (registry+https://github.com/rust-lang/crates.io-index)",
+ "ziskos",
 ]
 
 [[package]]
@@ -1775,6 +1775,8 @@ dependencies = [
  "zisk-core",
  "zisk-prover-backend",
  "zisk-rom-setup",
+ "zisk-sm-arith",
+ "zisk-sm-binary",
  "zisk-sm-rom",
  "zisk-transpiler-common",
  "ziskemu",
@@ -1878,7 +1880,7 @@ dependencies = [
  "ere-verifier-core",
  "serde",
  "thiserror 2.0.18",
- "zisk-verifier 1.4.0-alpha (registry+https://github.com/rust-lang/crates.io-index)",
+ "zisk-verifier",
 ]
 
 [[package]]
@@ -7021,7 +7023,8 @@ dependencies = [
 [[package]]
 name = "zisk-asm"
 version = "1.4.0-alpha"
-source = "git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha#fe919f2aa2a897fa885f3b7552f4648f2f4102bd"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "fd9f8babfaba4115fd184bc266780056b503d743210fbfa624fe1df598080bf0"
 dependencies = [
  "zisk-core",
 ]
@@ -7029,7 +7032,8 @@ dependencies = [
 [[package]]
 name = "zisk-asm-runner"
 version = "1.4.0-alpha"
-source = "git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha#fe919f2aa2a897fa885f3b7552f4648f2f4102bd"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4d8fa0abcd0768199f25fd805cbe9423536b74d426e5aa49363c5dbd01a57665"
 dependencies = [
  "anyhow",
  "libc",
@@ -7052,14 +7056,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6d4e9fd62d361e5866ef701425a2ccdaa6bef4389e80941d6ed101d97f21c28c"
 
 [[package]]
-name = "zisk-circuit"
-version = "1.4.0-alpha"
-source = "git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha#fe919f2aa2a897fa885f3b7552f4648f2f4102bd"
-
-[[package]]
 name = "zisk-cluster-common"
 version = "1.4.0-alpha"
-source = "git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha#fe919f2aa2a897fa885f3b7552f4648f2f4102bd"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ec91dfc79a2393a581457f2e8006aef087ba455b8c72933dd4e53bbfb9501b24"
 dependencies = [
  "anyhow",
  "borsh",
@@ -7079,7 +7079,8 @@ dependencies = [
 [[package]]
 name = "zisk-common"
 version = "1.4.0-alpha"
-source = "git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha#fe919f2aa2a897fa885f3b7552f4648f2f4102bd"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c3928b54d51fffd949b020f1ccc09fdd9365418622c3434fcb3723fd4791276b"
 dependencies = [
  "alloy-sol-types",
  "bincode",
@@ -7099,16 +7100,17 @@ dependencies = [
  "tikv-jemallocator",
  "tracing",
  "zisk-core",
- "zisk-definitions 1.4.0-alpha (git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha)",
+ "zisk-definitions",
  "zisk-pil",
- "zisk-stream 1.4.0-alpha (git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha)",
- "zisk-verifier 1.4.0-alpha (git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha)",
+ "zisk-stream",
+ "zisk-verifier",
 ]
 
 [[package]]
 name = "zisk-core"
 version = "1.4.0-alpha"
-source = "git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha#fe919f2aa2a897fa885f3b7552f4648f2f4102bd"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "14057f018b306ab9c5f26fbde48ae5af3c746b702f1430c1c035aea6c9dcfc65"
 dependencies = [
  "elf",
  "paste",
@@ -7116,15 +7118,16 @@ dependencies = [
  "rayon",
  "sha2",
  "tiny-keccak",
- "zisk-definitions 1.4.0-alpha (git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha)",
- "zisk-precomp-helpers 1.4.0-alpha (git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha)",
- "ziskos 1.4.0-alpha (git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha)",
+ "zisk-definitions",
+ "zisk-precomp-helpers",
+ "ziskos",
 ]
 
 [[package]]
 name = "zisk-cuda-build"
 version = "1.4.0-alpha"
-source = "git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha#fe919f2aa2a897fa885f3b7552f4648f2f4102bd"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "935e70d69c5466c87c3e2acbe6cd570d3db53a19bd82cb959c83510cb6be8749"
 
 [[package]]
 name = "zisk-definitions"
@@ -7133,14 +7136,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "73a297ba24eeea9e746b702b0164494180988ba5c92de388b690b80493477b9a"
 
 [[package]]
-name = "zisk-definitions"
-version = "1.4.0-alpha"
-source = "git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha#fe919f2aa2a897fa885f3b7552f4648f2f4102bd"
-
-[[package]]
 name = "zisk-executor"
 version = "1.4.0-alpha"
-source = "git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha#fe919f2aa2a897fa885f3b7552f4648f2f4102bd"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "44188cb15361792e2b6fb9535a2681ef39652cbf0ba0c2b879155e5e825127b2"
 dependencies = [
  "anyhow",
  "arc-swap",
@@ -7185,7 +7184,8 @@ dependencies = [
 [[package]]
 name = "zisk-gpu-witness"
 version = "1.4.0-alpha"
-source = "git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha#fe919f2aa2a897fa885f3b7552f4648f2f4102bd"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7b1f0fdbc058c2edfcf567d8a2bf54b0e222723fd9384f29feba6a589381c5a3"
 dependencies = [
  "paste",
 ]
@@ -7197,14 +7197,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f689ce03d68b1b8782b5bba804856415c9feedd62e6ea55d661e528fd5831e44"
 
 [[package]]
-name = "zisk-lib-c"
-version = "1.4.0-alpha"
-source = "git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha#fe919f2aa2a897fa885f3b7552f4648f2f4102bd"
-
-[[package]]
 name = "zisk-pil"
 version = "1.4.0-alpha"
-source = "git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha#fe919f2aa2a897fa885f3b7552f4648f2f4102bd"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "081a7f375e1f5af1faddc262a1d9af48120d14e7cd33bf79cc4b8fbaff3c7b5e"
 dependencies = [
  "proofman-common",
  "proofman-fields",
@@ -7216,7 +7212,8 @@ dependencies = [
 [[package]]
 name = "zisk-precomp-arith-eq"
 version = "1.4.0-alpha"
-source = "git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha#fe919f2aa2a897fa885f3b7552f4648f2f4102bd"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0c452b581282ba70048b353747a08b8abdeca1e67c48cc9a5dc2b90bea5cb89a"
 dependencies = [
  "ark-bn254",
  "ark-ff 0.5.0",
@@ -7237,16 +7234,17 @@ dependencies = [
  "tracing",
  "zisk-common",
  "zisk-core",
- "zisk-lib-c 1.4.0-alpha (git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha)",
+ "zisk-lib-c",
  "zisk-pil",
  "zisk-precomp-common",
- "zisk-precomp-helpers 1.4.0-alpha (git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha)",
+ "zisk-precomp-helpers",
 ]
 
 [[package]]
 name = "zisk-precomp-arith-eq-384"
 version = "1.4.0-alpha"
-source = "git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha#fe919f2aa2a897fa885f3b7552f4648f2f4102bd"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "be182d2b5eb86c6cad18c61903d54d3a18be43eeec4cc511e29e73c1f5c86ac0"
 dependencies = [
  "ark-bls12-381",
  "ark-ff 0.5.0",
@@ -7266,13 +7264,14 @@ dependencies = [
  "zisk-pil",
  "zisk-precomp-arith-eq",
  "zisk-precomp-common",
- "zisk-precomp-helpers 1.4.0-alpha (git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha)",
+ "zisk-precomp-helpers",
 ]
 
 [[package]]
 name = "zisk-precomp-big-int"
 version = "1.4.0-alpha"
-source = "git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha#fe919f2aa2a897fa885f3b7552f4648f2f4102bd"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "60bc24dc724c19967006f726ab7d05d2896269656324803de701940251973da2"
 dependencies = [
  "pil2-std-lib",
  "proofman-common",
@@ -7282,7 +7281,7 @@ dependencies = [
  "tracing",
  "zisk-common",
  "zisk-core",
- "zisk-lib-c 1.4.0-alpha (git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha)",
+ "zisk-lib-c",
  "zisk-pil",
  "zisk-precomp-common",
 ]
@@ -7290,7 +7289,8 @@ dependencies = [
 [[package]]
 name = "zisk-precomp-blake2"
 version = "1.4.0-alpha"
-source = "git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha#fe919f2aa2a897fa885f3b7552f4648f2f4102bd"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ec4a2badf6f759a62045406f7a5b37f000560ff6649252beaf1e30da7f3e842f"
 dependencies = [
  "pil2-std-lib",
  "proofman-common",
@@ -7307,7 +7307,8 @@ dependencies = [
 [[package]]
 name = "zisk-precomp-blake3"
 version = "1.4.0-alpha"
-source = "git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha#fe919f2aa2a897fa885f3b7552f4648f2f4102bd"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a79a246909436239a8c756d3012cf1156582b34f3224e32a6832bf14a92b89e8"
 dependencies = [
  "pil2-std-lib",
  "proofman-common",
@@ -7324,7 +7325,8 @@ dependencies = [
 [[package]]
 name = "zisk-precomp-common"
 version = "1.4.0-alpha"
-source = "git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha#fe919f2aa2a897fa885f3b7552f4648f2f4102bd"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e5aee7ab722eeb30082d177ff13372d167d0eb2189c8f9259a20c9d989b216a2"
 dependencies = [
  "pil2-std-lib",
  "proofman-fields",
@@ -7338,7 +7340,8 @@ dependencies = [
 [[package]]
 name = "zisk-precomp-dma"
 version = "1.4.0-alpha"
-source = "git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha#fe919f2aa2a897fa885f3b7552f4648f2f4102bd"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6a48d919ce0405a18436d7be2ff60b554565de735d604204c0aa4c034238cb98"
 dependencies = [
  "pil2-std-lib",
  "proofman-common",
@@ -7350,13 +7353,14 @@ dependencies = [
  "zisk-core",
  "zisk-pil",
  "zisk-precomp-common",
- "zisk-precomp-helpers 1.4.0-alpha (git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha)",
+ "zisk-precomp-helpers",
 ]
 
 [[package]]
 name = "zisk-precomp-evm"
 version = "1.4.0-alpha"
-source = "git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha#fe919f2aa2a897fa885f3b7552f4648f2f4102bd"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3ff85622c087b074fc48e2951fd83cb3e94fad86e0f62cd6b64bd2cd32d34957"
 dependencies = [
  "clap",
  "pil2-std-lib",
@@ -7366,7 +7370,7 @@ dependencies = [
  "zisk-core",
  "zisk-pil",
  "zisk-precomp-common",
- "zisk-precomp-helpers 1.4.0-alpha (git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha)",
+ "zisk-precomp-helpers",
 ]
 
 [[package]]
@@ -7384,32 +7388,15 @@ dependencies = [
  "crunchy",
  "num-bigint",
  "num-traits",
- "zisk-circuit 1.4.0-alpha (registry+https://github.com/rust-lang/crates.io-index)",
- "zisk-lib-c 1.4.0-alpha (registry+https://github.com/rust-lang/crates.io-index)",
-]
-
-[[package]]
-name = "zisk-precomp-helpers"
-version = "1.4.0-alpha"
-source = "git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha#fe919f2aa2a897fa885f3b7552f4648f2f4102bd"
-dependencies = [
- "ark-bls12-381",
- "ark-bn254",
- "ark-ff 0.5.0",
- "ark-secp256k1",
- "ark-secp256r1",
- "cfg-if",
- "crunchy",
- "num-bigint",
- "num-traits",
- "zisk-circuit 1.4.0-alpha (git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha)",
- "zisk-lib-c 1.4.0-alpha (git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha)",
+ "zisk-circuit",
+ "zisk-lib-c",
 ]
 
 [[package]]
 name = "zisk-precomp-hints"
 version = "1.4.0-alpha"
-source = "git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha#fe919f2aa2a897fa885f3b7552f4648f2f4102bd"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "399d7a636b308339c47921f2b7035a9ada776454af2bfe5841b9b3c9d5cc478d"
 dependencies = [
  "anyhow",
  "borsh",
@@ -7424,7 +7411,8 @@ dependencies = [
 [[package]]
 name = "zisk-precomp-keccakf"
 version = "1.4.0-alpha"
-source = "git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha#fe919f2aa2a897fa885f3b7552f4648f2f4102bd"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d0da57a1aaaa0f3b92caf68302424f163902a5b77c0438cd90ed7ac17597e2a1"
 dependencies = [
  "pil2-std-lib",
  "proofman-common",
@@ -7439,13 +7427,14 @@ dependencies = [
  "zisk-gpu-witness",
  "zisk-pil",
  "zisk-precomp-common",
- "zisk-precomp-helpers 1.4.0-alpha (git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha)",
+ "zisk-precomp-helpers",
 ]
 
 [[package]]
 name = "zisk-precomp-poseidon"
 version = "1.4.0-alpha"
-source = "git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha#fe919f2aa2a897fa885f3b7552f4648f2f4102bd"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6dd6af22c0d1865e703954de7867533942ddf96d24353b88ade3ca2523c2ae5e"
 dependencies = [
  "paste",
  "pil2-std-lib",
@@ -7458,13 +7447,14 @@ dependencies = [
  "zisk-core",
  "zisk-pil",
  "zisk-precomp-common",
- "zisk-precomp-helpers 1.4.0-alpha (git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha)",
+ "zisk-precomp-helpers",
 ]
 
 [[package]]
 name = "zisk-precomp-sha256f"
 version = "1.4.0-alpha"
-source = "git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha#fe919f2aa2a897fa885f3b7552f4648f2f4102bd"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a5d0485a922c83677b2df6b3b8d5401183f479af503adc3e8b70b0e23c69c0a4"
 dependencies = [
  "pil2-std-lib",
  "proofman-common",
@@ -7481,7 +7471,8 @@ dependencies = [
 [[package]]
 name = "zisk-precomp-twisted-edwards"
 version = "1.4.0-alpha"
-source = "git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha#fe919f2aa2a897fa885f3b7552f4648f2f4102bd"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "71b5373ad387489635c74e36b9af97e366212240be11b86617f84c7c39a2a257"
 dependencies = [
  "ark-bn254",
  "ark-ff 0.5.0",
@@ -7501,13 +7492,14 @@ dependencies = [
  "zisk-pil",
  "zisk-precomp-arith-eq",
  "zisk-precomp-common",
- "zisk-precomp-helpers 1.4.0-alpha (git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha)",
+ "zisk-precomp-helpers",
 ]
 
 [[package]]
 name = "zisk-program-macros"
 version = "1.4.0-alpha"
-source = "git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha#fe919f2aa2a897fa885f3b7552f4648f2f4102bd"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7798343e0098f98debdbbe0874dfdc0eb2983c946c1ccbd43b7f5155fb4adaf7"
 dependencies = [
  "blake3",
  "proc-macro-crate",
@@ -7519,7 +7511,8 @@ dependencies = [
 [[package]]
 name = "zisk-prover-backend"
 version = "1.4.0-alpha"
-source = "git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha#fe919f2aa2a897fa885f3b7552f4648f2f4102bd"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d23ce89c6627ad3d506b60d98b7f9b2e0f14bbaa54ae23159137c7a3abc5bedb"
 dependencies = [
  "alloy-sol-types",
  "anyhow",
@@ -7552,7 +7545,8 @@ dependencies = [
 [[package]]
 name = "zisk-recurser"
 version = "1.4.0-alpha"
-source = "git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha#fe919f2aa2a897fa885f3b7552f4648f2f4102bd"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "eba784def583d95ce27944c79791789ab11067cf6fbb4d481e98fdd98ce518e1"
 dependencies = [
  "anyhow",
  "blake3",
@@ -7568,24 +7562,26 @@ dependencies = [
  "tera",
  "thiserror 2.0.18",
  "tracing",
- "zisk-verifier 1.4.0-alpha (git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha)",
+ "zisk-verifier",
 ]
 
 [[package]]
 name = "zisk-riscv"
 version = "1.4.0-alpha"
-source = "git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha#fe919f2aa2a897fa885f3b7552f4648f2f4102bd"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2f94bc2c456c37f891786f0088f155abd7321810200fa6ac5c590bc1cd6c6f84"
 dependencies = [
  "elf",
  "zisk-asm",
  "zisk-core",
- "zisk-definitions 1.4.0-alpha (git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha)",
+ "zisk-definitions",
 ]
 
 [[package]]
 name = "zisk-rom-setup"
 version = "1.4.0-alpha"
-source = "git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha#fe919f2aa2a897fa885f3b7552f4648f2f4102bd"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "dad2b75491fa5e8b8179ddcbbf3227108186e88601e335bc04bf15fad770e003"
 dependencies = [
  "anyhow",
  "blake3",
@@ -7602,7 +7598,8 @@ dependencies = [
 [[package]]
 name = "zisk-setup"
 version = "1.4.0-alpha"
-source = "git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha#fe919f2aa2a897fa885f3b7552f4648f2f4102bd"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3b29391dfeabf5641d5bdb06a49099269a837e407f0fa07b3b2a4a6b0c4c25f8"
 dependencies = [
  "serde_json",
 ]
@@ -7610,7 +7607,8 @@ dependencies = [
 [[package]]
 name = "zisk-sm-arith"
 version = "1.4.0-alpha"
-source = "git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha#fe919f2aa2a897fa885f3b7552f4648f2f4102bd"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e6386642ac5e4a0fff98d129dd6c4ea7982678cf2260bb6df13866178c9ec2b4"
 dependencies = [
  "pil2-std-lib",
  "proofman-common",
@@ -7627,7 +7625,8 @@ dependencies = [
 [[package]]
 name = "zisk-sm-binary"
 version = "1.4.0-alpha"
-source = "git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha#fe919f2aa2a897fa885f3b7552f4648f2f4102bd"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e83d6de3fa7b2aa1672dd1157772419b6c078c4611ace892ccf8bc7d8081ddab"
 dependencies = [
  "pil2-std-lib",
  "proofman-common",
@@ -7644,7 +7643,8 @@ dependencies = [
 [[package]]
 name = "zisk-sm-frequent-ops"
 version = "1.4.0-alpha"
-source = "git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha#fe919f2aa2a897fa885f3b7552f4648f2f4102bd"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "44c97d2ba166e7aac4dd64ab1c3d80990003f7e348366b12e6dbaf43e21f7e1f"
 dependencies = [
  "clap",
  "proofman-common",
@@ -7656,7 +7656,8 @@ dependencies = [
 [[package]]
 name = "zisk-sm-main"
 version = "1.4.0-alpha"
-source = "git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha#fe919f2aa2a897fa885f3b7552f4648f2f4102bd"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "cc300fafe18a4cc760c57235a5c57ce613af0544cd0a47c89eb4e06f0ae6c746"
 dependencies = [
  "pil2-std-lib",
  "proofman-common",
@@ -7674,7 +7675,8 @@ dependencies = [
 [[package]]
 name = "zisk-sm-mem"
 version = "1.4.0-alpha"
-source = "git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha#fe919f2aa2a897fa885f3b7552f4648f2f4102bd"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b4f61e11972cedd0d370191ba763354768931990eac6d6060d0f7c9bbd939906"
 dependencies = [
  "env",
  "pil2-std-lib",
@@ -7693,7 +7695,8 @@ dependencies = [
 [[package]]
 name = "zisk-sm-mem-common"
 version = "1.4.0-alpha"
-source = "git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha#fe919f2aa2a897fa885f3b7552f4648f2f4102bd"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "41855d81c20f6f093b78ce85a601c12f55aa4b2080ee983751bc746b9244e1ea"
 dependencies = [
  "clap",
  "proofman-fields",
@@ -7708,7 +7711,8 @@ dependencies = [
 [[package]]
 name = "zisk-sm-mem-planner"
 version = "1.4.0-alpha"
-source = "git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha#fe919f2aa2a897fa885f3b7552f4648f2f4102bd"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "543dbeabe52de0d612698e582520779f10912bf7eac9e2c9a36e29fc83a7c9cc"
 dependencies = [
  "proofman-fields",
  "proofman-util",
@@ -7722,7 +7726,8 @@ dependencies = [
 [[package]]
 name = "zisk-sm-rom"
 version = "1.4.0-alpha"
-source = "git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha#fe919f2aa2a897fa885f3b7552f4648f2f4102bd"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7d66e2e91a71d6335b440acb57226b0e35042423e3c922816de099ebe163b56e"
 dependencies = [
  "proofman-common",
  "proofman-fields",
@@ -7744,16 +7749,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ea5e0076f23adb99745d20aa797431d628cfd2f658b65264d31d6ab89a4fbf8c"
 dependencies = [
  "libc",
- "thiserror 2.0.18",
- "tracing",
-]
-
-[[package]]
-name = "zisk-stream"
-version = "1.4.0-alpha"
-source = "git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha#fe919f2aa2a897fa885f3b7552f4648f2f4102bd"
-dependencies = [
- "libc",
  "quinn",
  "rcgen",
  "rustls",
@@ -7765,7 +7760,8 @@ dependencies = [
 [[package]]
 name = "zisk-transpiler-common"
 version = "1.4.0-alpha"
-source = "git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha#fe919f2aa2a897fa885f3b7552f4648f2f4102bd"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "23cbe24dd4a271ae1079bd3f49b2f179efa4a0ce392fc72116ef03329ecd7a97"
 dependencies = [
  "zisk-core",
  "zisk-riscv",
@@ -7775,7 +7771,8 @@ dependencies = [
 [[package]]
 name = "zisk-transpiler-wasm"
 version = "1.4.0-alpha"
-source = "git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha#fe919f2aa2a897fa885f3b7552f4648f2f4102bd"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "17975030003ee959f0a65a15cdcef7c2197691de697995970b1d1b0a72f45468"
 dependencies = [
  "wasmparser",
  "zisk-core",
@@ -7793,15 +7790,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "zisk-verifier"
-version = "1.4.0-alpha"
-source = "git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha#fe919f2aa2a897fa885f3b7552f4648f2f4102bd"
-dependencies = [
- "proofman-fields",
- "proofman-verifier",
-]
-
-[[package]]
 name = "zisk-zkvm-interface"
 version = "1.4.0-alpha"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -7811,17 +7799,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "zisk-zkvm-interface"
-version = "1.4.0-alpha"
-source = "git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha#fe919f2aa2a897fa885f3b7552f4648f2f4102bd"
-dependencies = [
- "bindgen",
-]
-
-[[package]]
 name = "ziskemu"
 version = "1.4.0-alpha"
-source = "git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha#fe919f2aa2a897fa885f3b7552f4648f2f4102bd"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0ea4314df8f893dfbd4a9e8c9f8048060f7aebc586a946875a0e1e707ebf50b8"
 dependencies = [
  "clap",
  "flate2",
@@ -7839,14 +7820,14 @@ dependencies = [
  "zisk-asm",
  "zisk-common",
  "zisk-core",
- "zisk-definitions 1.4.0-alpha (git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha)",
+ "zisk-definitions",
  "zisk-pil",
  "zisk-riscv",
  "zisk-sm-arith",
  "zisk-sm-binary",
  "zisk-sm-mem-common",
  "zisk-transpiler-common",
- "ziskos 1.4.0-alpha (git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha)",
+ "ziskos",
 ]
 
 [[package]]
@@ -7886,58 +7867,19 @@ dependencies = [
  "talc",
  "tiny-keccak",
  "tokio",
- "zisk-definitions 1.4.0-alpha (registry+https://github.com/rust-lang/crates.io-index)",
- "zisk-lib-c 1.4.0-alpha (registry+https://github.com/rust-lang/crates.io-index)",
- "zisk-precomp-helpers 1.4.0-alpha (registry+https://github.com/rust-lang/crates.io-index)",
- "zisk-stream 1.4.0-alpha (registry+https://github.com/rust-lang/crates.io-index)",
- "zisk-verifier 1.4.0-alpha (registry+https://github.com/rust-lang/crates.io-index)",
- "zisk-zkvm-interface 1.4.0-alpha (registry+https://github.com/rust-lang/crates.io-index)",
-]
-
-[[package]]
-name = "ziskos"
-version = "1.4.0-alpha"
-source = "git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha#fe919f2aa2a897fa885f3b7552f4648f2f4102bd"
-dependencies = [
- "anyhow",
- "ark-bn254",
- "ark-ec",
- "ark-ff 0.5.0",
- "ark-serialize 0.5.0",
- "aurora-engine-modexp",
- "bincode",
- "blst",
- "bytes",
- "cfg-if",
- "ctor",
- "getrandom 0.2.17",
- "lazy_static",
- "libc",
- "num-bigint",
- "num-integer",
- "num-traits",
- "once_cell",
- "paste",
- "proofman-fields",
- "rand 0.8.6",
- "ripemd",
- "secp256k1",
- "serde",
- "sha2",
- "tiny-keccak",
- "tokio",
- "zisk-definitions 1.4.0-alpha (git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha)",
- "zisk-lib-c 1.4.0-alpha (git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha)",
- "zisk-precomp-helpers 1.4.0-alpha (git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha)",
- "zisk-stream 1.4.0-alpha (git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha)",
- "zisk-verifier 1.4.0-alpha (git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha)",
- "zisk-zkvm-interface 1.4.0-alpha (git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha)",
+ "zisk-definitions",
+ "zisk-lib-c",
+ "zisk-precomp-helpers",
+ "zisk-stream",
+ "zisk-verifier",
+ "zisk-zkvm-interface",
 ]
 
 [[package]]
 name = "ziskos-hints"
 version = "1.4.0-alpha"
-source = "git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha#fe919f2aa2a897fa885f3b7552f4648f2f4102bd"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "16cb0933b20d3a3bc4246e999821a192ebf650c83540edefa827d2904781850e"
 dependencies = [
  "anyhow",
  "bincode",
@@ -7954,11 +7896,11 @@ dependencies = [
  "serde",
  "sha2",
  "tiny-keccak",
- "zisk-definitions 1.4.0-alpha (git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha)",
- "zisk-lib-c 1.4.0-alpha (git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha)",
- "zisk-precomp-helpers 1.4.0-alpha (git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha)",
- "zisk-verifier 1.4.0-alpha (git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha)",
- "zisk-zkvm-interface 1.4.0-alpha (git+https://github.com/han0110/zisk.git?branch=patch%2Fv1.4.0-alpha)",
+ "zisk-definitions",
+ "zisk-lib-c",
+ "zisk-precomp-helpers",
+ "zisk-verifier",
+ "zisk-zkvm-interface",
 ]
 
 [[package]]
