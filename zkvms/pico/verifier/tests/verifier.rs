@@ -30,29 +30,42 @@ fn test_codec_roundtrip() {
 #[test]
 fn test_invalid_program_vk_decode() {
     let len = PROGRAM_VK.len();
-    for program_vk in [&PROGRAM_VK[..len - 1], &PROGRAM_VK[..12], &[]] {
-        let err = PicoProgramVk::decode_from_slice(program_vk).unwrap_err();
-        assert!(matches!(err, Error::InvalidProgramVkLength { .. }));
-    }
+
+    let truncated = &PROGRAM_VK[..len - 1];
+    let err = PicoProgramVk::decode_from_slice(truncated).unwrap_err();
+    assert!(matches!(
+        err,
+        Error::InvalidProgramVkLength { expected, got } if expected == len && got == len - 1
+    ));
 
     let mut extended = PROGRAM_VK.to_vec();
     extended.push(0xFF);
     let err = PicoProgramVk::decode_from_slice(&extended).unwrap_err();
-    assert!(matches!(err, Error::InvalidProgramVkLength { .. }));
+    assert!(matches!(
+        err,
+        Error::InvalidProgramVkLength { expected, got } if expected == len && got == len + 1
+    ));
 
-    // Limb not less than the KoalaBear modulus
-    let err = PicoProgramVk::decode_from_slice(&[0xFF; 100]).unwrap_err();
+    // Non-canonical field element
+    let mut non_canonical = PROGRAM_VK.to_vec();
+    non_canonical[..4].copy_from_slice(&u32::MAX.to_le_bytes());
+    let err = PicoProgramVk::decode_from_slice(&non_canonical).unwrap_err();
     assert!(matches!(err, Error::NonCanonicalProgramVk));
 }
 
 #[test]
 fn test_invalid_proof_decode() {
     let truncated = &PROOF[..PROOF.len() - 1];
-    PicoProof::decode_from_slice(truncated).unwrap_err();
+    let err = PicoProof::decode_from_slice(truncated).unwrap_err();
+    assert!(matches!(err, DecodeError::UnexpectedEnd { .. }));
 
     let mut extended = PROOF.to_vec();
     extended.push(0xFF);
-    PicoProof::decode_from_slice(&extended).unwrap_err();
+    let err = PicoProof::decode_from_slice(&extended).unwrap_err();
+    assert!(matches!(
+        err,
+        DecodeError::Other("trailing bytes after decoded value")
+    ));
 
     // Length prefix above the size limit
     let mut oversized = (300 * 1024 + 1u64).to_le_bytes().to_vec();
@@ -67,8 +80,7 @@ fn test_invalid_proof_verify() {
     let verifier = PicoVerifier::new(program_vk);
 
     // Unexpected public values
-    let mut proof = PicoProof::decode_from_slice(PROOF).unwrap();
-    proof.committed[0] ^= 0xFF;
+    let proof = proof_with_unexpected_public_values();
     let err = verifier.verify(&proof).unwrap_err();
     assert!(matches!(
         err,
@@ -76,20 +88,32 @@ fn test_invalid_proof_verify() {
     ));
 
     // Invalid envelope
-    let mut proof = PicoProof::decode_from_slice(PROOF).unwrap();
-    let i = proof.envelope.len() / 2;
-    proof.envelope[i] ^= 0xFF;
+    let proof = proof_with_invalid_envelope();
     let err = verifier.verify(&proof).unwrap_err();
     assert!(matches!(err, Error::Verify(_)));
 
     // Unexpected program vk
-    let verifier = verifier_with_unexpected_program_vk();
     let proof = PicoProof::decode_from_slice(PROOF).unwrap();
-    let err = verifier.verify(&proof).unwrap_err();
+    let err = verifier_with_unexpected_program_vk()
+        .verify(&proof)
+        .unwrap_err();
     assert!(matches!(
         err,
         Error::Verify(VerifyError::RiscvVkDigestMismatch { .. })
     ));
+}
+
+fn proof_with_unexpected_public_values() -> PicoProof {
+    let mut proof = PicoProof::decode_from_slice(PROOF).unwrap();
+    proof.committed[0] ^= 0xFF;
+    proof
+}
+
+fn proof_with_invalid_envelope() -> PicoProof {
+    let mut proof = PicoProof::decode_from_slice(PROOF).unwrap();
+    let i = proof.envelope.len() / 2;
+    proof.envelope[i] ^= 0xFF;
+    proof
 }
 
 fn verifier_with_unexpected_program_vk() -> PicoVerifier {

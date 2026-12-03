@@ -18,6 +18,14 @@ fn test_verifier() {
 }
 
 #[test]
+fn test_codec_roundtrip() {
+    let program_vk = LambdaVMProgramVk::decode_from_slice(PROGRAM_VK).unwrap();
+    assert_eq!(program_vk.encode_to_vec().unwrap(), PROGRAM_VK);
+    let proof = LambdaVMProof::decode_from_slice(PROOF).unwrap();
+    assert_eq!(proof.encode_to_vec().unwrap(), PROOF);
+}
+
+#[test]
 fn test_invalid_program_vk_decode() {
     let len = PROGRAM_VK.len();
 
@@ -36,6 +44,7 @@ fn test_invalid_program_vk_decode() {
         Error::InvalidProgramVkLength { expected, got } if expected == len && got == len + 1
     ));
 
+    // Shorter than the length prefix
     let err = LambdaVMProgramVk::decode_from_slice(&PROGRAM_VK[..4]).unwrap_err();
     assert!(matches!(
         err,
@@ -45,6 +54,7 @@ fn test_invalid_program_vk_decode() {
         }
     ));
 
+    // Invalid ELF
     let mut invalid_elf = PROGRAM_VK.to_vec();
     invalid_elf[8] ^= 0xFF;
     let err = LambdaVMProgramVk::decode_from_slice(&invalid_elf).unwrap_err();
@@ -61,6 +71,12 @@ fn test_invalid_proof_decode() {
     extended.push(0xFF);
     let err = LambdaVMProof::decode_from_slice(&extended).unwrap_err();
     assert!(matches!(err, Error::DecodeProof(_)));
+
+    // Proof above the size limit
+    let mut oversized = PROOF.to_vec();
+    oversized.resize(64 * 1024 * 1024 + 1, 0);
+    let err = LambdaVMProof::decode_from_slice(&oversized).unwrap_err();
+    assert!(matches!(err, Error::DecodeLimitExceeded { .. }));
 }
 
 #[test]
@@ -79,10 +95,22 @@ fn test_invalid_proof_verify() {
     assert!(matches!(err, Error::InvalidProof));
 
     // Unexpected program vk
-    let verifier = verifier_with_unexpected_program_vk();
     let proof = LambdaVMProof::decode_from_slice(PROOF).unwrap();
-    let err = verifier.verify(&proof).unwrap_err();
+    let err = verifier_with_unexpected_program_vk()
+        .verify(&proof)
+        .unwrap_err();
     assert!(matches!(err, Error::InvalidProof));
+}
+
+// FIXME: Do we need to restrict proof to be non-malleable?
+#[test]
+fn test_malleable_proof() {
+    let bytes = proof_bytes_with_aliased_field_element();
+    let proof = LambdaVMProof::decode_from_slice(&bytes).unwrap();
+    let program_vk = Decode::decode_from_slice(PROGRAM_VK).unwrap();
+    let verifier = LambdaVMVerifier::new(program_vk);
+    let public_values = verifier.verify(&proof).unwrap();
+    assert_eq!(&*public_values, PUBLIC_VALUES);
 }
 
 fn proof_with_unexpected_public_values() -> LambdaVMProof {
@@ -104,17 +132,6 @@ fn verifier_with_unexpected_program_vk() -> LambdaVMVerifier {
     let i = program_vk.0.len() / 2;
     program_vk.0[i] ^= 0xFF;
     LambdaVMVerifier::new(program_vk)
-}
-
-// FIXME: Do we need to restrict proof to be non-malleable?
-#[test]
-fn test_malleable_proof() {
-    let bytes = proof_bytes_with_aliased_field_element();
-    let proof = LambdaVMProof::decode_from_slice(&bytes).unwrap();
-    let program_vk = Decode::decode_from_slice(PROGRAM_VK).unwrap();
-    let verifier = LambdaVMVerifier::new(program_vk);
-    let public_values = verifier.verify(&proof).unwrap();
-    assert_eq!(&*public_values, PUBLIC_VALUES);
 }
 
 fn proof_bytes_with_aliased_field_element() -> Vec<u8> {

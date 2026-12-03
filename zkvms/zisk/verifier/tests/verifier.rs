@@ -20,15 +20,22 @@ fn test_verifier() {
 }
 
 #[test]
+fn test_codec_roundtrip() {
+    let program_vk = ZiskProgramVk::decode_from_slice(PROGRAM_VK).unwrap();
+    assert_eq!(program_vk.encode_to_vec().unwrap(), PROGRAM_VK);
+    let proof = ZiskProof::decode_from_slice(PROOF).unwrap();
+    assert_eq!(proof.encode_to_vec().unwrap(), PROOF);
+}
+
+#[test]
 fn test_invalid_program_vk_decode() {
-    let truncated = &PROGRAM_VK[..PROGRAM_VK.len() - 1];
+    let len = PROGRAM_VK.len();
+
+    let truncated = &PROGRAM_VK[..len - 1];
     let err = ZiskProgramVk::decode_from_slice(truncated).unwrap_err();
     assert!(matches!(
         err,
-        Error::InvalidProgramVkLength {
-            expected: 32,
-            got: 31
-        }
+        Error::InvalidProgramVkLength { expected, got } if expected == len && got == len - 1
     ));
 
     let mut extended = PROGRAM_VK.to_vec();
@@ -36,12 +43,10 @@ fn test_invalid_program_vk_decode() {
     let err = ZiskProgramVk::decode_from_slice(&extended).unwrap_err();
     assert!(matches!(
         err,
-        Error::InvalidProgramVkLength {
-            expected: 32,
-            got: 33
-        }
+        Error::InvalidProgramVkLength { expected, got } if expected == len && got == len + 1
     ));
 
+    // Non-canonical field element
     let mut non_canonical = PROGRAM_VK.to_vec();
     non_canonical[..8].copy_from_slice(&u64::MAX.to_le_bytes());
     let err = ZiskProgramVk::decode_from_slice(&non_canonical).unwrap_err();
@@ -84,6 +89,13 @@ fn test_invalid_proof_verify() {
     let err = verifier.verify(&proof).unwrap_err();
     assert!(matches!(err, Error::InvalidProof));
 
+    // Unexpected program vk
+    let proof = ZiskProof::decode_from_slice(PROOF).unwrap();
+    let err = verifier_with_unexpected_program_vk()
+        .verify(&proof)
+        .unwrap_err();
+    assert!(matches!(err, Error::UnexpectedProgramVk { .. }));
+
     // Uncompressed proof
     let mut proof = ZiskProof::decode_from_slice(PROOF).unwrap();
     proof.0.compressed = false;
@@ -118,12 +130,6 @@ fn test_invalid_proof_verify() {
     proof.0.proof[index.unwrap()] += GOLDILOCKS_ORDER;
     let err = verifier.verify(&proof).unwrap_err();
     assert!(matches!(err, Error::InvalidProof));
-
-    // Unexpected program vk
-    let verifier = verifier_with_unexpected_program_vk();
-    let proof = ZiskProof::decode_from_slice(PROOF).unwrap();
-    let err = verifier.verify(&proof).unwrap_err();
-    assert!(matches!(err, Error::UnexpectedProgramVk { .. }));
 }
 
 fn proof_with_unexpected_public_values() -> ZiskProof {

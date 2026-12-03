@@ -19,25 +19,42 @@ const PUBLIC_VALUES: &[u8] = include_bytes!("./fixtures/public_values.bin");
 fn test_verifier() {
     let program_vk = Decode::decode_from_slice(PROGRAM_VK).unwrap();
     let verifier = OpenVMVerifier::new(program_vk);
-    let proof: OpenVMProof = Decode::decode_from_slice(PROOF).unwrap();
-    assert_eq!(proof.encode_to_vec().unwrap(), PROOF);
+    let proof = Decode::decode_from_slice(PROOF).unwrap();
     let public_values = verifier.verify(&proof).unwrap();
     assert_eq!(&*public_values, PUBLIC_VALUES);
 }
 
 #[test]
+fn test_codec_roundtrip() {
+    let program_vk = OpenVMProgramVk::decode_from_slice(PROGRAM_VK).unwrap();
+    assert_eq!(program_vk.encode_to_vec().unwrap(), PROGRAM_VK);
+    let proof = OpenVMProof::decode_from_slice(PROOF).unwrap();
+    assert_eq!(proof.encode_to_vec().unwrap(), PROOF);
+}
+
+#[test]
 fn test_invalid_program_vk_decode() {
-    let truncated = &PROGRAM_VK[..PROGRAM_VK.len() - 1];
+    let len = PROGRAM_VK.len();
+
+    let truncated = &PROGRAM_VK[..len - 1];
     let err = OpenVMProgramVk::decode_from_slice(truncated).unwrap_err();
-    assert!(matches!(err, Error::InvalidProgramVkLength { .. }));
+    assert!(matches!(
+        err,
+        Error::InvalidProgramVkLength { expected, got } if expected == len && got == len - 1
+    ));
 
     let mut extended = PROGRAM_VK.to_vec();
     extended.push(0xFF);
     let err = OpenVMProgramVk::decode_from_slice(&extended).unwrap_err();
-    assert!(matches!(err, Error::InvalidProgramVkLength { .. }));
+    assert!(matches!(
+        err,
+        Error::InvalidProgramVkLength { expected, got } if expected == len && got == len + 1
+    ));
 
-    // Element not less than `F::ORDER_U32`
-    let err = OpenVMProgramVk::decode_from_slice(&[0xFF; 32]).unwrap_err();
+    // Non-canonical field element
+    let mut non_canonical = PROGRAM_VK.to_vec();
+    non_canonical[..4].copy_from_slice(&u32::MAX.to_le_bytes());
+    let err = OpenVMProgramVk::decode_from_slice(&non_canonical).unwrap_err();
     assert!(matches!(err, Error::NonCanonicalProgramVk));
 }
 
@@ -63,6 +80,15 @@ fn test_invalid_proof_decode() {
     let err = OpenVMProof::decode_from_slice(&oversized).unwrap_err();
     assert!(matches!(err, Error::DecodeLimitExceeded { .. }));
 
+    // Non-canonical field element
+    let mut proof = PROOF.to_vec();
+    proof[4..8].copy_from_slice(&u32::MAX.to_le_bytes());
+    let Error::DecodeProof(err) = OpenVMProof::decode_from_slice(&proof).unwrap_err() else {
+        unreachable!()
+    };
+    assert_eq!(err.kind(), io::ErrorKind::Other);
+    assert!(err.to_string().contains("F >= F::ORDER_U32"));
+
     // Unexpected number of AIRs
     let mut proof = PROOF.to_vec();
     proof[4 + 4 * DIGEST_SIZE] += 1;
@@ -86,15 +112,6 @@ fn test_invalid_proof_decode() {
         err.to_string()
             .contains("batch sumcheck_round_polys length")
     );
-
-    // Non-canonical field element
-    let mut proof = PROOF.to_vec();
-    proof[4..8].copy_from_slice(&u32::MAX.to_le_bytes());
-    let Error::DecodeProof(err) = OpenVMProof::decode_from_slice(&proof).unwrap_err() else {
-        unreachable!()
-    };
-    assert_eq!(err.kind(), io::ErrorKind::Other);
-    assert!(err.to_string().contains("F >= F::ORDER_U32"));
 }
 
 #[test]
@@ -119,9 +136,10 @@ fn test_invalid_proof_verify() {
     ));
 
     // Unexpected program vk
-    let verifier = verifier_with_unexpected_program_vk();
     let proof = OpenVMProof::decode_from_slice(PROOF).unwrap();
-    let err = verifier.verify(&proof).unwrap_err();
+    let err = verifier_with_unexpected_program_vk()
+        .verify(&proof)
+        .unwrap_err();
     assert!(matches!(
         err,
         Error::Verify(VerifyStarkError::AppExeCommitMismatch { .. }),
