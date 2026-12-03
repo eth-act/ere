@@ -8,8 +8,8 @@ macro_rules! bench_verifier {
     ($zkvm_kind:ident) => {
         paste::paste! {
             fn [<bench_ $zkvm_kind:lower>](c: &mut Criterion) {
-                const PROGRAM_VK: &[u8] = include_bytes!(concat!("../../", stringify!([<$zkvm_kind:lower>]), "/tests/fixtures/program_vk.bin"));
-                const PROOF: &[u8] = include_bytes!(concat!("../../", stringify!([<$zkvm_kind:lower>]), "/tests/fixtures/proof.bin"));
+                const PROGRAM_VK: &[u8] = include_bytes!(concat!("../../../../zkvms/", stringify!([<$zkvm_kind:lower>]), "/verifier/tests/fixtures/program_vk.bin"));
+                const PROOF: &[u8] = include_bytes!(concat!("../../../../zkvms/", stringify!([<$zkvm_kind:lower>]), "/verifier/tests/fixtures/proof.bin"));
 
                 let verifier = Verifier::new(zkVMKind::$zkvm_kind, PROGRAM_VK).unwrap();
 

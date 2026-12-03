@@ -6,5 +6,5 @@ edition = "2021"
 [workspace]
 
 [dependencies]
-ere-platform-lambdavm = { path = "../../../crates/platform/lambdavm" }
+ere-platform-lambdavm = { path = "../../../zkvms/lambdavm/platform" }
 ere-util-test = { path = "../../../crates/util/test" }

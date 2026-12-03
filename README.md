@@ -94,27 +94,27 @@ This repository contains the following crates:
 [`ere-prover-core`]: https://github.com/eth-act/ere/tree/master/crates/prover/core
 [`ere-platform-core`]: https://github.com/eth-act/ere/tree/master/crates/platform/core
 [`ere-verifier-core`]: https://github.com/eth-act/ere/tree/master/crates/verifier/core
-[`ere-compiler-lambdavm`]: https://github.com/eth-act/ere/tree/master/crates/compiler/lambdavm
-[`ere-compiler-openvm`]: https://github.com/eth-act/ere/tree/master/crates/compiler/openvm
-[`ere-compiler-sp1`]: https://github.com/eth-act/ere/tree/master/crates/compiler/sp1
-[`ere-compiler-zisk`]: https://github.com/eth-act/ere/tree/master/crates/compiler/zisk
-[`ere-cluster-client-zisk`]: https://github.com/eth-act/ere/tree/master/crates/cluster-client/zisk
-[`ere-prover-lambdavm`]: https://github.com/eth-act/ere/tree/master/crates/prover/lambdavm
-[`ere-platform-lambdavm`]: https://github.com/eth-act/ere/tree/master/crates/platform/lambdavm
-[`ere-verifier-lambdavm`]: https://github.com/eth-act/ere/tree/master/crates/verifier/lambdavm
-[`ere-prover-openvm`]: https://github.com/eth-act/ere/tree/master/crates/prover/openvm
-[`ere-platform-openvm`]: https://github.com/eth-act/ere/tree/master/crates/platform/openvm
-[`ere-verifier-openvm`]: https://github.com/eth-act/ere/tree/master/crates/verifier/openvm
-[`ere-compiler-pico`]: https://github.com/eth-act/ere/tree/master/crates/compiler/pico
-[`ere-prover-pico`]: https://github.com/eth-act/ere/tree/master/crates/prover/pico
-[`ere-platform-pico`]: https://github.com/eth-act/ere/tree/master/crates/platform/pico
-[`ere-verifier-pico`]: https://github.com/eth-act/ere/tree/master/crates/verifier/pico
-[`ere-prover-sp1`]: https://github.com/eth-act/ere/tree/master/crates/prover/sp1
-[`ere-platform-sp1`]: https://github.com/eth-act/ere/tree/master/crates/platform/sp1
-[`ere-verifier-sp1`]: https://github.com/eth-act/ere/tree/master/crates/verifier/sp1
-[`ere-prover-zisk`]: https://github.com/eth-act/ere/tree/master/crates/prover/zisk
-[`ere-platform-zisk`]: https://github.com/eth-act/ere/tree/master/crates/platform/zisk
-[`ere-verifier-zisk`]: https://github.com/eth-act/ere/tree/master/crates/verifier/zisk
+[`ere-compiler-lambdavm`]: https://github.com/eth-act/ere/tree/master/zkvms/lambdavm/compiler
+[`ere-compiler-openvm`]: https://github.com/eth-act/ere/tree/master/zkvms/openvm/compiler
+[`ere-compiler-sp1`]: https://github.com/eth-act/ere/tree/master/zkvms/sp1/compiler
+[`ere-compiler-zisk`]: https://github.com/eth-act/ere/tree/master/zkvms/zisk/compiler
+[`ere-cluster-client-zisk`]: https://github.com/eth-act/ere/tree/master/zkvms/zisk/cluster-client
+[`ere-prover-lambdavm`]: https://github.com/eth-act/ere/tree/master/zkvms/lambdavm/prover
+[`ere-platform-lambdavm`]: https://github.com/eth-act/ere/tree/master/zkvms/lambdavm/platform
+[`ere-verifier-lambdavm`]: https://github.com/eth-act/ere/tree/master/zkvms/lambdavm/verifier
+[`ere-prover-openvm`]: https://github.com/eth-act/ere/tree/master/zkvms/openvm/prover
+[`ere-platform-openvm`]: https://github.com/eth-act/ere/tree/master/zkvms/openvm/platform
+[`ere-verifier-openvm`]: https://github.com/eth-act/ere/tree/master/zkvms/openvm/verifier
+[`ere-compiler-pico`]: https://github.com/eth-act/ere/tree/master/zkvms/pico/compiler
+[`ere-prover-pico`]: https://github.com/eth-act/ere/tree/master/zkvms/pico/prover
+[`ere-platform-pico`]: https://github.com/eth-act/ere/tree/master/zkvms/pico/platform
+[`ere-verifier-pico`]: https://github.com/eth-act/ere/tree/master/zkvms/pico/verifier
+[`ere-prover-sp1`]: https://github.com/eth-act/ere/tree/master/zkvms/sp1/prover
+[`ere-platform-sp1`]: https://github.com/eth-act/ere/tree/master/zkvms/sp1/platform
+[`ere-verifier-sp1`]: https://github.com/eth-act/ere/tree/master/zkvms/sp1/verifier
+[`ere-prover-zisk`]: https://github.com/eth-act/ere/tree/master/zkvms/zisk/prover
+[`ere-platform-zisk`]: https://github.com/eth-act/ere/tree/master/zkvms/zisk/platform
+[`ere-verifier-zisk`]: https://github.com/eth-act/ere/tree/master/zkvms/zisk/verifier
 [`ere-verifier`]: https://github.com/eth-act/ere/tree/master/crates/verifier/verifier
 [`ere-verifier-c`]: https://github.com/eth-act/ere/tree/master/bindings/c
 [`ere-dockerized`]: https://github.com/eth-act/ere/tree/master/crates/dockerized
@@ -435,31 +435,33 @@ ere/
 │   ├── catalog/                   # ere-catalog
 │   ├── codec/                     # ere-codec
 │   ├── prover/
-│   │   ├── core/                  # ere-prover-core
-│   │   └── {zkvm}/                # ere-prover-{zkvm}
+│   │   └── core/                  # ere-prover-core
 │   ├── platform/
-│   │   ├── core/                  # ere-platform-core
-│   │   └── {zkvm}/                # ere-platform-{zkvm}
+│   │   └── core/                  # ere-platform-core
 │   ├── verifier/
 │   │   ├── core/                  # ere-verifier-core
-│   │   ├── verifier/              # ere-verifier
-│   │   └── {zkvm}/                # ere-verifier-{zkvm}
+│   │   └── verifier/              # ere-verifier
 │   ├── dockerized/                # ere-dockerized
 │   ├── compiler/
 │   │   ├── cli/                   # ere-compiler
-│   │   ├── core/                  # ere-compiler-core
-│   │   └── {zkvm}/                # ere-compiler-{zkvm}
+│   │   └── core/                  # ere-compiler-core
 │   ├── server/
 │   │   ├── api/                   # ere-server-api
 │   │   ├── cli/                   # ere-server
 │   │   └── client/                # ere-server-client
-│   ├── cluster-client/
-│   │   └── zisk/                  # ere-cluster-client-zisk
 │   └── util/
 │       ├── build/                 # ere-util-build
 │       ├── compile/               # ere-util-compile
 │       ├── test/                  # ere-util-test
 │       └── tokio/                 # ere-util-tokio
+│
+├── zkvms/                         # Rust crates of each zkVM
+│   └── {zkvm}/
+│       ├── compiler/              # ere-compiler-{zkvm}
+│       ├── platform/              # ere-platform-{zkvm}
+│       ├── prover/                # ere-prover-{zkvm}
+│       ├── verifier/              # ere-verifier-{zkvm}
+│       └── cluster-client/        # ere-cluster-client-zisk, ZisK only
 │
 ├── docker/                        # Dockerfile used by ere-dockerized
 │   ├── Dockerfile.base            # ere-base

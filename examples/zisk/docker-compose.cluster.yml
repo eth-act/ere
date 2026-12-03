@@ -1,6 +1,6 @@
 services:
   # Fills the proving key volume once, with the same archive and `.md5` marker
-  # as crates/prover/zisk/src/sdk/proving_key.rs.
+  # as zkvms/zisk/prover/src/sdk/proving_key.rs.
   zisk-proving-key:
     image: ghcr.io/eth-act/ere/ere-server-zisk:latest-cuda
     entrypoint: bash

@@ -3,39 +3,39 @@ members = [
     # Compiler
     "crates/compiler/cli",
     "crates/compiler/core",
-    "crates/compiler/lambdavm",
-    "crates/compiler/openvm",
-    "crates/compiler/pico",
-    "crates/compiler/sp1",
-    "crates/compiler/zisk",
+    "zkvms/lambdavm/compiler",
+    "zkvms/openvm/compiler",
+    "zkvms/pico/compiler",
+    "zkvms/sp1/compiler",
+    "zkvms/zisk/compiler",
     # Platform
     "crates/platform/core",
-    "crates/platform/lambdavm",
-    "crates/platform/openvm",
-    "crates/platform/pico",
-    "crates/platform/sp1",
-    "crates/platform/zisk",
+    "zkvms/lambdavm/platform",
+    "zkvms/openvm/platform",
+    "zkvms/pico/platform",
+    "zkvms/sp1/platform",
+    "zkvms/zisk/platform",
     # Prover
     "crates/prover/core",
-    "crates/prover/lambdavm",
-    "crates/prover/openvm",
-    "crates/prover/pico",
-    "crates/prover/sp1",
-    "crates/prover/zisk",
+    "zkvms/lambdavm/prover",
+    "zkvms/openvm/prover",
+    "zkvms/pico/prover",
+    "zkvms/sp1/prover",
+    "zkvms/zisk/prover",
     # Verifier
     "crates/verifier/verifier",
     "crates/verifier/core",
-    "crates/verifier/lambdavm",
-    "crates/verifier/openvm",
-    "crates/verifier/pico",
-    "crates/verifier/sp1",
-    "crates/verifier/zisk",
+    "zkvms/lambdavm/verifier",
+    "zkvms/openvm/verifier",
+    "zkvms/pico/verifier",
+    "zkvms/sp1/verifier",
+    "zkvms/zisk/verifier",
     # Server
     "crates/server/api",
     "crates/server/cli",
     "crates/server/client",
     # Cluster client
-    "crates/cluster-client/zisk",
+    "zkvms/zisk/cluster-client",
     # Dockerized wrapper
     "crates/dockerized",
     # Verifier bindings
@@ -187,34 +187,34 @@ ziskos = { version = "1.4.0-alpha", default-features = false }
 # Local dependencies
 ere-compiler = { path = "crates/compiler/cli" }
 ere-compiler-core = { path = "crates/compiler/core" }
-ere-compiler-lambdavm = { path = "crates/compiler/lambdavm" }
-ere-compiler-openvm = { path = "crates/compiler/openvm" }
-ere-compiler-pico = { path = "crates/compiler/pico" }
-ere-compiler-sp1 = { path = "crates/compiler/sp1" }
-ere-compiler-zisk = { path = "crates/compiler/zisk" }
+ere-compiler-lambdavm = { path = "zkvms/lambdavm/compiler" }
+ere-compiler-openvm = { path = "zkvms/openvm/compiler" }
+ere-compiler-pico = { path = "zkvms/pico/compiler" }
+ere-compiler-sp1 = { path = "zkvms/sp1/compiler" }
+ere-compiler-zisk = { path = "zkvms/zisk/compiler" }
 ere-platform-core = { path = "crates/platform/core" }
-ere-platform-lambdavm = { path = "crates/platform/lambdavm" }
-ere-platform-openvm = { path = "crates/platform/openvm" }
-ere-platform-pico = { path = "crates/platform/pico" }
-ere-platform-sp1 = { path = "crates/platform/sp1" }
-ere-platform-zisk = { path = "crates/platform/zisk" }
+ere-platform-lambdavm = { path = "zkvms/lambdavm/platform" }
+ere-platform-openvm = { path = "zkvms/openvm/platform" }
+ere-platform-pico = { path = "zkvms/pico/platform" }
+ere-platform-sp1 = { path = "zkvms/sp1/platform" }
+ere-platform-zisk = { path = "zkvms/zisk/platform" }
 ere-prover-core = { path = "crates/prover/core" }
-ere-prover-lambdavm = { path = "crates/prover/lambdavm" }
-ere-prover-openvm = { path = "crates/prover/openvm" }
-ere-prover-pico = { path = "crates/prover/pico" }
-ere-prover-sp1 = { path = "crates/prover/sp1" }
-ere-prover-zisk = { path = "crates/prover/zisk" }
+ere-prover-lambdavm = { path = "zkvms/lambdavm/prover" }
+ere-prover-openvm = { path = "zkvms/openvm/prover" }
+ere-prover-pico = { path = "zkvms/pico/prover" }
+ere-prover-sp1 = { path = "zkvms/sp1/prover" }
+ere-prover-zisk = { path = "zkvms/zisk/prover" }
 ere-verifier = { path = "crates/verifier/verifier" }
 ere-verifier-core = { path = "crates/verifier/core" }
-ere-verifier-lambdavm = { path = "crates/verifier/lambdavm" }
-ere-verifier-openvm = { path = "crates/verifier/openvm" }
-ere-verifier-pico = { path = "crates/verifier/pico" }
-ere-verifier-sp1 = { path = "crates/verifier/sp1" }
-ere-verifier-zisk = { path = "crates/verifier/zisk" }
+ere-verifier-lambdavm = { path = "zkvms/lambdavm/verifier" }
+ere-verifier-openvm = { path = "zkvms/openvm/verifier" }
+ere-verifier-pico = { path = "zkvms/pico/verifier" }
+ere-verifier-sp1 = { path = "zkvms/sp1/verifier" }
+ere-verifier-zisk = { path = "zkvms/zisk/verifier" }
 ere-server = { path = "crates/server/cli" }
 ere-server-api = { path = "crates/server/api" }
 ere-server-client = { path = "crates/server/client" }
-ere-cluster-client-zisk = { path = "crates/cluster-client/zisk" }
+ere-cluster-client-zisk = { path = "zkvms/zisk/cluster-client" }
 ere-dockerized = { path = "crates/dockerized" }
 ere-catalog = { path = "crates/catalog" }
 ere-codec = { path = "crates/codec" }

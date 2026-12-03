@@ -80,9 +80,9 @@ macro_rules! test_verifier {
             mod [<$zkvm_kind:lower>] {
                 use super::*;
 
-                const PROGRAM_VK: &[u8] = include_bytes!(concat!("../../../crates/verifier/", stringify!([<$zkvm_kind:lower>]), "/tests/fixtures/program_vk.bin"));
-                const PROOF: &[u8] = include_bytes!(concat!("../../../crates/verifier/", stringify!([<$zkvm_kind:lower>]), "/tests/fixtures/proof.bin"));
-                const PUBLIC_VALUES: &[u8] = include_bytes!(concat!("../../../crates/verifier/", stringify!([<$zkvm_kind:lower>]), "/tests/fixtures/public_values.bin"));
+                const PROGRAM_VK: &[u8] = include_bytes!(concat!("../../../zkvms/", stringify!([<$zkvm_kind:lower>]), "/verifier/tests/fixtures/program_vk.bin"));
+                const PROOF: &[u8] = include_bytes!(concat!("../../../zkvms/", stringify!([<$zkvm_kind:lower>]), "/verifier/tests/fixtures/proof.bin"));
+                const PUBLIC_VALUES: &[u8] = include_bytes!(concat!("../../../zkvms/", stringify!([<$zkvm_kind:lower>]), "/verifier/tests/fixtures/public_values.bin"));
 
                 #[test]
                 fn test_verifier() {

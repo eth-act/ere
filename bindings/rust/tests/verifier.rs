@@ -3,8 +3,8 @@ use std::{fs, thread};
 use ere_verifier_rust::{Error, Verifier, ZkVMKind};
 
 fn fixture(zkvm: &str, file: &str) -> Vec<u8> {
-    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../crates/verifier");
-    fs::read(format!("{dir}/{zkvm}/tests/fixtures/{file}")).unwrap()
+    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../zkvms");
+    fs::read(format!("{dir}/{zkvm}/verifier/tests/fixtures/{file}")).unwrap()
 }
 
 #[test]

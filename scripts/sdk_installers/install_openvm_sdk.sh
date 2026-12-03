@@ -31,7 +31,7 @@ ensure_tool_installed "cargo" "to build and install Rust packages"
 OPENVM_CLI_VERSION_TAG="v2.1.0-preview"
 # `cargo-openvm` defaults to `openvm-1.94.1`, which is too old for guests that
 # need Rust 1.96. Keep in sync with `DEFAULT_TOOLCHAIN` in
-# `crates/compiler/openvm/src/rust_rv64ima_customized.rs`.
+# `zkvms/openvm/compiler/src/rust_rv64ima_customized.rs`.
 OPENVM_TOOLCHAIN_VERSION="openvm-1.97.1"
 
 # Install cargo-openvm at the specified version tag
