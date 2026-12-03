@@ -1,0 +1,48 @@
+[workspace]
+members = [
+    "compiler",
+    "platform",
+    "prover",
+    "verifier",
+]
+resolver = "2"
+
+[workspace.package]
+version = "0.20.4"
+edition = "2024"
+rust-version = "1.91"
+license = "MIT OR Apache-2.0"
+
+[workspace.lints]
+
+[workspace.lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(openvm_intrinsics)', 'cfg(target_os, values("openvm"))', 'cfg(target_vendor, values("zisk"))'] }
+
+[workspace.dependencies]
+anyhow = "1.0.98"
+bincode = { version = "2.0.1", default-features = false }
+libc = "0.2"
+once_cell = "1.21"
+serde = { version = "1.0.219", default-features = false }
+tempfile = "3.20.0"
+thiserror = { version = "2.0.12", default-features = false }
+tracing = "0.1.41"
+
+# Pico dependencies
+pico-mle-core = { git = "https://github.com/brevis-network/pico", tag = "v3.1.5", default-features = false }
+pico-prover = { git = "https://github.com/brevis-network/pico", tag = "v3.1.5", default-features = false }
+pico-sdk = { git = "https://github.com/brevis-network/pico", tag = "v3.1.5" }
+pico-verifier = { git = "https://github.com/brevis-network/pico", tag = "v3.1.5" }
+
+# Local dependencies
+ere-compiler = { path = "../../crates/compiler/cli" }
+ere-compiler-core = { path = "../../crates/compiler/core" }
+ere-compiler-pico = { path = "compiler" }
+ere-platform-core = { path = "../../crates/platform/core" }
+ere-prover-core = { path = "../../crates/prover/core" }
+ere-verifier-core = { path = "../../crates/verifier/core" }
+ere-verifier-pico = { path = "verifier" }
+ere-server = { path = "../../crates/server/cli" }
+ere-util-build = { path = "../../crates/util/build" }
+ere-util-compile = { path = "../../crates/util/compile" }
+ere-util-test = { path = "../../crates/util/test" }

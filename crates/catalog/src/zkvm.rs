@@ -164,7 +164,7 @@ mod tests {
             ),
             (
                 zkVMKind::Pico,
-                "Cargo.lock",
+                "zkvms/pico/Cargo.lock",
                 "ere-verifier-pico",
                 "pico-verifier",
             ),

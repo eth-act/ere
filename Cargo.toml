@@ -4,25 +4,21 @@ members = [
     "crates/compiler/cli",
     "crates/compiler/core",
     "zkvms/openvm/compiler",
-    "zkvms/pico/compiler",
     "zkvms/sp1/compiler",
     "zkvms/zisk/compiler",
     # Platform
     "crates/platform/core",
     "zkvms/openvm/platform",
-    "zkvms/pico/platform",
     "zkvms/sp1/platform",
     "zkvms/zisk/platform",
     # Prover
     "crates/prover/core",
     "zkvms/openvm/prover",
-    "zkvms/pico/prover",
     "zkvms/sp1/prover",
     "zkvms/zisk/prover",
     # Verifier
     "crates/verifier/core",
     "zkvms/openvm/verifier",
-    "zkvms/pico/verifier",
     "zkvms/sp1/verifier",
     "zkvms/zisk/verifier",
     # Server
@@ -75,7 +71,6 @@ futures-util = "0.3"
 hex = "0.4"
 hex-literal = "1.1"
 http = "1"
-libc = "0.2"
 libloading = "0.8"
 md-5 = "0.10"
 memmap2 = "0.9"
@@ -140,12 +135,6 @@ openvm-verify-stark-host = { git = "https://github.com/han0110/openvm.git", bran
 rvr-openvm-ir = { git = "https://github.com/han0110/openvm.git", branch = "patch/v2.1.0-preview", default-features = false }
 rvr-openvm-lift = { git = "https://github.com/han0110/openvm.git", branch = "patch/v2.1.0-preview", default-features = false }
 
-# Pico dependencies
-pico-mle-core = { git = "https://github.com/brevis-network/pico", tag = "v3.1.5", default-features = false }
-pico-prover = { git = "https://github.com/brevis-network/pico", tag = "v3.1.5", default-features = false }
-pico-sdk = { git = "https://github.com/brevis-network/pico", tag = "v3.1.5" }
-pico-verifier = { git = "https://github.com/brevis-network/pico", tag = "v3.1.5" }
-
 # SP1 dependencies
 sp1-core-executor = { git = "https://github.com/succinctlabs/sp1", tag = "v6.10.0" }
 sp1-cuda = { git = "https://github.com/succinctlabs/sp1", tag = "v6.10.0" }
@@ -176,22 +165,18 @@ ziskos = { version = "1.4.0-alpha", default-features = false }
 ere-compiler = { path = "crates/compiler/cli" }
 ere-compiler-core = { path = "crates/compiler/core" }
 ere-compiler-openvm = { path = "zkvms/openvm/compiler" }
-ere-compiler-pico = { path = "zkvms/pico/compiler" }
 ere-compiler-sp1 = { path = "zkvms/sp1/compiler" }
 ere-compiler-zisk = { path = "zkvms/zisk/compiler" }
 ere-platform-core = { path = "crates/platform/core" }
 ere-platform-openvm = { path = "zkvms/openvm/platform" }
-ere-platform-pico = { path = "zkvms/pico/platform" }
 ere-platform-sp1 = { path = "zkvms/sp1/platform" }
 ere-platform-zisk = { path = "zkvms/zisk/platform" }
 ere-prover-core = { path = "crates/prover/core" }
 ere-prover-openvm = { path = "zkvms/openvm/prover" }
-ere-prover-pico = { path = "zkvms/pico/prover" }
 ere-prover-sp1 = { path = "zkvms/sp1/prover" }
 ere-prover-zisk = { path = "zkvms/zisk/prover" }
 ere-verifier-core = { path = "crates/verifier/core" }
 ere-verifier-openvm = { path = "zkvms/openvm/verifier" }
-ere-verifier-pico = { path = "zkvms/pico/verifier" }
 ere-verifier-sp1 = { path = "zkvms/sp1/verifier" }
 ere-verifier-zisk = { path = "zkvms/zisk/verifier" }
 ere-server = { path = "crates/server/cli" }

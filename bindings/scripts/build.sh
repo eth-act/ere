@@ -31,7 +31,7 @@ VERIFIERS=(
     "sp1 $REPO"
     "zisk $REPO"
     "lambdavm $REPO/zkvms/lambdavm"
-    "pico $REPO"
+    "pico $REPO/zkvms/pico"
 )
 
 WORKSPACE="$(mktemp -d)"
