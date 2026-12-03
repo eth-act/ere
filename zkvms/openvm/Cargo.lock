@@ -1331,10 +1331,10 @@ name = "ere-platform-openvm"
 version = "0.20.4"
 dependencies = [
  "ere-platform-core",
- "openvm 2.0.0 (git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview)",
+ "openvm",
  "openvm-accelerators",
- "openvm-algebra-guest 2.0.0 (git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview)",
- "openvm-ecc-guest 2.0.0 (git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview)",
+ "openvm-algebra-guest",
+ "openvm-ecc-guest",
 ]
 
 [[package]]
@@ -1381,6 +1381,7 @@ dependencies = [
  "rvr-openvm-ir",
  "rvr-openvm-lift",
  "thiserror 2.0.18",
+ "tracing",
 ]
 
 [[package]]
@@ -1472,6 +1473,7 @@ dependencies = [
  "bitcode",
  "ere-util-build",
  "ere-verifier-core",
+ "openvm-circuit",
  "openvm-sdk",
  "openvm-sdk-config",
  "openvm-stark-sdk",
@@ -1795,14 +1797,14 @@ dependencies = [
 
 [[package]]
 name = "halo2-axiom"
-version = "0.5.2"
-source = "git+https://github.com/axiom-crypto/halo2.git?tag=v0.5.2#1eed471495b64ec1edf22f0661bbc65d0e4381d5"
+version = "0.5.3"
+source = "git+https://github.com/axiom-crypto/halo2.git?branch=main#5e4f0e524956f23b50d51b3a2f7bb07834948598"
 dependencies = [
  "blake2b_simd",
  "crossbeam",
  "ff 0.13.1",
  "group 0.13.0",
- "halo2curves-axiom 0.7.2",
+ "halo2curves-axiom",
  "itertools 0.11.0",
  "maybe-rayon",
  "pairing 0.23.0",
@@ -1816,8 +1818,8 @@ dependencies = [
 
 [[package]]
 name = "halo2-base"
-version = "0.5.4"
-source = "git+https://github.com/axiom-crypto/halo2-lib.git?branch=develop-v2.1.0#d59f41ac884d18a985025090a227fa6733398ae8"
+version = "0.5.5"
+source = "git+https://github.com/axiom-crypto/halo2-lib.git?branch=main#4d3bceaf235178d1daf63da2c936acf3165c997c"
 dependencies = [
  "getset",
  "halo2-axiom",
@@ -1850,36 +1852,9 @@ dependencies = [
 
 [[package]]
 name = "halo2curves-axiom"
-version = "0.7.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b0cd39c0df23c8b72cb7158ccb106341b078d5019b5478b3bfdaf14e898177d3"
-dependencies = [
- "blake2b_simd",
- "digest",
- "ff 0.13.1",
- "group 0.13.0",
- "hex",
- "lazy_static",
- "num-bigint",
- "num-traits",
- "pairing 0.23.0",
- "pasta_curves 0.5.1",
- "paste",
- "rand 0.8.6",
- "rand_core 0.6.4",
- "rayon",
- "serde",
- "serde_arrays",
- "sha2",
- "static_assertions",
- "subtle",
- "unroll",
-]
-
-[[package]]
-name = "halo2curves-axiom"
 version = "0.7.3"
-source = "git+https://github.com/axiom-crypto/halo2curves.git?tag=v0.7.3#d744f712fbeaf62576b2b10842822919551c5ef8"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "276d6c463e0e8e70c1a221baae62b670453f6ef851dd1c73f0764e5215fda64d"
 dependencies = [
  "blake2b_simd",
  "digest",
@@ -2375,18 +2350,18 @@ dependencies = [
 [[package]]
 name = "k256"
 version = "0.13.4"
-source = "git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview#538c5488130da56c8442d33445efe3c1fe5ea8b8"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
  "ecdsa",
  "elliptic-curve",
  "ff 0.13.1",
  "hex-literal",
  "num-bigint",
- "openvm 2.0.0 (git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview)",
- "openvm-algebra-guest 2.0.0 (git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview)",
- "openvm-algebra-moduli-macros 2.0.0 (git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview)",
- "openvm-ecc-guest 2.0.0 (git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview)",
- "openvm-ecc-sw-macros 2.0.0 (git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview)",
+ "openvm",
+ "openvm-algebra-guest",
+ "openvm-algebra-moduli-macros",
+ "openvm-ecc-guest",
+ "openvm-ecc-sw-macros",
  "serde",
 ]
 
@@ -2967,51 +2942,37 @@ dependencies = [
 
 [[package]]
 name = "openvm"
-version = "2.0.0"
-source = "git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview#538c5488130da56c8442d33445efe3c1fe5ea8b8"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
  "bytemuck",
  "getrandom 0.2.17",
  "getrandom 0.3.4",
  "num-bigint",
- "openvm-custom-insn 0.1.0 (git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview)",
- "openvm-mem 2.0.0 (git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview)",
- "openvm-platform 2.0.0 (git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview)",
- "openvm-riscv-guest 2.0.0 (git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview)",
- "serde",
-]
-
-[[package]]
-name = "openvm"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
-dependencies = [
- "bytemuck",
- "num-bigint",
- "openvm-custom-insn 0.1.0 (git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview)",
- "openvm-mem 2.0.0 (git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview)",
- "openvm-platform 2.0.0 (git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview)",
- "openvm-riscv-guest 2.0.0 (git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview)",
+ "openvm-custom-insn",
+ "openvm-mem",
+ "openvm-platform",
+ "openvm-riscv-guest",
  "serde",
 ]
 
 [[package]]
 name = "openvm-accelerators"
 version = "0.4.0"
-source = "git+https://github.com/han0110/openvm-eth?branch=patch%2Fdevelop-v2.x.0%2F38baa3f#7eca04230713d2ddb333dcf00f6149833ba30db1"
+source = "git+https://github.com/axiom-crypto/openvm-eth?rev=ed7f32a40#ed7f32a4021fcd22d0855077c36584d63c57fe43"
 dependencies = [
  "ark-bls12-381",
  "ark-ec",
  "ark-serialize 0.5.0",
  "aurora-engine-modexp",
  "k256 0.13.4 (registry+https://github.com/rust-lang/crates.io-index)",
- "k256 0.13.4 (git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview)",
+ "k256 0.13.4 (git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2)",
  "openvm-curve-utils",
- "openvm-ecc-guest 2.0.0 (git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview)",
+ "openvm-ecc-guest",
  "openvm-keccak256",
  "openvm-kzg",
  "openvm-pairing",
- "openvm-pairing-guest 2.0.0 (git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview)",
+ "openvm-pairing-guest",
  "openvm-sha2",
  "p256",
  "ripemd",
@@ -3019,15 +2980,15 @@ dependencies = [
 
 [[package]]
 name = "openvm-algebra-circuit"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
  "blstrs",
  "cfg-if",
  "derive-new 0.6.0",
  "derive_more",
  "eyre",
- "halo2curves-axiom 0.7.3",
+ "halo2curves-axiom",
  "num-bigint",
  "num-traits",
  "once_cell",
@@ -3043,7 +3004,6 @@ dependencies = [
  "openvm-cuda-common",
  "openvm-instructions",
  "openvm-mod-circuit-builder",
- "openvm-platform 2.0.0 (git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview)",
  "openvm-riscv-adapters",
  "openvm-riscv-circuit",
  "openvm-stark-backend",
@@ -3058,98 +3018,59 @@ dependencies = [
 
 [[package]]
 name = "openvm-algebra-complex-macros"
-version = "2.0.0"
-source = "git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview#538c5488130da56c8442d33445efe3c1fe5ea8b8"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
- "openvm-macros-common 2.0.0 (git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview)",
- "quote",
- "syn 2.0.117",
-]
-
-[[package]]
-name = "openvm-algebra-complex-macros"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
-dependencies = [
- "openvm-macros-common 2.0.0 (git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview)",
+ "openvm-macros-common",
  "quote",
  "syn 2.0.117",
 ]
 
 [[package]]
 name = "openvm-algebra-guest"
-version = "2.0.0"
-source = "git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview#538c5488130da56c8442d33445efe3c1fe5ea8b8"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
- "halo2curves-axiom 0.7.3",
+ "halo2curves-axiom",
  "num-bigint",
  "once_cell",
- "openvm-algebra-complex-macros 2.0.0 (git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview)",
- "openvm-algebra-moduli-macros 2.0.0 (git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview)",
- "openvm-custom-insn 0.1.0 (git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview)",
- "openvm-riscv-guest 2.0.0 (git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview)",
- "serde-big-array",
- "strum_macros 0.26.4",
-]
-
-[[package]]
-name = "openvm-algebra-guest"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
-dependencies = [
- "halo2curves-axiom 0.7.3",
- "num-bigint",
- "once_cell",
- "openvm-algebra-complex-macros 2.0.0 (git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview)",
- "openvm-algebra-moduli-macros 2.0.0 (git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview)",
- "openvm-custom-insn 0.1.0 (git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview)",
- "openvm-riscv-guest 2.0.0 (git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview)",
+ "openvm-algebra-complex-macros",
+ "openvm-algebra-moduli-macros",
+ "openvm-custom-insn",
+ "openvm-riscv-guest",
  "serde-big-array",
  "strum_macros 0.26.4",
 ]
 
 [[package]]
 name = "openvm-algebra-moduli-macros"
-version = "2.0.0"
-source = "git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview#538c5488130da56c8442d33445efe3c1fe5ea8b8"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
  "num-bigint",
  "num-prime",
- "openvm-macros-common 2.0.0 (git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview)",
- "quote",
- "syn 2.0.117",
-]
-
-[[package]]
-name = "openvm-algebra-moduli-macros"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
-dependencies = [
- "num-bigint",
- "num-prime",
- "openvm-macros-common 2.0.0 (git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview)",
+ "openvm-macros-common",
  "quote",
  "syn 2.0.117",
 ]
 
 [[package]]
 name = "openvm-algebra-transpiler"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
- "openvm-algebra-guest 2.0.0 (git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview)",
+ "openvm-algebra-guest",
  "openvm-decoder",
  "openvm-instructions",
  "openvm-instructions-derive",
- "openvm-stark-backend",
  "openvm-transpiler",
  "strum 0.26.3",
 ]
 
 [[package]]
 name = "openvm-algebra-utils"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
  "num-bigint",
  "num-traits",
@@ -3158,8 +3079,8 @@ dependencies = [
 
 [[package]]
 name = "openvm-bigint-circuit"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
  "cfg-if",
  "derive-new 0.6.0",
@@ -3187,46 +3108,46 @@ dependencies = [
 
 [[package]]
 name = "openvm-bigint-guest"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
- "openvm-platform 2.0.0 (git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview)",
+ "openvm-platform",
  "strum_macros 0.26.4",
 ]
 
 [[package]]
 name = "openvm-bigint-transpiler"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
  "openvm-bigint-guest",
  "openvm-decoder",
  "openvm-instructions",
  "openvm-instructions-derive",
  "openvm-riscv-transpiler",
- "openvm-stark-backend",
  "openvm-transpiler",
  "strum 0.26.3",
 ]
 
 [[package]]
 name = "openvm-build"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
  "cargo_metadata 0.18.1",
  "eyre",
- "openvm-platform 2.0.0 (git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview)",
+ "openvm-platform",
  "serde",
  "serde_json",
 ]
 
 [[package]]
 name = "openvm-circuit"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
  "backtrace",
+ "bytemuck",
  "bytesize",
  "cfg-if",
  "dashmap",
@@ -3247,7 +3168,7 @@ dependencies = [
  "openvm-cuda-builder",
  "openvm-cuda-common",
  "openvm-instructions",
- "openvm-platform 2.0.0 (git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview)",
+ "openvm-platform",
  "openvm-poseidon2-air",
  "openvm-stark-backend",
  "openvm-stark-sdk",
@@ -3270,8 +3191,8 @@ dependencies = [
 
 [[package]]
 name = "openvm-circuit-derive"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
  "itertools 0.14.0",
  "proc-macro2",
@@ -3281,8 +3202,8 @@ dependencies = [
 
 [[package]]
 name = "openvm-circuit-primitives"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
  "derive-new 0.6.0",
  "itertools 0.14.0",
@@ -3301,8 +3222,8 @@ dependencies = [
 
 [[package]]
 name = "openvm-circuit-primitives-derive"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
  "itertools 0.14.0",
  "proc-macro2",
@@ -3312,8 +3233,8 @@ dependencies = [
 
 [[package]]
 name = "openvm-codec-derive"
-version = "2.0.0"
-source = "git+https://github.com/han0110/stark-backend.git?branch=patch%2Fv2.1.0-preview#77ed6b3bf7cd11a149b969ad56615de24d505485"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/stark-backend.git?branch=main#a6b4761ad9a098f3a166740d22ad60b96400cd65"
 dependencies = [
  "proc-macro-crate",
  "proc-macro2",
@@ -3323,8 +3244,8 @@ dependencies = [
 
 [[package]]
 name = "openvm-continuations"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
  "cfg-if",
  "derivative",
@@ -3350,13 +3271,14 @@ dependencies = [
  "p3-field",
  "p3-matrix",
  "serde",
+ "thiserror 1.0.69",
  "tracing",
 ]
 
 [[package]]
 name = "openvm-cpu-backend"
-version = "2.0.0"
-source = "git+https://github.com/han0110/stark-backend.git?branch=patch%2Fv2.1.0-preview#77ed6b3bf7cd11a149b969ad56615de24d505485"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/stark-backend.git?branch=main#a6b4761ad9a098f3a166740d22ad60b96400cd65"
 dependencies = [
  "cfg-if",
  "derive-new 0.7.0",
@@ -3380,8 +3302,8 @@ dependencies = [
 
 [[package]]
 name = "openvm-cuda-backend"
-version = "2.0.0"
-source = "git+https://github.com/han0110/stark-backend.git?branch=patch%2Fv2.1.0-preview#77ed6b3bf7cd11a149b969ad56615de24d505485"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/stark-backend.git?branch=main#a6b4761ad9a098f3a166740d22ad60b96400cd65"
 dependencies = [
  "derive-new 0.7.0",
  "getset",
@@ -3407,8 +3329,8 @@ dependencies = [
 
 [[package]]
 name = "openvm-cuda-builder"
-version = "2.0.0"
-source = "git+https://github.com/han0110/stark-backend.git?branch=patch%2Fv2.1.0-preview#77ed6b3bf7cd11a149b969ad56615de24d505485"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/stark-backend.git?branch=main#a6b4761ad9a098f3a166740d22ad60b96400cd65"
 dependencies = [
  "cc",
  "glob",
@@ -3416,8 +3338,8 @@ dependencies = [
 
 [[package]]
 name = "openvm-cuda-common"
-version = "2.0.0"
-source = "git+https://github.com/han0110/stark-backend.git?branch=patch%2Fv2.1.0-preview#77ed6b3bf7cd11a149b969ad56615de24d505485"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/stark-backend.git?branch=main#a6b4761ad9a098f3a166740d22ad60b96400cd65"
 dependencies = [
  "bytesize",
  "ctor",
@@ -3431,27 +3353,17 @@ dependencies = [
 [[package]]
 name = "openvm-curve-utils"
 version = "0.4.0"
-source = "git+https://github.com/han0110/openvm-eth?branch=patch%2Fdevelop-v2.x.0%2F38baa3f#7eca04230713d2ddb333dcf00f6149833ba30db1"
+source = "git+https://github.com/axiom-crypto/openvm-eth?rev=ed7f32a40#ed7f32a4021fcd22d0855077c36584d63c57fe43"
 dependencies = [
  "hex-literal",
- "openvm-ecc-guest 2.0.0 (git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview)",
+ "openvm-ecc-guest",
  "openvm-pairing",
 ]
 
 [[package]]
 name = "openvm-custom-insn"
-version = "0.1.0"
-source = "git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview#538c5488130da56c8442d33445efe3c1fe5ea8b8"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 2.0.117",
-]
-
-[[package]]
-name = "openvm-custom-insn"
-version = "0.1.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -3460,13 +3372,13 @@ dependencies = [
 
 [[package]]
 name = "openvm-decoder"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 
 [[package]]
 name = "openvm-deferral-circuit"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
  "cfg-if",
  "dashmap",
@@ -3497,24 +3409,23 @@ dependencies = [
 
 [[package]]
 name = "openvm-deferral-guest"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
- "openvm-custom-insn 0.1.0 (git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview)",
+ "openvm-custom-insn",
  "strum_macros 0.26.4",
 ]
 
 [[package]]
 name = "openvm-deferral-transpiler"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
  "eyre",
  "openvm-deferral-guest",
  "openvm-instructions",
  "openvm-instructions-derive",
  "openvm-transpiler",
- "p3-field",
  "rrs-lib",
  "serde",
  "strum 0.26.3",
@@ -3522,14 +3433,14 @@ dependencies = [
 
 [[package]]
 name = "openvm-ecc-circuit"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
  "blstrs",
  "cfg-if",
  "derive-new 0.6.0",
  "derive_more",
- "halo2curves-axiom 0.7.3",
+ "halo2curves-axiom",
  "hex-literal",
  "lazy_static",
  "num-bigint",
@@ -3545,7 +3456,6 @@ dependencies = [
  "openvm-ecc-transpiler",
  "openvm-instructions",
  "openvm-mod-circuit-builder",
- "openvm-platform 2.0.0 (git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview)",
  "openvm-riscv-adapters",
  "openvm-riscv-circuit",
  "openvm-stark-backend",
@@ -3560,80 +3470,50 @@ dependencies = [
 
 [[package]]
 name = "openvm-ecc-guest"
-version = "2.0.0"
-source = "git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview#538c5488130da56c8442d33445efe3c1fe5ea8b8"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
  "ecdsa",
  "elliptic-curve",
  "group 0.13.0",
- "halo2curves-axiom 0.7.3",
+ "halo2curves-axiom",
  "once_cell",
- "openvm 2.0.0 (git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview)",
- "openvm-algebra-guest 2.0.0 (git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview)",
- "openvm-custom-insn 0.1.0 (git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview)",
- "openvm-ecc-sw-macros 2.0.0 (git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview)",
- "openvm-riscv-guest 2.0.0 (git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview)",
- "serde",
- "strum_macros 0.26.4",
-]
-
-[[package]]
-name = "openvm-ecc-guest"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
-dependencies = [
- "ecdsa",
- "elliptic-curve",
- "group 0.13.0",
- "halo2curves-axiom 0.7.3",
- "once_cell",
- "openvm 2.0.0 (git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview)",
- "openvm-algebra-guest 2.0.0 (git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview)",
- "openvm-custom-insn 0.1.0 (git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview)",
- "openvm-ecc-sw-macros 2.0.0 (git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview)",
- "openvm-riscv-guest 2.0.0 (git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview)",
+ "openvm",
+ "openvm-algebra-guest",
+ "openvm-custom-insn",
+ "openvm-ecc-sw-macros",
+ "openvm-riscv-guest",
  "serde",
  "strum_macros 0.26.4",
 ]
 
 [[package]]
 name = "openvm-ecc-sw-macros"
-version = "2.0.0"
-source = "git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview#538c5488130da56c8442d33445efe3c1fe5ea8b8"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
- "openvm-macros-common 2.0.0 (git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview)",
- "quote",
- "syn 2.0.117",
-]
-
-[[package]]
-name = "openvm-ecc-sw-macros"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
-dependencies = [
- "openvm-macros-common 2.0.0 (git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview)",
+ "openvm-macros-common",
  "quote",
  "syn 2.0.117",
 ]
 
 [[package]]
 name = "openvm-ecc-transpiler"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
  "openvm-decoder",
- "openvm-ecc-guest 2.0.0 (git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview)",
+ "openvm-ecc-guest",
  "openvm-instructions",
  "openvm-instructions-derive",
- "openvm-stark-backend",
  "openvm-transpiler",
  "strum 0.26.3",
 ]
 
 [[package]]
 name = "openvm-instructions"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
  "backtrace",
  "derive-new 0.6.0",
@@ -3641,7 +3521,6 @@ dependencies = [
  "num-bigint",
  "num-traits",
  "openvm-instructions-derive",
- "openvm-stark-backend",
  "serde",
  "strum 0.26.3",
  "strum_macros 0.26.4",
@@ -3649,8 +3528,8 @@ dependencies = [
 
 [[package]]
 name = "openvm-instructions-derive"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
  "quote",
  "syn 2.0.117",
@@ -3658,18 +3537,18 @@ dependencies = [
 
 [[package]]
 name = "openvm-keccak256"
-version = "2.0.0"
-source = "git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview#538c5488130da56c8442d33445efe3c1fe5ea8b8"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
- "openvm-keccak256-guest 2.0.0 (git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview)",
+ "openvm-keccak256-guest",
  "spin 0.10.0",
  "tiny-keccak",
 ]
 
 [[package]]
 name = "openvm-keccak256-circuit"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
  "derive-new 0.6.0",
  "derive_more",
@@ -3698,30 +3577,21 @@ dependencies = [
 
 [[package]]
 name = "openvm-keccak256-guest"
-version = "2.0.0"
-source = "git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview#538c5488130da56c8442d33445efe3c1fe5ea8b8"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
- "openvm-platform 2.0.0 (git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview)",
-]
-
-[[package]]
-name = "openvm-keccak256-guest"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
-dependencies = [
- "openvm-platform 2.0.0 (git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview)",
+ "openvm-platform",
 ]
 
 [[package]]
 name = "openvm-keccak256-transpiler"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
  "openvm-decoder",
  "openvm-instructions",
  "openvm-instructions-derive",
- "openvm-keccak256-guest 2.0.0 (git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview)",
- "openvm-stark-backend",
+ "openvm-keccak256-guest",
  "openvm-transpiler",
  "strum 0.26.3",
 ]
@@ -3729,14 +3599,14 @@ dependencies = [
 [[package]]
 name = "openvm-kzg"
 version = "0.4.0"
-source = "git+https://github.com/han0110/openvm-eth?branch=patch%2Fdevelop-v2.x.0%2F38baa3f#7eca04230713d2ddb333dcf00f6149833ba30db1"
+source = "git+https://github.com/axiom-crypto/openvm-eth?rev=ed7f32a40#ed7f32a4021fcd22d0855077c36584d63c57fe43"
 dependencies = [
  "bls12_381 0.8.0",
  "hex",
  "hex-literal",
- "openvm-algebra-guest 2.0.0 (git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview)",
+ "openvm-algebra-guest",
  "openvm-curve-utils",
- "openvm-ecc-guest 2.0.0 (git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview)",
+ "openvm-ecc-guest",
  "openvm-pairing",
  "serde",
  "serde-big-array",
@@ -3745,34 +3615,21 @@ dependencies = [
 
 [[package]]
 name = "openvm-macros-common"
-version = "2.0.0"
-source = "git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview#538c5488130da56c8442d33445efe3c1fe5ea8b8"
-dependencies = [
- "syn 2.0.117",
-]
-
-[[package]]
-name = "openvm-macros-common"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
  "syn 2.0.117",
 ]
 
 [[package]]
 name = "openvm-mem"
-version = "2.0.0"
-source = "git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview#538c5488130da56c8442d33445efe3c1fe5ea8b8"
-
-[[package]]
-name = "openvm-mem"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 
 [[package]]
 name = "openvm-mod-circuit-builder"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
  "itertools 0.14.0",
  "num-bigint",
@@ -3788,38 +3645,38 @@ dependencies = [
 
 [[package]]
 name = "openvm-pairing"
-version = "2.0.0"
-source = "git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview#538c5488130da56c8442d33445efe3c1fe5ea8b8"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
  "group 0.13.0",
- "halo2curves-axiom 0.7.3",
+ "halo2curves-axiom",
  "hex-literal",
  "itertools 0.14.0",
  "num-bigint",
  "num-traits",
- "openvm 2.0.0 (git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview)",
- "openvm-algebra-complex-macros 2.0.0 (git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview)",
- "openvm-algebra-guest 2.0.0 (git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview)",
- "openvm-algebra-moduli-macros 2.0.0 (git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview)",
- "openvm-custom-insn 0.1.0 (git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview)",
- "openvm-ecc-guest 2.0.0 (git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview)",
- "openvm-ecc-sw-macros 2.0.0 (git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview)",
- "openvm-pairing-guest 2.0.0 (git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview)",
- "openvm-platform 2.0.0 (git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview)",
- "openvm-riscv-guest 2.0.0 (git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview)",
+ "openvm",
+ "openvm-algebra-complex-macros",
+ "openvm-algebra-guest",
+ "openvm-algebra-moduli-macros",
+ "openvm-custom-insn",
+ "openvm-ecc-guest",
+ "openvm-ecc-sw-macros",
+ "openvm-pairing-guest",
+ "openvm-platform",
+ "openvm-riscv-guest",
  "serde",
 ]
 
 [[package]]
 name = "openvm-pairing-circuit"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
  "cfg-if",
  "derive-new 0.6.0",
  "derive_more",
  "eyre",
- "halo2curves-axiom 0.7.3",
+ "halo2curves-axiom",
  "num-bigint",
  "num-traits",
  "openvm-algebra-circuit",
@@ -3829,10 +3686,10 @@ dependencies = [
  "openvm-cpu-backend",
  "openvm-cuda-backend",
  "openvm-ecc-circuit",
- "openvm-ecc-guest 2.0.0 (git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview)",
+ "openvm-ecc-guest",
  "openvm-instructions",
  "openvm-mod-circuit-builder",
- "openvm-pairing-guest 2.0.0 (git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview)",
+ "openvm-pairing-guest",
  "openvm-pairing-transpiler",
  "openvm-riscv-circuit",
  "openvm-stark-backend",
@@ -3846,84 +3703,53 @@ dependencies = [
 
 [[package]]
 name = "openvm-pairing-guest"
-version = "2.0.0"
-source = "git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview#538c5488130da56c8442d33445efe3c1fe5ea8b8"
-dependencies = [
- "halo2curves-axiom 0.7.3",
- "hex-literal",
- "itertools 0.14.0",
- "lazy_static",
- "num-bigint",
- "num-traits",
- "openvm 2.0.0 (git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview)",
- "openvm-algebra-guest 2.0.0 (git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview)",
- "openvm-algebra-moduli-macros 2.0.0 (git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview)",
- "openvm-custom-insn 0.1.0 (git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview)",
- "openvm-ecc-guest 2.0.0 (git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview)",
- "serde",
- "strum_macros 0.26.4",
-]
-
-[[package]]
-name = "openvm-pairing-guest"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
  "blst",
- "halo2curves-axiom 0.7.3",
+ "halo2curves-axiom",
  "hex-literal",
  "itertools 0.14.0",
  "lazy_static",
  "num-bigint",
  "num-traits",
- "openvm 2.0.0 (git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview)",
- "openvm-algebra-guest 2.0.0 (git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview)",
- "openvm-algebra-moduli-macros 2.0.0 (git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview)",
- "openvm-custom-insn 0.1.0 (git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview)",
- "openvm-ecc-guest 2.0.0 (git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview)",
+ "openvm",
+ "openvm-algebra-guest",
+ "openvm-algebra-moduli-macros",
+ "openvm-custom-insn",
+ "openvm-ecc-guest",
  "serde",
  "strum_macros 0.26.4",
 ]
 
 [[package]]
 name = "openvm-pairing-transpiler"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
  "openvm-decoder",
  "openvm-instructions",
- "openvm-pairing-guest 2.0.0 (git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview)",
- "openvm-stark-backend",
+ "openvm-pairing-guest",
  "openvm-transpiler",
  "strum 0.26.3",
 ]
 
 [[package]]
 name = "openvm-platform"
-version = "2.0.0"
-source = "git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview#538c5488130da56c8442d33445efe3c1fe5ea8b8"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
  "critical-section",
  "embedded-alloc",
  "libm",
- "openvm-custom-insn 0.1.0 (git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview)",
- "openvm-riscv-guest 2.0.0 (git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview)",
-]
-
-[[package]]
-name = "openvm-platform"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
-dependencies = [
- "libm",
- "openvm-custom-insn 0.1.0 (git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview)",
- "openvm-riscv-guest 2.0.0 (git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview)",
+ "openvm-custom-insn",
+ "openvm-riscv-guest",
 ]
 
 [[package]]
 name = "openvm-poseidon2-air"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
  "derivative",
  "lazy_static",
@@ -3940,8 +3766,8 @@ dependencies = [
 
 [[package]]
 name = "openvm-recursion-circuit"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
  "derive-new 0.6.0",
  "itertools 0.14.0",
@@ -3968,8 +3794,8 @@ dependencies = [
 
 [[package]]
 name = "openvm-recursion-circuit-derive"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
  "quote",
  "syn 2.0.117",
@@ -3977,8 +3803,8 @@ dependencies = [
 
 [[package]]
 name = "openvm-riscv-adapters"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
  "derive-new 0.6.0",
  "itertools 0.14.0",
@@ -3994,8 +3820,8 @@ dependencies = [
 
 [[package]]
 name = "openvm-riscv-circuit"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
  "cfg-if",
  "derive-new 0.6.0",
@@ -4012,45 +3838,37 @@ dependencies = [
  "openvm-cuda-builder",
  "openvm-cuda-common",
  "openvm-instructions",
- "openvm-platform 2.0.0 (git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview)",
+ "openvm-platform",
  "openvm-riscv-transpiler",
  "openvm-stark-backend",
  "openvm-stark-sdk",
  "rand 0.9.4",
  "rvr-openvm-ext-riscv",
  "rvr-openvm-lift",
+ "rvr-state",
  "serde",
  "strum 0.26.3",
+ "tracing",
 ]
 
 [[package]]
 name = "openvm-riscv-guest"
-version = "2.0.0"
-source = "git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview#538c5488130da56c8442d33445efe3c1fe5ea8b8"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
- "openvm-custom-insn 0.1.0 (git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview)",
- "strum_macros 0.26.4",
-]
-
-[[package]]
-name = "openvm-riscv-guest"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
-dependencies = [
- "openvm-custom-insn 0.1.0 (git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview)",
+ "openvm-custom-insn",
  "strum_macros 0.26.4",
 ]
 
 [[package]]
 name = "openvm-riscv-transpiler"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
  "openvm-decoder",
  "openvm-instructions",
  "openvm-instructions-derive",
- "openvm-riscv-guest 2.0.0 (git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview)",
- "openvm-stark-backend",
+ "openvm-riscv-guest",
  "openvm-transpiler",
  "serde",
  "strum 0.26.3",
@@ -4059,8 +3877,8 @@ dependencies = [
 
 [[package]]
 name = "openvm-sdk"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
  "bitcode",
  "cfg-if",
@@ -4072,7 +3890,7 @@ dependencies = [
  "getset",
  "hex",
  "itertools 0.14.0",
- "openvm 2.0.0 (git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview)",
+ "openvm",
  "openvm-build",
  "openvm-circuit",
  "openvm-continuations",
@@ -4095,8 +3913,8 @@ dependencies = [
 
 [[package]]
 name = "openvm-sdk-config"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
  "bon",
  "cfg-if",
@@ -4133,17 +3951,17 @@ dependencies = [
 
 [[package]]
 name = "openvm-sha2"
-version = "2.0.0"
-source = "git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview#538c5488130da56c8442d33445efe3c1fe5ea8b8"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
- "openvm-sha2-guest 2.0.0 (git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview)",
+ "openvm-sha2-guest",
  "sha2",
 ]
 
 [[package]]
 name = "openvm-sha2-air"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
  "ndarray",
  "num_enum",
@@ -4156,8 +3974,8 @@ dependencies = [
 
 [[package]]
 name = "openvm-sha2-circuit"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
  "cfg-if",
  "derive-new 0.6.0",
@@ -4187,38 +4005,29 @@ dependencies = [
 
 [[package]]
 name = "openvm-sha2-guest"
-version = "2.0.0"
-source = "git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview#538c5488130da56c8442d33445efe3c1fe5ea8b8"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
- "openvm-platform 2.0.0 (git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview)",
-]
-
-[[package]]
-name = "openvm-sha2-guest"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
-dependencies = [
- "openvm-platform 2.0.0 (git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview)",
+ "openvm-platform",
 ]
 
 [[package]]
 name = "openvm-sha2-transpiler"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
  "openvm-decoder",
  "openvm-instructions",
  "openvm-instructions-derive",
- "openvm-sha2-guest 2.0.0 (git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview)",
- "openvm-stark-backend",
+ "openvm-sha2-guest",
  "openvm-transpiler",
  "strum 0.26.3",
 ]
 
 [[package]]
 name = "openvm-stark-backend"
-version = "2.0.0"
-source = "git+https://github.com/han0110/stark-backend.git?branch=patch%2Fv2.1.0-preview#77ed6b3bf7cd11a149b969ad56615de24d505485"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/stark-backend.git?branch=main#a6b4761ad9a098f3a166740d22ad60b96400cd65"
 dependencies = [
  "cfg-if",
  "derivative",
@@ -4250,8 +4059,8 @@ dependencies = [
 
 [[package]]
 name = "openvm-stark-sdk"
-version = "2.0.0"
-source = "git+https://github.com/han0110/stark-backend.git?branch=patch%2Fv2.1.0-preview#77ed6b3bf7cd11a149b969ad56615de24d505485"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/stark-backend.git?branch=main#a6b4761ad9a098f3a166740d22ad60b96400cd65"
 dependencies = [
  "dashmap",
  "derive-new 0.7.0",
@@ -4280,8 +4089,8 @@ dependencies = [
 
 [[package]]
 name = "openvm-static-verifier"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
  "halo2-base",
  "itertools 0.14.0",
@@ -4300,22 +4109,21 @@ dependencies = [
 
 [[package]]
 name = "openvm-transpiler"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
  "elf",
  "eyre",
  "openvm-decoder",
  "openvm-instructions",
- "openvm-platform 2.0.0 (git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview)",
- "openvm-stark-backend",
+ "openvm-platform",
  "thiserror 1.0.69",
 ]
 
 [[package]]
 name = "openvm-verify-stark-circuit"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
  "bitcode",
  "cfg-if",
@@ -4344,8 +4152,8 @@ dependencies = [
 
 [[package]]
 name = "openvm-verify-stark-host"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
  "bitcode",
  "eyre",
@@ -4372,25 +4180,26 @@ dependencies = [
 [[package]]
 name = "p256"
 version = "0.13.2"
-source = "git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview#538c5488130da56c8442d33445efe3c1fe5ea8b8"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
  "ecdsa",
  "elliptic-curve",
  "ff 0.13.1",
  "hex-literal",
  "num-bigint",
- "openvm 2.0.0 (git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview)",
- "openvm-algebra-guest 2.0.0 (git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview)",
- "openvm-algebra-moduli-macros 2.0.0 (git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview)",
- "openvm-ecc-guest 2.0.0 (git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview)",
- "openvm-ecc-sw-macros 2.0.0 (git+https://github.com/openvm-org/openvm.git?tag=v2.1.0-preview)",
+ "openvm",
+ "openvm-algebra-guest",
+ "openvm-algebra-moduli-macros",
+ "openvm-ecc-guest",
+ "openvm-ecc-sw-macros",
  "serde",
 ]
 
 [[package]]
 name = "p3-air"
 version = "0.4.3"
-source = "git+https://github.com/Plonky3/Plonky3?rev=36829360ee8a04ab0a76f84f60710fc5bd66567c#36829360ee8a04ab0a76f84f60710fc5bd66567c"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "daee3082e2ca0db2ac876c43c9c8fd53204b0fcb95cfe7258d21f4a925ad82c4"
 dependencies = [
  "p3-field",
  "p3-matrix",
@@ -4399,7 +4208,8 @@ dependencies = [
 [[package]]
 name = "p3-baby-bear"
 version = "0.4.3"
-source = "git+https://github.com/Plonky3/Plonky3?rev=36829360ee8a04ab0a76f84f60710fc5bd66567c#36829360ee8a04ab0a76f84f60710fc5bd66567c"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3a1a49f4d9c8b8cbdab61e25d9de1b78b3c8347dd2fb88b11d990b3efa8cdd3a"
 dependencies = [
  "p3-challenger",
  "p3-field",
@@ -4413,7 +4223,8 @@ dependencies = [
 [[package]]
 name = "p3-bn254"
 version = "0.4.3"
-source = "git+https://github.com/Plonky3/Plonky3?rev=36829360ee8a04ab0a76f84f60710fc5bd66567c#36829360ee8a04ab0a76f84f60710fc5bd66567c"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "923bd91df7dd93481b4bfb53aa903d46d1a49d51160513472a5e95ca92ef1b46"
 dependencies = [
  "num-bigint",
  "p3-field",
@@ -4428,7 +4239,8 @@ dependencies = [
 [[package]]
 name = "p3-challenger"
 version = "0.4.3"
-source = "git+https://github.com/Plonky3/Plonky3?rev=36829360ee8a04ab0a76f84f60710fc5bd66567c#36829360ee8a04ab0a76f84f60710fc5bd66567c"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a7d2d45f5a51dc3f965e8d6da60a6c26c807e88657863d56da275eaa05ad36f1"
 dependencies = [
  "p3-field",
  "p3-maybe-rayon",
@@ -4441,7 +4253,8 @@ dependencies = [
 [[package]]
 name = "p3-dft"
 version = "0.4.3"
-source = "git+https://github.com/Plonky3/Plonky3?rev=36829360ee8a04ab0a76f84f60710fc5bd66567c#36829360ee8a04ab0a76f84f60710fc5bd66567c"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "beabb40bc8ac7f5f95870f271fb844c7e2e1ebb7f0761a8eebb2614b56c6b1c1"
 dependencies = [
  "itertools 0.14.0",
  "p3-field",
@@ -4455,7 +4268,8 @@ dependencies = [
 [[package]]
 name = "p3-field"
 version = "0.4.3"
-source = "git+https://github.com/Plonky3/Plonky3?rev=36829360ee8a04ab0a76f84f60710fc5bd66567c#36829360ee8a04ab0a76f84f60710fc5bd66567c"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4819a3e4c1882431a63d4847ffa10d110017aee4cb9cf4319ca6dca191930969"
 dependencies = [
  "itertools 0.14.0",
  "num-bigint",
@@ -4470,7 +4284,8 @@ dependencies = [
 [[package]]
 name = "p3-interpolation"
 version = "0.4.3"
-source = "git+https://github.com/Plonky3/Plonky3?rev=36829360ee8a04ab0a76f84f60710fc5bd66567c#36829360ee8a04ab0a76f84f60710fc5bd66567c"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f27a3696641a8f4ec990ff8c91862fb4f3b4ff29f589f78005d046023fe3550f"
 dependencies = [
  "p3-field",
  "p3-matrix",
@@ -4481,7 +4296,8 @@ dependencies = [
 [[package]]
 name = "p3-keccak-air"
 version = "0.4.3"
-source = "git+https://github.com/Plonky3/Plonky3?rev=36829360ee8a04ab0a76f84f60710fc5bd66567c#36829360ee8a04ab0a76f84f60710fc5bd66567c"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4832d817455f7a4a35b598cbb8a42f1ee0430ee82df0203956c26917b2509865"
 dependencies = [
  "p3-air",
  "p3-field",
@@ -4495,7 +4311,8 @@ dependencies = [
 [[package]]
 name = "p3-matrix"
 version = "0.4.3"
-source = "git+https://github.com/Plonky3/Plonky3?rev=36829360ee8a04ab0a76f84f60710fc5bd66567c#36829360ee8a04ab0a76f84f60710fc5bd66567c"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e6fde449bd2963d394284ec46db8c647e6a5602d90601117b76752072ab54168"
 dependencies = [
  "itertools 0.14.0",
  "p3-field",
@@ -4509,7 +4326,8 @@ dependencies = [
 [[package]]
 name = "p3-maybe-rayon"
 version = "0.4.3"
-source = "git+https://github.com/Plonky3/Plonky3?rev=36829360ee8a04ab0a76f84f60710fc5bd66567c#36829360ee8a04ab0a76f84f60710fc5bd66567c"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "54afab3883d8a14676b492709d6c4e9fa535c36718b737db0817aacfaaaa11f6"
 dependencies = [
  "rayon",
 ]
@@ -4517,7 +4335,8 @@ dependencies = [
 [[package]]
 name = "p3-mds"
 version = "0.4.3"
-source = "git+https://github.com/Plonky3/Plonky3?rev=36829360ee8a04ab0a76f84f60710fc5bd66567c#36829360ee8a04ab0a76f84f60710fc5bd66567c"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3895055d735ac96d010747b3aaabd4c2645b9fd80226960550318db2e25afb75"
 dependencies = [
  "p3-dft",
  "p3-field",
@@ -4529,7 +4348,8 @@ dependencies = [
 [[package]]
 name = "p3-monty-31"
 version = "0.4.3"
-source = "git+https://github.com/Plonky3/Plonky3?rev=36829360ee8a04ab0a76f84f60710fc5bd66567c#36829360ee8a04ab0a76f84f60710fc5bd66567c"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c9fe0be661891af1f703ceaf57334fcbd540804988984dc2b500dd99740e7c81"
 dependencies = [
  "itertools 0.14.0",
  "num-bigint",
@@ -4551,7 +4371,8 @@ dependencies = [
 [[package]]
 name = "p3-poseidon2"
 version = "0.4.3"
-source = "git+https://github.com/Plonky3/Plonky3?rev=36829360ee8a04ab0a76f84f60710fc5bd66567c#36829360ee8a04ab0a76f84f60710fc5bd66567c"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2c6fc2368447576283f8b3849a36095017f25addf06eab9e33b0ce7f96b0b99d"
 dependencies = [
  "p3-field",
  "p3-mds",
@@ -4563,7 +4384,8 @@ dependencies = [
 [[package]]
 name = "p3-poseidon2-air"
 version = "0.4.3"
-source = "git+https://github.com/Plonky3/Plonky3?rev=36829360ee8a04ab0a76f84f60710fc5bd66567c#36829360ee8a04ab0a76f84f60710fc5bd66567c"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a80481b023f74c0f8ded5058dab8054174e8060d82d400da7b67cf7f2f0a87bc"
 dependencies = [
  "p3-air",
  "p3-field",
@@ -4577,7 +4399,8 @@ dependencies = [
 [[package]]
 name = "p3-symmetric"
 version = "0.4.3"
-source = "git+https://github.com/Plonky3/Plonky3?rev=36829360ee8a04ab0a76f84f60710fc5bd66567c#36829360ee8a04ab0a76f84f60710fc5bd66567c"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a14456a42a7d9e65f13999706f1bca2832175935169b3a54286e18331cf1d82f"
 dependencies = [
  "itertools 0.14.0",
  "p3-field",
@@ -4587,7 +4410,8 @@ dependencies = [
 [[package]]
 name = "p3-util"
 version = "0.4.3"
-source = "git+https://github.com/Plonky3/Plonky3?rev=36829360ee8a04ab0a76f84f60710fc5bd66567c#36829360ee8a04ab0a76f84f60710fc5bd66567c"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "911154accf66034b0eec4452956c088f92a200b37a8225c1caed74cfbd38cc8d"
 dependencies = [
  "serde",
  "transpose",
@@ -5310,11 +5134,11 @@ checksum = "b39cdef0fa800fc44525c84ccb54a029961a8215f9619753635a9c0d2538d46d"
 
 [[package]]
 name = "rvr-openvm"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
  "openvm-instructions",
- "openvm-platform 2.0.0 (git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview)",
+ "openvm-platform",
  "rvr-openvm-build",
  "rvr-openvm-ir",
  "rvr-openvm-lift",
@@ -5324,13 +5148,13 @@ dependencies = [
 
 [[package]]
 name = "rvr-openvm-build"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 
 [[package]]
 name = "rvr-openvm-ext-algebra"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
  "cc",
  "num-bigint",
@@ -5346,8 +5170,8 @@ dependencies = [
 
 [[package]]
 name = "rvr-openvm-ext-bigint"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
  "openvm-bigint-transpiler",
  "openvm-instructions",
@@ -5360,8 +5184,8 @@ dependencies = [
 
 [[package]]
 name = "rvr-openvm-ext-deferral"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
  "libloading",
  "openvm-circuit",
@@ -5374,8 +5198,8 @@ dependencies = [
 
 [[package]]
 name = "rvr-openvm-ext-ecc"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
  "openvm-ecc-transpiler",
  "openvm-instructions",
@@ -5387,8 +5211,8 @@ dependencies = [
 
 [[package]]
 name = "rvr-openvm-ext-keccak"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
  "openvm-instructions",
  "openvm-keccak256-transpiler",
@@ -5400,8 +5224,8 @@ dependencies = [
 
 [[package]]
 name = "rvr-openvm-ext-pairing"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
  "openvm-instructions",
  "openvm-pairing-transpiler",
@@ -5412,13 +5236,13 @@ dependencies = [
 
 [[package]]
 name = "rvr-openvm-ext-riscv"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
  "libloading",
  "openvm-circuit",
  "openvm-instructions",
- "openvm-platform 2.0.0 (git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview)",
+ "openvm-platform",
  "openvm-riscv-transpiler",
  "rand 0.9.4",
  "rvr-openvm-ir",
@@ -5427,8 +5251,8 @@ dependencies = [
 
 [[package]]
 name = "rvr-openvm-ext-sha2"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
  "openvm-instructions",
  "openvm-sha2-air",
@@ -5440,16 +5264,16 @@ dependencies = [
 
 [[package]]
 name = "rvr-openvm-ir"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "rvr-openvm-lift"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 dependencies = [
  "libloading",
  "openvm-instructions",
@@ -5457,12 +5281,13 @@ dependencies = [
  "rustc-hash 2.1.1",
  "rvr-openvm-ir",
  "thiserror 1.0.69",
+ "tracing",
 ]
 
 [[package]]
 name = "rvr-state"
-version = "2.0.0"
-source = "git+https://github.com/han0110/openvm.git?branch=patch%2Fv2.1.0-preview#f73d411c192153cc5f4dc0f4794944605ec6dc9e"
+version = "2.1.0"
+source = "git+https://github.com/openvm-org/openvm.git?tag=v2.x.0-preview.2#16c26a32be3405b294993df02632e63f7fb05f65"
 
 [[package]]
 name = "ryu"

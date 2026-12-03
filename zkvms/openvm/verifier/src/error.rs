@@ -16,10 +16,6 @@ pub enum Error {
     #[error("Proof size exceeds decode limit, expected at most {limit}, got {got}")]
     DecodeLimitExceeded { limit: usize, got: usize },
 
-    /// Number of AIRs that the proof states differs from the number of AIRs of the aggregation key.
-    #[error("Invalid number of AIRs, expected {expected}, got {got}")]
-    InvalidNumAirs { expected: usize, got: usize },
-
     /// Failed to decode a proof.
     #[error("Failed to decode proof: {0}")]
     DecodeProof(#[from] std::io::Error),
@@ -28,7 +24,7 @@ pub enum Error {
     #[error("Verification failed: {0}")]
     Verify(#[from] VerifyStarkError),
 
-    /// A field element could not be downcast to `u16`.
+    /// A field element could not be downcast to `u8`.
     #[error("Invalid public value")]
     InvalidPublicValue,
 

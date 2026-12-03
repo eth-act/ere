@@ -59,7 +59,7 @@ impl zkVMKind {
     /// workspace.
     pub fn sdk_version(&self) -> &'static str {
         match self {
-            Self::OpenVM => "v2.1.0-preview",
+            Self::OpenVM => "v2.x.0-preview.2",
             Self::SP1 => "v6.10.0",
             Self::Zisk => "v1.4.0-alpha",
             Self::LambdaVM => "v0.1.0",

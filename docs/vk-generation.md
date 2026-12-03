@@ -43,7 +43,7 @@ LambdaVM has no verifying key separate from the program: its verifier binds a pr
 
 ### Instructions
 
-`cargo openvm commit` cannot read an ELF, so a script computes the commit. It builds the OpenVM fork of ere, because the upstream tag depends on a deleted `stark-backend` branch.
+`cargo openvm commit` cannot read an ELF, so a script computes the commit with the upstream SDK.
 
 1. Setup
 
@@ -53,7 +53,7 @@ LambdaVM has no verifying key separate from the program: its verifier binds a pr
     curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain nightly-2026-07-01
     . "$HOME/.cargo/env"
 
-    ZKVM_VERSION="v2.1.0-preview"
+    ZKVM_VERSION="v2.x.0-preview.2"
     cat > openvm_vk_gen.rs <<EOF
     ---
     [package]
@@ -63,9 +63,9 @@ LambdaVM has no verifying key separate from the program: its verifier binds a pr
     opt-level = 3
 
     [dependencies]
-    openvm-sdk = { git = "https://github.com/han0110/openvm.git", branch = "patch/$ZKVM_VERSION" }
-    openvm-sdk-config = { git = "https://github.com/han0110/openvm.git", branch = "patch/$ZKVM_VERSION" }
-    openvm-stark-sdk = { git = "https://github.com/han0110/stark-backend.git", branch = "patch/$ZKVM_VERSION" }
+    openvm-sdk = { git = "https://github.com/openvm-org/openvm.git", tag = "$ZKVM_VERSION" }
+    openvm-sdk-config = { git = "https://github.com/openvm-org/openvm.git", tag = "$ZKVM_VERSION" }
+    openvm-stark-sdk = { git = "https://github.com/openvm-org/stark-backend.git", branch = "main" }
     ---
 
     use std::{env, error::Error, fs};
@@ -83,7 +83,7 @@ LambdaVM has no verifying key separate from the program: its verifier binds a pr
 
         let app_config = {
             let mut config = SdkVmConfig::standard();
-            config.system.config = config.system.config.with_public_values_bytes(256);
+            config.system.config = config.system.config.with_public_values(256);
             let system_params = app_params_with_100_bits_security(MAX_APP_LOG_STACKED_HEIGHT);
             AppConfig::new(config.optimize(), system_params)
         };

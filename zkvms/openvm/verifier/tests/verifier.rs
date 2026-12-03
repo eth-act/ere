@@ -1,6 +1,9 @@
 use std::io;
 
-use ere_verifier_core::{codec::Decode, zkVMVerifier};
+use ere_verifier_core::{
+    codec::{Decode, Encode},
+    zkVMVerifier,
+};
 use ere_verifier_openvm::{Error, OpenVMProgramVk, OpenVMProof, OpenVMVerifier};
 use openvm_stark_sdk::{
     config::baby_bear_poseidon2::{DIGEST_SIZE, F},
@@ -16,7 +19,8 @@ const PUBLIC_VALUES: &[u8] = include_bytes!("./fixtures/public_values.bin");
 fn test_verifier() {
     let program_vk = Decode::decode_from_slice(PROGRAM_VK).unwrap();
     let verifier = OpenVMVerifier::new(program_vk);
-    let proof = Decode::decode_from_slice(PROOF).unwrap();
+    let proof: OpenVMProof = Decode::decode_from_slice(PROOF).unwrap();
+    assert_eq!(proof.encode_to_vec().unwrap(), PROOF);
     let public_values = verifier.verify(&proof).unwrap();
     assert_eq!(&*public_values, PUBLIC_VALUES);
 }
@@ -62,8 +66,26 @@ fn test_invalid_proof_decode() {
     // Unexpected number of AIRs
     let mut proof = PROOF.to_vec();
     proof[4 + 4 * DIGEST_SIZE] += 1;
-    let err = OpenVMProof::decode_from_slice(&proof).unwrap_err();
-    assert!(matches!(err, Error::InvalidNumAirs { .. }));
+    let Error::DecodeProof(err) = OpenVMProof::decode_from_slice(&proof).unwrap_err() else {
+        unreachable!()
+    };
+    assert_eq!(err.kind(), io::ErrorKind::InvalidData);
+    assert!(err.to_string().contains("trace_vdata length"));
+
+    // Batch sumcheck round count above the key with zero round width
+    let num_airs = u32::from_le_bytes(PROOF[4 + 4 * DIGEST_SIZE..][..4].try_into().unwrap());
+    let mut proof = PROOF[..8 + 4 * DIGEST_SIZE].to_vec();
+    proof.resize(proof.len() + num_airs.div_ceil(8) as usize + 36, 0);
+    proof.extend_from_slice(&u32::MAX.to_le_bytes());
+    proof.extend_from_slice(&0u32.to_le_bytes());
+    let Error::DecodeProof(err) = OpenVMProof::decode_from_slice(&proof).unwrap_err() else {
+        unreachable!()
+    };
+    assert_eq!(err.kind(), io::ErrorKind::InvalidData);
+    assert!(
+        err.to_string()
+            .contains("batch sumcheck_round_polys length")
+    );
 
     // Non-canonical field element
     let mut proof = PROOF.to_vec();

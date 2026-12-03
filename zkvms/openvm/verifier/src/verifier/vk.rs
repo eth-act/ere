@@ -52,7 +52,7 @@ mod tests {
             config.system.config = config
                 .system
                 .config
-                .with_public_values_bytes(NUM_PUBLIC_VALUES_BYTES);
+                .with_public_values(NUM_PUBLIC_VALUES_BYTES);
             let system_params = app_params_with_100_bits_security(MAX_APP_LOG_STACKED_HEIGHT);
             AppConfig::new(config.optimize(), system_params)
         };

@@ -11,6 +11,7 @@ eyre.workspace = true
 libloading.workspace = true
 once_cell.workspace = true
 thiserror.workspace = true
+tracing.workspace = true
 
 # OpenVM dependencies
 openvm-circuit.workspace = true

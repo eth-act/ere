@@ -5,15 +5,17 @@ use once_cell::sync::OnceCell;
 use openvm_circuit::arch::{
     MeteredExecutor, VirtualMachineError, VmExecutionConfig, VmExecutor,
     execution_mode::{MeteredCtx, Segment},
-    instructions::exe::{FnBound, VmExe},
+    instructions::exe::VmExe,
     rvr::RvrMeteredInstance,
 };
 use openvm_sdk::{F, StdIn, keygen::AppProvingKey, prover::AppProver};
 use openvm_sdk_config::{SdkVmConfig, SdkVmCpuBuilder};
 use openvm_stark_sdk::config::baby_bear_poseidon2::BabyBearPoseidon2CpuEngine;
+use rvr_openvm_ir::CfgTerm;
+use rvr_openvm_lift::{build_blocks, convert_vmexe_to_ir};
 
 use crate::{
-    cost::profile::{ProfileConfig, Profiler},
+    cost::profile::{Blocks, ProfileConfig, Profiler},
     error::Error,
     executor::extract_public_values,
     prover::sdk_vm_config,
@@ -45,13 +47,7 @@ impl Component {
             "VariableRangeCheckerAir",
             "VmConnectorAir",
         ];
-        const PRECOMPILE: &[&str] = &[
-            "Keccakf",
-            "Rv64IsEqualModU16",
-            "Rv64VecHeap",
-            "Sha2",
-            "Xorin",
-        ];
+        const PRECOMPILE: &[&str] = &["Keccakf", "IsEqualModU16", "VecHeap", "Sha2", "Xorin"];
         let matches = |patterns: &[&str]| patterns.iter().any(|pat| air_name.contains(pat));
         if matches(SYSTEM) {
             Self::System
@@ -76,9 +72,10 @@ impl Component {
 pub(crate) struct CostEstimator {
     instance: OnceCell<RvrMeteredInstance<'static>>,
     profile_instance: OnceCell<RvrMeteredInstance<'static>>,
+    blocks: OnceCell<Arc<Blocks>>,
     executor: Box<VmExecutor<F, SdkVmConfig>>,
     profile_executor: Box<VmExecutor<F, ProfileConfig>>,
-    app_exe: Arc<VmExe<F>>,
+    app_exe: Arc<VmExe>,
     executor_idx_to_air_idx: Vec<usize>,
     ctx: MeteredCtx,
     /// Width of each AIR per component, 0 for an AIR of another component.
@@ -92,7 +89,7 @@ pub(crate) struct CostEstimator {
 impl CostEstimator {
     pub(crate) fn new(
         elf: &[u8],
-        app_exe: &Arc<VmExe<F>>,
+        app_exe: &Arc<VmExe>,
         app_pk: &AppProvingKey<SdkVmConfig>,
     ) -> Result<Self, Error> {
         let symbol_map = Arc::new(SymbolMap::from_elf(elf)?);
@@ -128,6 +125,7 @@ impl CostEstimator {
         Ok(Self {
             instance: OnceCell::new(),
             profile_instance: OnceCell::new(),
+            blocks: OnceCell::new(),
             executor,
             profile_executor,
             app_exe: app_exe.clone(),
@@ -144,34 +142,15 @@ impl CostEstimator {
             .get_or_try_init(|| self.metered_instance(&self.executor, &self.app_exe))
     }
 
-    /// The profile library reports each edge that enters another function or a gap between
-    /// functions, so it compiles a copy of the program whose function bounds start each of them.
     fn profile_instance(&self) -> Result<&RvrMeteredInstance<'static>, Error> {
-        self.profile_instance.get_or_try_init(|| {
-            let mut app_exe = (*self.app_exe).clone();
-            // The code generator reads only the starts, so each bound starts a function or a gap.
-            // https://github.com/han0110/openvm/blob/f73d411c192153cc5f4dc0f4794944605ec6dc9e/crates/vm/src/arch/rvr/compile.rs#L595-L599
-            app_exe.fn_bounds = self
-                .symbol_map
-                .starts()
-                .map(|start| {
-                    let start = start as u32;
-                    let bound = FnBound {
-                        start,
-                        end: start,
-                        name: String::new(),
-                    };
-                    (start, bound)
-                })
-                .collect();
-            self.metered_instance(&self.profile_executor, &app_exe)
-        })
+        self.profile_instance
+            .get_or_try_init(|| self.metered_instance(&self.profile_executor, &self.app_exe))
     }
 
     fn metered_instance<VC>(
         &self,
         executor: &VmExecutor<F, VC>,
-        app_exe: &VmExe<F>,
+        app_exe: &VmExe,
     ) -> Result<RvrMeteredInstance<'static>, Error>
     where
         VC: VmExecutionConfig<F>,
@@ -209,7 +188,9 @@ impl CostEstimator {
     /// Splits the cost of [`Self::estimate`] over the guest call stacks, and measures the peak
     /// memory use.
     pub(crate) fn profile(&self, stdin: StdIn) -> Result<(PublicValues, CostProfile), Error> {
+        let blocks = self.blocks.get_or_init(|| Arc::new(self.blocks()));
         let mut profiler = Profiler::new(
+            Arc::clone(blocks),
             Arc::clone(&self.symbol_map),
             &self.loadable_segments,
             &self.app_exe,
@@ -225,6 +206,54 @@ impl CostEstimator {
             extract_public_values(&state),
             profiler.into_profile(&segments),
         ))
+    }
+
+    /// The blocks of the metered library, built as `compile_impl` builds them.
+    /// https://github.com/openvm-org/openvm/blob/v2.x.0-preview.2/crates/vm/src/arch/rvr/compile.rs#L567-L576
+    fn blocks(&self) -> Blocks {
+        let extensions = VmExecutionConfig::<F>::create_rvr_extensions(
+            &sdk_vm_config(),
+            Some(&self.executor_idx_to_air_idx),
+        );
+        let lifters = extensions.lifters();
+        let ir =
+            convert_vmexe_to_ir(&self.app_exe, lifters).expect("the estimate lifts the program");
+        let valid_pcs = ir.iter().map(|lifted| lifted.pc()).collect();
+        let extra_targets = lifters.extra_cfg_targets(&self.app_exe.init_memory, &valid_pcs);
+        let blocks = build_blocks(&ir, &self.app_exe.cfg_block_starts, &extra_targets);
+        let function_starts: Vec<u64> = self.symbol_map.starts().collect();
+        let function = |pc: u64| function_starts.partition_point(|start| *start <= pc) as u32;
+        let text_start = u64::from(self.app_exe.program.pc_base);
+        let text_end = blocks.iter().map(|block| block.end_pc).max().unwrap();
+        let mut tags = vec![0; ((text_end - text_start) / 4) as usize];
+        let terminators = blocks
+            .iter()
+            .map(|block| {
+                let pc = block.terminator_pc;
+                let jump = matches!(
+                    block.terminator.cfg_term(pc, pc + 4),
+                    CfgTerm::Jump { .. } | CfgTerm::JumpIndirect { .. }
+                );
+                // A block that spans two functions always reports its edge out.
+                let reports = jump || function(block.start_pc) != function(pc);
+                tags[((block.start_pc - text_start) / 4) as usize] =
+                    function(block.start_pc) << 1 | u32::from(reports);
+                (block.start_pc, (pc, jump))
+            })
+            .collect();
+        // The hooks see a change of function only at the start of a block.
+        for start in self
+            .symbol_map
+            .function_starts()
+            .filter(|start| (text_start..text_end).contains(start))
+        {
+            assert_ne!(
+                tags[((start - text_start) / 4) as usize],
+                0,
+                "function start {start:#x} is no block start"
+            );
+        }
+        Blocks { terminators, tags }
     }
 }
 

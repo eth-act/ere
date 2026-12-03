@@ -33,21 +33,14 @@ const MIN_STACKED_WIDTH: usize = 18;
 /// Limit of the internal-recursive layers above the root of the aggregation tree, the value of
 /// [`MAX_ROOT_TRACEGEN_RETRIES`] that the OpenVM SDK uses for the same layers in its EVM prover.
 ///
-/// [`MAX_ROOT_TRACEGEN_RETRIES`]: https://github.com/openvm-org/openvm/blob/v2.1.0-preview/crates/sdk/src/prover/evm.rs#L88
+/// [`MAX_ROOT_TRACEGEN_RETRIES`]: https://github.com/openvm-org/openvm/blob/v2.x.0-preview.2/crates/sdk/src/prover/evm.rs#L88
 const MAX_WRAP_LAYERS: usize = 8;
 
 pub(crate) enum Request {
-    Commit(
-        Arc<VmExe<F>>,
-        SyncSender<Result<[F; VM_DIGEST_WIDTH], Error>>,
-    ),
-    Setup(Arc<VmExe<F>>, SyncSender<Result<(), Error>>),
+    Commit(Arc<VmExe>, SyncSender<Result<[F; VM_DIGEST_WIDTH], Error>>),
+    Setup(Arc<VmExe>, SyncSender<Result<(), Error>>),
     Reset(SyncSender<Result<(), Error>>),
-    Prove(
-        Arc<VmExe<F>>,
-        StdIn,
-        SyncSender<Result<VmStarkProof, Error>>,
-    ),
+    Prove(Arc<VmExe>, StdIn, SyncSender<Result<VmStarkProof, Error>>),
 }
 
 /// Owns the `StarkProver` of the current program, which is not `Send`, on one thread.
@@ -205,7 +198,7 @@ fn with_prover<E, VB, T>(
     prover: &mut Option<StarkProver<E, VB>>,
     app_pk: &AppProvingKey<SdkVmConfig>,
     agg_prover: &Arc<AggProver>,
-    app_exe: &Arc<VmExe<F>>,
+    app_exe: &Arc<VmExe>,
     f: impl FnOnce(&mut StarkProver<E, VB>) -> Result<T, Error>,
 ) -> Result<T, Error>
 where
@@ -234,7 +227,7 @@ where
 fn stark_prover<E, VB>(
     app_pk: &AppProvingKey<SdkVmConfig>,
     agg_prover: &Arc<AggProver>,
-    app_exe: &Arc<VmExe<F>>,
+    app_exe: &Arc<VmExe>,
 ) -> Result<StarkProver<E, VB>, Error>
 where
     E: StarkEngine<SC = SC>,
@@ -254,7 +247,7 @@ where
 /// cache. The GPU prove builds its own preflight library, while the CPU one interprets preflight.
 pub(crate) fn build_rvr_libraries<E, VB>(
     vm: &VirtualMachine<E, VB>,
-    app_exe: &VmExe<F>,
+    app_exe: &VmExe,
     gpu: bool,
 ) -> Result<(), Error>
 where

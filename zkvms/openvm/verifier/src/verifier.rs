@@ -7,7 +7,7 @@ use openvm_verify_stark_host::{verify_vm_stark_proof_decoded, vk::VmStarkVerifyi
 use crate::{Error, OpenVMProgramVk, OpenVMProof, verifier::vk::AGG_VK};
 
 const NAME: &str = "openvm";
-const SDK_VERSION: &str = "v2.1.0-preview";
+const SDK_VERSION: &str = "v2.x.0-preview.2";
 
 pub(crate) mod vk;
 
@@ -68,17 +68,14 @@ impl zkVMVerifier for OpenVMVerifier {
 /// Extract public values in bytes from field elements.
 ///
 /// The public values revealed in guest program will be flatten into `Vec<u8>`
-/// then converted to field elements `Vec<F>`, one per little-endian `u16`
-/// memory cell, so here we try to downcast and expand it.
+/// then converted to field elements `Vec<F>`, one per `u8` memory cell, so
+/// here we try to downcast it.
 pub fn extract_public_values(user_public_values: &[F]) -> Result<PublicValues, Error> {
     let public_values = user_public_values
         .iter()
-        .map(|v| u16::try_from(v.as_canonical_u32()).ok())
-        .collect::<Option<Vec<u16>>>()
-        .ok_or(Error::InvalidPublicValue)?
-        .into_iter()
-        .flat_map(u16::to_le_bytes)
-        .collect::<Vec<u8>>();
+        .map(|v| u8::try_from(v.as_canonical_u32()).ok())
+        .collect::<Option<Vec<u8>>>()
+        .ok_or(Error::InvalidPublicValue)?;
     if public_values.len() != NUM_PUBLIC_VALUES_BYTES {
         return Err(Error::InvalidPublicValueSize {
             expected: NUM_PUBLIC_VALUES_BYTES,

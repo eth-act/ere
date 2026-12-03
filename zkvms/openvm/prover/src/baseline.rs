@@ -5,15 +5,18 @@ use openvm_circuit::{
         LocalOpcode, SystemOpcode, VM_DIGEST_WIDTH,
         exe::VmExe,
         instruction::Instruction,
-        program::{DEFAULT_PC_STEP, Program},
+        program::{Program, pc_to_idx},
     },
-    system::program::{ProgramExecutionCols, trace::compute_exe_commit_from_mem_config},
+    system::program::{
+        ProgramExecutionCols,
+        trace::{compute_exe_commit_from_mem_config, instruction_operand_to_field},
+    },
 };
 use openvm_sdk::{F, SC, keygen::AppProvingKey};
 use openvm_sdk_config::SdkVmConfig;
 use openvm_stark_sdk::openvm_stark_backend::{
     StarkEngine,
-    p3_field::Field,
+    p3_field::PrimeField32,
     p3_matrix::dense::RowMajorMatrix,
     p3_maybe_rayon::prelude::*,
     prover::{ColMajorMatrix, DeviceDataTransporter, TraceCommitter},
@@ -24,7 +27,7 @@ use openvm_stark_sdk::openvm_stark_backend::{
 pub(crate) fn app_exe_commit<E: StarkEngine<SC = SC>>(
     engine: &E,
     app_pk: &AppProvingKey<SdkVmConfig>,
-    app_exe: &VmExe<F>,
+    app_exe: &VmExe,
 ) -> [F; VM_DIGEST_WIDTH] {
     let trace = ColMajorMatrix::from_row_major(&generate_cached_trace(&app_exe.program));
     let trace = engine.device().transport_matrix_to_device(&trace);
@@ -39,21 +42,23 @@ pub(crate) fn app_exe_commit<E: StarkEngine<SC = SC>>(
     )
 }
 
-// Copied from https://github.com/openvm-org/openvm/blob/v2.1.0-preview/crates/vm/src/system/program/trace.rs,
+// Copied from https://github.com/openvm-org/openvm/blob/v2.x.0-preview.2/crates/vm/src/system/program/trace.rs,
 // with `collect::<Vec<_>>` for `collect_vec` and the value of `EXIT_CODE_FAIL`.
 
-fn generate_cached_trace<F: Field>(program: &Program<F>) -> RowMajorMatrix<F> {
+fn generate_cached_trace<F: PrimeField32>(program: &Program) -> RowMajorMatrix<F> {
     let width = ProgramExecutionCols::<F>::width();
+    // The pc_idx column contains PC indices (see [pc_to_idx]): byte PCs span 32 bits and do not fit
+    // in a field element.
     let mut instructions = program
         .enumerate_by_pc()
         .into_iter()
-        .map(|(pc, instruction, _)| (pc, instruction))
+        .map(|(pc, instruction, _)| (pc_to_idx(pc), instruction))
         .collect::<Vec<_>>();
 
     let padding = padding_instruction();
     while !instructions.len().is_power_of_two() {
         instructions.push((
-            program.pc_base + instructions.len() as u32 * DEFAULT_PC_STEP,
+            pc_to_idx(program.pc_base) + instructions.len() as u32,
             padding.clone(),
         ));
     }
@@ -61,25 +66,25 @@ fn generate_cached_trace<F: Field>(program: &Program<F>) -> RowMajorMatrix<F> {
     let mut rows = F::zero_vec(instructions.len() * width);
     rows.par_chunks_mut(width)
         .zip(instructions)
-        .for_each(|(row, (pc, instruction))| {
+        .for_each(|(row, (pc_idx, instruction))| {
             let row: &mut ProgramExecutionCols<F> = row.borrow_mut();
             *row = ProgramExecutionCols {
-                pc: F::from_u32(pc),
-                opcode: instruction.opcode.to_field(),
-                a: instruction.a,
-                b: instruction.b,
-                c: instruction.c,
-                d: instruction.d,
-                e: instruction.e,
-                f: instruction.f,
-                g: instruction.g,
+                pc_idx: F::from_u32(pc_idx),
+                opcode: F::from_usize(instruction.opcode.as_usize()),
+                a: instruction_operand_to_field(instruction.a),
+                b: instruction_operand_to_field(instruction.b),
+                c: instruction_operand_to_field(instruction.c),
+                d: instruction_operand_to_field(instruction.d),
+                e: instruction_operand_to_field(instruction.e),
+                f: instruction_operand_to_field(instruction.f),
+                g: instruction_operand_to_field(instruction.g),
             };
         });
 
     RowMajorMatrix::new(rows, width)
 }
 
-fn padding_instruction<F: Field>() -> Instruction<F> {
+fn padding_instruction() -> Instruction {
     Instruction::from_usize(SystemOpcode::TERMINATE.global_opcode(), [0, 0, 1])
 }
 

@@ -33,7 +33,7 @@ pub(crate) struct Executor {
 }
 
 impl Executor {
-    pub(crate) fn new(app_exe: &Arc<VmExe<F>>) -> Result<Self, Error> {
+    pub(crate) fn new(app_exe: &Arc<VmExe>) -> Result<Self, Error> {
         let executor = Box::new(
             VmExecutor::new(sdk_vm_config())
                 .map_err(|err| Error::Execute(VirtualMachineError::from(err).into()))?,

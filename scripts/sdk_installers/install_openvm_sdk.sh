@@ -28,7 +28,7 @@ ensure_tool_installed "rustup" "to manage Rust toolchains"
 ensure_tool_installed "git" "to install cargo-openvm from a git repository"
 ensure_tool_installed "cargo" "to build and install Rust packages"
 
-OPENVM_CLI_VERSION_TAG="v2.1.0-preview"
+OPENVM_CLI_VERSION_TAG="v2.x.0-preview.2"
 # `cargo-openvm` defaults to `openvm-1.94.1`, which is too old for guests that
 # need Rust 1.96. Keep in sync with `DEFAULT_TOOLCHAIN` in
 # `zkvms/openvm/compiler/src/rust_rv64ima_customized.rs`.

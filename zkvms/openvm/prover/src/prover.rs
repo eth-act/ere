@@ -16,7 +16,7 @@ use ere_verifier_openvm::{
 use once_cell::sync::OnceCell;
 use openvm_circuit::arch::{VirtualMachineError, instructions::exe::VmExe};
 use openvm_sdk::{
-    CpuSdk, F, GenericSdk, StdIn,
+    CpuSdk, GenericSdk, OPENVM_VERSION, StdIn,
     config::{AggregationSystemParams, AppConfig},
     fs::read_object_from_file,
     keygen::{AggProvingKey, AppProvingKey},
@@ -46,7 +46,7 @@ pub struct OpenVMProver {
     prover_thread: ProverThread,
     setup_on_init: bool,
     elf: Elf,
-    app_exe: Arc<VmExe<F>>,
+    app_exe: Arc<VmExe>,
     executor: OnceCell<Executor>,
     estimator: OnceCell<CostEstimator>,
     verifier: OpenVMVerifier,
@@ -227,7 +227,7 @@ impl zkVMProver for OpenVMProver {
     }
 }
 
-pub(crate) fn transpile(elf: &[u8]) -> Result<Arc<VmExe<F>>, Error> {
+pub(crate) fn transpile(elf: &[u8]) -> Result<Arc<VmExe>, Error> {
     Ok(Arc::new(
         VmExe::from_elf(
             openvm_transpiler::elf::Elf::decode(elf, MEM_SIZE.try_into().unwrap())
@@ -263,7 +263,7 @@ pub(crate) fn sdk_vm_config() -> SdkVmConfig {
     config.system.config = config
         .system
         .config
-        .with_public_values_bytes(NUM_PUBLIC_VALUES_BYTES);
+        .with_public_values(NUM_PUBLIC_VALUES_BYTES);
     config.system.config.segmentation_max_memory = env::var("ERE_OPENVM_SEGMENT_MEMORY")
         .ok()
         .and_then(|value| value.parse().ok())
@@ -279,6 +279,7 @@ fn app_config() -> AppConfig<SdkVmConfig> {
 fn internal_recursive_pk_path() -> PathBuf {
     PathBuf::from(std::env::var("HOME").expect("env `$HOME` should be set"))
         .join(".openvm")
+        .join(format!("v{OPENVM_VERSION}"))
         .join("internal_recursive.pk")
 }
 

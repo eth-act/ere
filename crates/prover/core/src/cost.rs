@@ -606,6 +606,14 @@ impl SymbolMap {
         self.parts.iter().map(|(start, _)| *start)
     }
 
+    /// Start of each function, in address order.
+    pub fn function_starts(&self) -> impl Iterator<Item = u64> + '_ {
+        self.parts
+            .iter()
+            .filter(|(_, name)| *name != 0)
+            .map(|(start, _)| *start)
+    }
+
     /// Symbol map of `symbols`, each a start, an end, whether it is global, and a name.
     fn new(mut symbols: Vec<(u64, u64, bool, &str)>) -> Self {
         // An enclosing symbol sorts before a symbol that starts with it, and a global symbol before

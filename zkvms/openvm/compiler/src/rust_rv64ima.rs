@@ -20,11 +20,14 @@ const TARGET: RustTarget = RustTarget::SpecJson {
     json: include_str!("./rust_rv64ima/riscv64ima-unknown-none-elf.json"),
 };
 
-/// Rust flags according to https://github.com/openvm-org/openvm/blob/v2.1.0-preview/crates/toolchain/build/src/lib.rs#L321
+/// Rust flags according to https://github.com/openvm-org/openvm/blob/v2.x.0-preview.2/crates/toolchain/build/src/lib.rs#L321
 const RUSTFLAGS: &[&str] = &[
     // Replace atomic ops with nonatomic versions since the guest is single threaded.
     "-C",
     "passes=lower-atomic",
+    // Retain LLVM's post-optimization blocks and CFG successors in the final ELF.
+    "-C",
+    "llvm-args=--basic-block-address-map --pgo-analysis-map=br-prob",
     // Specify where to start loading the program in
     // memory.  The clang linker understands the same
     // command line arguments as the GNU linker does; see

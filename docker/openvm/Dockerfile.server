@@ -60,7 +60,7 @@ ENV RVR_CC=clang-22 \
 ENV LDFLAGS=-Wl,--exclude-libs,librvr_openvm_ext_pairing_ffi.a
 
 # Copy OpenVM internal-recursive proving key loaded by the prover at runtime.
-COPY --from=build_stage /root/.openvm/internal_recursive.pk /root/.openvm/internal_recursive.pk
+COPY --from=build_stage /root/.openvm/v2.1/internal_recursive.pk /root/.openvm/v2.1/internal_recursive.pk
 
 # Copy ere-server
 COPY --from=build_stage /ere/bin/ere-server /ere/bin/ere-server
