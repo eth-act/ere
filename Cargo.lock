@@ -3585,6 +3585,7 @@ dependencies = [
  "ere-compiler-core",
  "ere-prover-core",
  "ere-server-client",
+ "ere-util-build",
  "ere-util-test",
  "ere-util-tokio",
  "paste",
@@ -3843,7 +3844,8 @@ dependencies = [
 name = "ere-util-build"
 version = "0.20.4"
 dependencies = [
- "cargo_metadata 0.19.2",
+ "serde",
+ "toml 0.8.23",
 ]
 
 [[package]]

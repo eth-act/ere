@@ -9,10 +9,9 @@
 //! ## Docker images
 //!
 //! It uses 2 Docker images for each zkVM:
-//! 1. `ere-compiler-{zkvm}:{tag}` - Compiler image with the `ere-compiler` binary built with the
-//!    selected zkVM feature
-//! 2. `ere-server-{zkvm}:{tag}` - Server image with the `ere-server` binary built with the selected
-//!    zkVM feature
+//! 1. `ere-compiler-{zkvm}:{tag}` - Compiler image with the `ere-compiler` binary of the selected
+//!    zkVM
+//! 2. `ere-server-{zkvm}:{tag}` - Server image with the `ere-server` binary of the selected zkVM
 //!
 //! The tag is `ERE_IMAGE_TAG` when it is set, else the short git revision of Ere.
 //!
@@ -79,7 +78,7 @@ pub mod compiler;
 pub mod image;
 pub mod prover;
 
-pub use ere_catalog::{CompilerKind, DOCKER_IMAGE_TAG, zkVMKind};
+pub use ere_catalog::{CompilerKind, zkVMKind};
 pub use ere_compiler_core::{Compiler, Elf};
 pub use ere_prover_core::*;
 pub use ere_server_client::{EncodedProgramVk, EncodedProof};
@@ -88,3 +87,6 @@ pub use crate::{
     compiler::DockerizedCompiler,
     prover::{DockerizedzkVM, DockerizedzkVMConfig},
 };
+
+/// Docker image tag.
+pub const DOCKER_IMAGE_TAG: &str = env!("DOCKER_IMAGE_TAG");

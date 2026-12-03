@@ -6,7 +6,8 @@ use openvm_verify_stark_host::{verify_vm_stark_proof_decoded, vk::VmStarkVerifyi
 
 use crate::{Error, OpenVMProgramVk, OpenVMProof, verifier::vk::AGG_VK};
 
-include!(concat!(env!("OUT_DIR"), "/name_and_sdk_version.rs"));
+const NAME: &str = "openvm";
+const SDK_VERSION: &str = "v2.1.0-preview";
 
 pub(crate) mod vk;
 
@@ -85,4 +86,20 @@ pub fn extract_public_values(user_public_values: &[F]) -> Result<PublicValues, E
         });
     }
     Ok(PublicValues(public_values))
+}
+
+#[cfg(test)]
+mod tests {
+    use ere_util_build::{detect_dep_version, workspace};
+
+    use super::*;
+
+    #[test]
+    fn sdk_version() {
+        let cargo_lock = workspace().unwrap().join("Cargo.lock");
+        assert_eq!(
+            SDK_VERSION,
+            detect_dep_version(&cargo_lock, "ere-platform-openvm", "openvm")
+        );
+    }
 }

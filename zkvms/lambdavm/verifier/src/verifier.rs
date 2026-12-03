@@ -3,7 +3,8 @@ use lambda_vm_prover::{GoldilocksCubicProofOptions, verify_with_options};
 
 use crate::{Error, LambdaVMProgramVk, LambdaVMProof};
 
-include!(concat!(env!("OUT_DIR"), "/name_and_sdk_version.rs"));
+const NAME: &str = "lambdavm";
+const SDK_VERSION: &str = "v0.1.0";
 
 /// FRI blowup factor that proofs are generated and verified with.
 ///
@@ -63,5 +64,21 @@ impl zkVMVerifier for LambdaVMVerifier {
 
     fn sdk_version(&self) -> &'static str {
         SDK_VERSION
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use ere_util_build::{detect_dep_version, workspace};
+
+    use super::*;
+
+    #[test]
+    fn sdk_version() {
+        let cargo_lock = workspace().unwrap().join("Cargo.lock");
+        assert_eq!(
+            SDK_VERSION,
+            detect_dep_version(&cargo_lock, "ere-verifier-lambdavm", "lambda-vm-prover")
+        );
     }
 }

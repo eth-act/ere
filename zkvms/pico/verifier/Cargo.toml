@@ -17,7 +17,7 @@ pico-verifier.workspace = true
 # Local dependencies
 ere-verifier-core.workspace = true
 
-[build-dependencies]
+[dev-dependencies]
 ere-util-build.workspace = true
 
 [lints]

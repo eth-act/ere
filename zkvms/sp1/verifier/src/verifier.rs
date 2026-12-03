@@ -7,7 +7,8 @@ use sp1_verifier::{SP1ProofMode, compressed::SP1CompressedVerifier};
 
 use crate::{Error, SP1ProgramVk, SP1Proof};
 
-include!(concat!(env!("OUT_DIR"), "/name_and_sdk_version.rs"));
+const NAME: &str = "sp1";
+const SDK_VERSION: &str = "v6.10.0";
 
 /// Circuit version that an accepted proof carries in `sp1_version`, from <https://github.com/succinctlabs/sp1/blob/v6.10.0/crates/prover/src/lib.rs#L19>.
 pub const SP1_CIRCUIT_VERSION: &str = "v6.1.0";
@@ -90,4 +91,20 @@ pub fn extract_exit_code(proof: &sp1_verifier::SP1Proof) -> Result<ExitCode, Err
             ExitCode(public_values.exit_code.as_canonical_u32() as i32)
         })
         .ok_or(Error::ExitCodeExtractionFailed)
+}
+
+#[cfg(test)]
+mod tests {
+    use ere_util_build::{detect_dep_version, workspace};
+
+    use super::*;
+
+    #[test]
+    fn sdk_version() {
+        let cargo_lock = workspace().unwrap().join("Cargo.lock");
+        assert_eq!(
+            SDK_VERSION,
+            detect_dep_version(&cargo_lock, "ere-verifier-sp1", "sp1-verifier")
+        );
+    }
 }

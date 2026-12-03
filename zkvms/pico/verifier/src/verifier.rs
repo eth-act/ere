@@ -10,7 +10,8 @@ use pico_verifier::{
 
 use crate::{Error, PicoProgramVk, PicoProof};
 
-include!(concat!(env!("OUT_DIR"), "/name_and_sdk_version.rs"));
+const NAME: &str = "pico";
+const SDK_VERSION: &str = "v3.1.5";
 
 /// Verifier bound to a specific compiled guest program.
 ///
@@ -99,5 +100,21 @@ impl zkVMVerifier for PicoVerifier {
 
     fn sdk_version(&self) -> &'static str {
         SDK_VERSION
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use ere_util_build::{detect_dep_version, workspace};
+
+    use super::*;
+
+    #[test]
+    fn sdk_version() {
+        let cargo_lock = workspace().unwrap().join("Cargo.lock");
+        assert_eq!(
+            SDK_VERSION,
+            detect_dep_version(&cargo_lock, "ere-verifier-pico", "pico-verifier")
+        );
     }
 }

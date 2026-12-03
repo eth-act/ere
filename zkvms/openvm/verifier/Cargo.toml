@@ -21,7 +21,7 @@ ere-verifier-core.workspace = true
 openvm-sdk.workspace = true
 openvm-sdk-config.workspace = true
 
-[build-dependencies]
+# Local dependencies
 ere-util-build.workspace = true
 
 [lints]

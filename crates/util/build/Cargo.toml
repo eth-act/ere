@@ -6,7 +6,8 @@ rust-version.workspace = true
 license.workspace = true
 
 [dependencies]
-cargo_metadata.workspace = true
+serde = { workspace = true, features = ["derive"] }
+toml.workspace = true
 
 [lints]
 workspace = true

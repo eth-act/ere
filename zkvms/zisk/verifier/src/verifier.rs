@@ -3,7 +3,8 @@ use zisk_verifier::{VADCOP_FINAL_COMPRESSED_VK_BLAKE3, verify_vadcop_final};
 
 use crate::{Error, ZiskProgramVk, ZiskProof};
 
-include!(concat!(env!("OUT_DIR"), "/name_and_sdk_version.rs"));
+const NAME: &str = "zisk";
+const SDK_VERSION: &str = "v1.4.0-alpha";
 
 /// Hash family of [`VADCOP_FINAL_COMPRESSED_VK_BLAKE3`]. Proofs from any other family cannot
 /// authenticate against it and are rejected.
@@ -70,4 +71,20 @@ pub fn ensure_program_vk_matches(expected: ZiskProgramVk, got: ZiskProgramVk) ->
         return Err(Error::UnexpectedProgramVk { expected, got });
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use ere_util_build::{detect_dep_version, workspace};
+
+    use super::*;
+
+    #[test]
+    fn sdk_version() {
+        let cargo_lock = workspace().unwrap().join("Cargo.lock");
+        assert_eq!(
+            SDK_VERSION,
+            detect_dep_version(&cargo_lock, "ere-verifier-zisk", "zisk-verifier")
+        );
+    }
 }

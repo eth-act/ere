@@ -79,13 +79,13 @@ This repository contains the following crates:
 - [`ere-dockerized`] - Docker wrapper that spawns [`ere-server`] containers to run zkVM operations without local SDK installation
 - [`ere-cluster-client-zisk`] - ZisK distributed-cluster client used by [`ere-prover-zisk`] when `ProverResource::Cluster` is selected
 - [`ere-codec`] - Canonical byte codec (`Encode`/`Decode` + macros) shared across crates
-- [`ere-catalog`] - Catalog of supported zkVMs and compilers (`zkVMKind`, `CompilerKind`, SDK versions, Docker image tag)
+- [`ere-catalog`] - Catalog of supported zkVMs and compilers (`zkVMKind`, `CompilerKind`, SDK versions)
 - Internal crates
   - [`ere-compiler`] - CLI binary to run `Compiler` used by [`ere-dockerized`]
   - [`ere-server`] - Server binary that exposes `zkVMProver` operations over gRPC (also provides `keygen` and `preprocess` subcommands)
   - [`ere-server-api`] - gRPC wire contract (`proto/api.proto` and generated prost/twirp types) shared by [`ere-server`] and [`ere-server-client`]
   - [`ere-server-client`] - Client library for [`ere-server`], used by [`ere-dockerized`]
-  - [`ere-util-build`] - Build-time utilities (SDK version + Docker image tag detection)
+  - [`ere-util-build`] - Lock and git utilities (SDK version check against the locks, Docker image tag detection)
   - [`ere-util-compile`] - Cross-compilation utilities (`CargoBuildCmd`, `RustTarget`, toolchain management)
   - [`ere-util-test`] - Testing utilities (`Program`, `TestCase`, `BasicProgram`, codec markers)
   - [`ere-util-tokio`] - Tokio runtime bridge (`block_on`) used by sync constructors that call async SDK APIs

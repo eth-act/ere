@@ -1,12 +1,11 @@
 #![cfg_attr(not(test), warn(unused_crate_dependencies))]
 
 use std::{
-    collections::HashSet,
     env, fs,
     path::{Path, PathBuf},
 };
 
-use cargo_metadata::{MetadataCommand, Source};
+use serde::Deserialize;
 
 /// Returns path to the closest workspace that contains `Cargo.lock` from `CARGO_MANIFEST_DIR`,
 /// returns `None` if not found.
@@ -24,57 +23,68 @@ pub fn workspace() -> Option<PathBuf> {
     }
 }
 
-/// Returns path to the closest `Cargo.lock` from `CARGO_MANIFEST_DIR`, returns `None` if not found.
-pub fn cargo_lock_path() -> Option<PathBuf> {
-    workspace().map(|workspace| workspace.join("Cargo.lock"))
-}
-
-/// Detect the version of `dep_name` (direct dep of `crate_name`) and generate
-/// a Rust source file with the provided `name` and resolved version.
-pub fn detect_and_generate_name_and_sdk_version(name: &str, crate_name: &str, dep_name: &str) {
-    gen_name_and_sdk_version(name, &detect_dep_version(crate_name, dep_name));
-
-    if let Some(cargo_lock) = cargo_lock_path() {
-        println!("cargo:rerun-if-changed={}", cargo_lock.display());
-    }
-}
-
-/// Resolves the version of `dep_name` as a direct dependency of `crate_name`.
+/// Resolves the version of `dep_name` as a direct dependency of `crate_name` in `cargo_lock`. It
+/// only reads the file, so it needs no network and no `cargo` call.
 ///
-/// Panics if `crate_name` is not in the workspace metadata, if `dep_name` is
-/// not a direct dependency of `crate_name`, or if more than one direct
-/// dependency named `dep_name` exists.
-pub fn detect_dep_version(crate_name: &str, dep_name: &str) -> String {
-    let meta = MetadataCommand::new()
-        .exec()
-        .expect("cargo metadata should not fail");
+/// Panics if `crate_name` is not in `cargo_lock`, if `dep_name` is not a direct dependency of
+/// `crate_name`, or if more than one direct dependency named `dep_name` exists.
+pub fn detect_dep_version(cargo_lock: &Path, crate_name: &str, dep_name: &str) -> String {
+    let cargo_lock = fs::read_to_string(cargo_lock).expect("Cargo.lock should be readable");
+    let CargoLock { package: packages } =
+        toml::from_str(&cargo_lock).expect("Cargo.lock should be valid");
 
-    let crate_pkg = meta
-        .packages
+    let crate_pkg = packages
         .iter()
-        .find(|pkg| pkg.name.as_str() == crate_name)
-        .unwrap_or_else(|| panic!("package `{crate_name}` not found in workspace metadata"));
-    let crate_node = meta
-        .resolve
-        .as_ref()
-        .and_then(|resolve| resolve.nodes.iter().find(|node| node.id == crate_pkg.id))
-        .unwrap_or_else(|| panic!("resolve node for `{crate_name}` not found"));
-    let crate_deps: HashSet<_> = crate_node.deps.iter().map(|dep| &dep.pkg).collect();
+        .find(|pkg| pkg.name == crate_name)
+        .unwrap_or_else(|| panic!("package `{crate_name}` not found in Cargo.lock"));
 
-    let dep_pkgs = meta
-        .packages
+    let dep_pkgs = packages
         .iter()
-        .filter(|pkg| pkg.name.as_str() == dep_name && crate_deps.contains(&pkg.id))
+        .filter(|pkg| {
+            pkg.name == dep_name
+                && crate_pkg
+                    .dependencies
+                    .iter()
+                    .any(|dep| pkg.is_named_by(dep))
+        })
         .collect::<Vec<_>>();
-    let dep_pkg = match dep_pkgs.as_slice() {
-        [dep_pkg] => *dep_pkg,
-        _ => panic!(
+    let [dep_pkg] = dep_pkgs.as_slice() else {
+        panic!(
             "expected exactly one dependency named `{dep_name}` in package `{crate_name}`, found {}",
             dep_pkgs.len()
-        ),
+        )
     };
 
-    resolve_pkg_version(dep_pkg.source.as_ref(), &dep_pkg.version.to_string())
+    resolve_pkg_version(dep_pkg.source.as_deref(), &dep_pkg.version)
+}
+
+#[derive(Deserialize)]
+struct CargoLock {
+    package: Vec<Package>,
+}
+
+#[derive(Deserialize)]
+struct Package {
+    name: String,
+    version: String,
+    source: Option<String>,
+    #[serde(default)]
+    dependencies: Vec<String>,
+}
+
+impl Package {
+    /// Returns `true` if the dependency entry `dep` names this package. An entry is `{name}`,
+    /// `{name} {version}` or `{name} {version} ({source})`. The lock adds the version and the
+    /// source only when the name alone is ambiguous, and the source of an entry has no
+    /// `#{revision}` part.
+    fn is_named_by(&self, dep: &str) -> bool {
+        let name_version = format!("{} {}", self.name, self.version);
+        dep == self.name
+            || dep == name_version
+            || self.source.as_ref().is_some_and(|source| {
+                dep == format!("{name_version} ({})", source.split('#').next().unwrap())
+            })
+    }
 }
 
 /// Resolution based on the package's `source` and `version` in `Cargo.lock`:
@@ -84,9 +94,9 @@ pub fn detect_dep_version(crate_name: &str, dep_name: &str) -> String {
 /// | `git+...?tag={tag}#{sha}`                               | `{tag}`      | `v1.4.3`  |
 /// | `git+...?...#{sha}` (non-tag deps)                      | `{sha:7}`    | `d15b86d` |
 /// | anything else (crates.io, path deps)                    | `v{version}` | `v3.0.5`  |
-pub fn resolve_pkg_version(source: Option<&Source>, version: &str) -> String {
+pub fn resolve_pkg_version(source: Option<&str>, version: &str) -> String {
     if let Some(source) = source
-        && let Some(repr) = source.repr.strip_prefix("git+")
+        && let Some(repr) = source.strip_prefix("git+")
         && let Some((repr, rev)) = repr.split_once('#')
     {
         return repr
@@ -96,17 +106,6 @@ pub fn resolve_pkg_version(source: Option<&Source>, version: &str) -> String {
     }
 
     format!("v{version}")
-}
-
-// Generate a Rust source file that contains the provided name and version of the SDK.
-pub fn gen_name_and_sdk_version(name: &str, version: &str) {
-    let out_dir = env::var("OUT_DIR").unwrap();
-    let dest = Path::new(&out_dir).join("name_and_sdk_version.rs");
-    fs::write(
-        &dest,
-        format!("const NAME: &str = \"{name}\";\nconst SDK_VERSION: &str = \"{version}\";"),
-    )
-    .unwrap();
 }
 
 /// Returns tag for Docker image.
@@ -130,23 +129,69 @@ pub fn get_docker_image_tag() -> String {
         _ => {}
     }
 
-    // Fallback to crate version
-    let meta = MetadataCommand::new()
-        .exec()
-        .expect("Failed to get cargo metadata");
-
-    // `root_package` returns the crate of the `build.rs` that being ran.
-    meta.root_package()
-        .expect("crate to have version")
-        .version
-        .to_string()
+    // Fallback to the version of the crate of the `build.rs` that runs.
+    env::var("CARGO_PKG_VERSION").unwrap()
 }
 
 #[cfg(test)]
 mod tests {
-    use cargo_metadata::Source;
+    use std::{env, fs, process};
 
-    use crate::resolve_pkg_version;
+    use crate::{detect_dep_version, resolve_pkg_version};
+
+    #[test]
+    fn test_detect_dep_version() {
+        const CARGO_LOCK: &str = r#"
+version = 4
+
+[[package]]
+name = "ere-verifier-zkvm"
+version = "0.1.0"
+dependencies = [
+ "plain",
+ "two-versions 2.0.0",
+ "two-sources 1.0.0 (git+https://github.com/org/repo?tag=v1.0.0)",
+]
+
+[[package]]
+name = "plain"
+version = "3.0.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+
+[[package]]
+name = "two-versions"
+version = "1.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+
+[[package]]
+name = "two-versions"
+version = "2.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+
+[[package]]
+name = "two-sources"
+version = "1.0.0"
+source = "git+https://github.com/org/repo?tag=v1.0.0#0123456789abcdef"
+
+[[package]]
+name = "two-sources"
+version = "1.0.0"
+source = "git+https://github.com/fork/repo?branch=patch#fedcba9876543210"
+"#;
+        let cargo_lock = env::temp_dir().join(format!("ere-util-build-{}.lock", process::id()));
+        fs::write(&cargo_lock, CARGO_LOCK).unwrap();
+        for (dep_name, expected) in [
+            ("plain", "v3.0.5"),
+            ("two-versions", "v2.0.0"),
+            ("two-sources", "v1.0.0"),
+        ] {
+            assert_eq!(
+                detect_dep_version(&cargo_lock, "ere-verifier-zkvm", dep_name),
+                expected
+            );
+        }
+        fs::remove_file(&cargo_lock).unwrap();
+    }
 
     #[test]
     fn test_parse_sdk_version() {
@@ -178,10 +223,7 @@ mod tests {
             ),
             (None, "0.1.0", "v0.1.0"),
         ] {
-            let source = repr.map(|repr| Source {
-                repr: repr.to_string(),
-            });
-            assert_eq!(resolve_pkg_version(source.as_ref(), version), expected);
+            assert_eq!(resolve_pkg_version(repr, version), expected);
         }
     }
 }
