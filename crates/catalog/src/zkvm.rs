@@ -146,7 +146,7 @@ mod tests {
             ),
             (
                 zkVMKind::SP1,
-                "Cargo.lock",
+                "zkvms/sp1/Cargo.lock",
                 "ere-verifier-sp1",
                 "sp1-verifier",
             ),

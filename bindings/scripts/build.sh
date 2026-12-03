@@ -28,7 +28,7 @@ LIB="libere_verifier_c.a"
 # names it, and the workspace that builds the verifier.
 VERIFIERS=(
     "openvm $REPO"
-    "sp1 $REPO"
+    "sp1 $REPO/zkvms/sp1"
     "zisk $REPO"
     "lambdavm $REPO/zkvms/lambdavm"
     "pico $REPO/zkvms/pico"

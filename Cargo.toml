@@ -4,22 +4,18 @@ members = [
     "crates/compiler/cli",
     "crates/compiler/core",
     "zkvms/openvm/compiler",
-    "zkvms/sp1/compiler",
     "zkvms/zisk/compiler",
     # Platform
     "crates/platform/core",
     "zkvms/openvm/platform",
-    "zkvms/sp1/platform",
     "zkvms/zisk/platform",
     # Prover
     "crates/prover/core",
     "zkvms/openvm/prover",
-    "zkvms/sp1/prover",
     "zkvms/zisk/prover",
     # Verifier
     "crates/verifier/core",
     "zkvms/openvm/verifier",
-    "zkvms/sp1/verifier",
     "zkvms/zisk/verifier",
     # Server
     "crates/server/api",
@@ -61,7 +57,6 @@ blake3 = "1.8"
 cargo_metadata = "0.19.0"
 cbindgen = "0.29"
 clap = "4.5.42"
-crossbeam-channel = "0.5.15"
 digest = { version = "0.10.7", default-features = false }
 elf = "0.7"
 eyre = "0.6.12"
@@ -73,7 +68,6 @@ hex-literal = "1.1"
 http = "1"
 libloading = "0.8"
 md-5 = "0.10"
-memmap2 = "0.9"
 metrics = "0.24"
 metrics-exporter-prometheus = { version = "0.18", default-features = false }
 mpi = "0.8.0"
@@ -99,7 +93,6 @@ serde_yaml = "0.9.34"
 sha2 = { version = "0.10.9", default-features = false }
 sha3 = { version = "0.10.8", default-features = false }
 strum = "0.27.2"
-sysinfo = "0.35.2"
 tar = "0.4"
 tempfile = "3.20.0"
 thiserror = { version = "2.0.12", default-features = false }
@@ -135,18 +128,6 @@ openvm-verify-stark-host = { git = "https://github.com/han0110/openvm.git", bran
 rvr-openvm-ir = { git = "https://github.com/han0110/openvm.git", branch = "patch/v2.1.0-preview", default-features = false }
 rvr-openvm-lift = { git = "https://github.com/han0110/openvm.git", branch = "patch/v2.1.0-preview", default-features = false }
 
-# SP1 dependencies
-sp1-core-executor = { git = "https://github.com/succinctlabs/sp1", tag = "v6.10.0" }
-sp1-cuda = { git = "https://github.com/succinctlabs/sp1", tag = "v6.10.0" }
-sp1-hypercube = { git = "https://github.com/succinctlabs/sp1", tag = "v6.10.0" }
-sp1-jit = { git = "https://github.com/succinctlabs/sp1", tag = "v6.10.0" }
-sp1-primitives = { git = "https://github.com/succinctlabs/sp1", tag = "v6.10.0" }
-sp1-recursion-executor = { git = "https://github.com/succinctlabs/sp1", tag = "v6.10.0" }
-sp1-sdk = { git = "https://github.com/succinctlabs/sp1", tag = "v6.10.0" }
-sp1-verifier = { git = "https://github.com/succinctlabs/sp1", tag = "v6.10.0" }
-sp1-zkvm = { git = "https://github.com/succinctlabs/sp1", tag = "v6.10.0", default-features = false }
-sp1-libzkevm = { git = "https://github.com/succinctlabs/sp1", tag = "v6.10.0", package = "libzkevm" }
-
 # ZisK dependencies
 proofman-fields = "1.4.0-alpha"
 proofman-starks-lib-c = "1.4.0-alpha"
@@ -165,19 +146,15 @@ ziskos = { version = "1.4.0-alpha", default-features = false }
 ere-compiler = { path = "crates/compiler/cli" }
 ere-compiler-core = { path = "crates/compiler/core" }
 ere-compiler-openvm = { path = "zkvms/openvm/compiler" }
-ere-compiler-sp1 = { path = "zkvms/sp1/compiler" }
 ere-compiler-zisk = { path = "zkvms/zisk/compiler" }
 ere-platform-core = { path = "crates/platform/core" }
 ere-platform-openvm = { path = "zkvms/openvm/platform" }
-ere-platform-sp1 = { path = "zkvms/sp1/platform" }
 ere-platform-zisk = { path = "zkvms/zisk/platform" }
 ere-prover-core = { path = "crates/prover/core" }
 ere-prover-openvm = { path = "zkvms/openvm/prover" }
-ere-prover-sp1 = { path = "zkvms/sp1/prover" }
 ere-prover-zisk = { path = "zkvms/zisk/prover" }
 ere-verifier-core = { path = "crates/verifier/core" }
 ere-verifier-openvm = { path = "zkvms/openvm/verifier" }
-ere-verifier-sp1 = { path = "zkvms/sp1/verifier" }
 ere-verifier-zisk = { path = "zkvms/zisk/verifier" }
 ere-server = { path = "crates/server/cli" }
 ere-server-api = { path = "crates/server/api" }

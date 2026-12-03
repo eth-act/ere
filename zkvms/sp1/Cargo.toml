@@ -1,0 +1,58 @@
+[workspace]
+members = [
+    "compiler",
+    "platform",
+    "prover",
+    "verifier",
+]
+resolver = "2"
+
+[workspace.package]
+version = "0.20.4"
+edition = "2024"
+rust-version = "1.91"
+license = "MIT OR Apache-2.0"
+
+[workspace.lints]
+
+[workspace.lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(openvm_intrinsics)', 'cfg(target_os, values("openvm"))', 'cfg(target_vendor, values("zisk"))'] }
+
+[workspace.dependencies]
+anyhow = "1.0.98"
+bincode = { version = "2.0.1", default-features = false }
+crossbeam-channel = "0.5.15"
+memmap2 = "0.9"
+serde = { version = "1.0.219", default-features = false }
+strum = "0.27.2"
+sysinfo = "0.35.2"
+tempfile = "3.20.0"
+thiserror = { version = "2.0.12", default-features = false }
+tracing = "0.1.41"
+
+# SP1 dependencies
+sp1-core-executor = { git = "https://github.com/succinctlabs/sp1", tag = "v6.10.0" }
+sp1-cuda = { git = "https://github.com/succinctlabs/sp1", tag = "v6.10.0" }
+sp1-hypercube = { git = "https://github.com/succinctlabs/sp1", tag = "v6.10.0" }
+sp1-jit = { git = "https://github.com/succinctlabs/sp1", tag = "v6.10.0" }
+sp1-primitives = { git = "https://github.com/succinctlabs/sp1", tag = "v6.10.0" }
+sp1-recursion-executor = { git = "https://github.com/succinctlabs/sp1", tag = "v6.10.0" }
+sp1-sdk = { git = "https://github.com/succinctlabs/sp1", tag = "v6.10.0" }
+sp1-verifier = { git = "https://github.com/succinctlabs/sp1", tag = "v6.10.0" }
+sp1-zkvm = { git = "https://github.com/succinctlabs/sp1", tag = "v6.10.0", default-features = false }
+sp1-libzkevm = { git = "https://github.com/succinctlabs/sp1", tag = "v6.10.0", package = "libzkevm" }
+
+# Local dependencies
+ere-compiler = { path = "../../crates/compiler/cli" }
+ere-compiler-core = { path = "../../crates/compiler/core" }
+ere-compiler-sp1 = { path = "compiler" }
+ere-platform-core = { path = "../../crates/platform/core" }
+ere-prover-core = { path = "../../crates/prover/core" }
+ere-prover-sp1 = { path = "prover" }
+ere-verifier-core = { path = "../../crates/verifier/core" }
+ere-verifier-sp1 = { path = "verifier" }
+ere-server = { path = "../../crates/server/cli" }
+ere-util-build = { path = "../../crates/util/build" }
+ere-util-compile = { path = "../../crates/util/compile" }
+ere-util-test = { path = "../../crates/util/test" }
+ere-util-tokio = { path = "../../crates/util/tokio" }
