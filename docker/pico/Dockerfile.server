@@ -26,7 +26,7 @@ RUN cargo build --release --manifest-path zkvms/pico/Cargo.toml --package ere-pr
     && if [ -n "$CUDA" ]; then \
         cp "$(find $CARGO_HOME/git/checkouts /ere -name libgpu_api.so -print -quit)" lib/; \
     fi \
-    && crate="$(cargo metadata --manifest-path zkvms/pico/Cargo.toml --format-version 1 --offline \
+    && crate="$(cargo metadata --manifest-path zkvms/pico/Cargo.toml --format-version 1 \
         | jq -r '.packages[] | select(.name == "pico-aot-pure") | .manifest_path' | head -1)" \
     && pico="$(dirname "$(dirname "$crate")")" \
     && test -f "$pico/aot-pure/Cargo.toml" \
