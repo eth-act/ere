@@ -158,7 +158,7 @@ mod tests {
             ),
             (
                 zkVMKind::LambdaVM,
-                "Cargo.lock",
+                "zkvms/lambdavm/Cargo.lock",
                 "ere-verifier-lambdavm",
                 "lambda-vm-prover",
             ),

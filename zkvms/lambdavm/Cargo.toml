@@ -1,0 +1,43 @@
+[workspace]
+members = [
+    "compiler",
+    "platform",
+    "prover",
+    "verifier",
+]
+resolver = "2"
+
+[workspace.package]
+version = "0.20.4"
+edition = "2024"
+rust-version = "1.91"
+license = "MIT OR Apache-2.0"
+
+[workspace.lints]
+
+[workspace.lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(openvm_intrinsics)', 'cfg(target_os, values("openvm"))', 'cfg(target_vendor, values("zisk"))'] }
+
+[workspace.dependencies]
+anyhow = "1.0.98"
+rkyv = { version = "0.8.10", default-features = false, features = ["alloc", "bytecheck", "aligned", "pointer_width_64"] }
+thiserror = { version = "2.0.12", default-features = false }
+
+# LambdaVM dependencies
+lambda-vm-executor = { git = "https://github.com/yetanotherco/lambda_vm", tag = "v0.1.0", package = "executor" }
+lambda-vm-prover = { git = "https://github.com/yetanotherco/lambda_vm", tag = "v0.1.0", default-features = false, features = ["parallel"] }
+lambda-vm-syscalls = { git = "https://github.com/yetanotherco/lambda_vm", tag = "v0.1.0" }
+
+# Local dependencies
+ere-compiler = { path = "../../crates/compiler/cli" }
+ere-compiler-core = { path = "../../crates/compiler/core" }
+ere-compiler-lambdavm = { path = "compiler" }
+ere-platform-core = { path = "../../crates/platform/core" }
+ere-prover-core = { path = "../../crates/prover/core" }
+ere-prover-lambdavm = { path = "prover" }
+ere-verifier-core = { path = "../../crates/verifier/core" }
+ere-verifier-lambdavm = { path = "verifier" }
+ere-server = { path = "../../crates/server/cli" }
+ere-util-build = { path = "../../crates/util/build" }
+ere-util-compile = { path = "../../crates/util/compile" }
+ere-util-test = { path = "../../crates/util/test" }

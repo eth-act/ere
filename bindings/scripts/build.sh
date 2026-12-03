@@ -30,7 +30,7 @@ VERIFIERS=(
     "openvm $REPO"
     "sp1 $REPO"
     "zisk $REPO"
-    "lambdavm $REPO"
+    "lambdavm $REPO/zkvms/lambdavm"
     "pico $REPO"
 )
 

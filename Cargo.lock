@@ -1793,29 +1793,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7575182f7272186991736b70173b0ea045398f984bf5ebbb3804736ce1330c9d"
 
 [[package]]
-name = "bytecheck"
-version = "0.8.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "26333eeac754f0ad8a6bcd0eb0ac012156302e4e16b852b72ee399aea4f12c29"
-dependencies = [
- "bytecheck_derive",
- "ptr_meta",
- "rancor",
- "simdutf8",
-]
-
-[[package]]
-name = "bytecheck_derive"
-version = "0.8.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "46d07918caa9eeaaf06b7873925c53a61daac173539b4f7715090745e44e4e69"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 3.0.6",
-]
-
-[[package]]
 name = "bytemuck"
 version = "1.25.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2402,20 +2379,6 @@ name = "crunchy"
 version = "0.2.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "460fbee9c2c2f33933d720630a6a0bac33ba7053db5344fac858d4b8952d77d5"
-
-[[package]]
-name = "crypto"
-version = "0.1.0"
-source = "git+https://github.com/yetanotherco/lambda_vm?tag=v0.1.0#ffc4ac19e755d93ed631ace71f17577478d8d21b"
-dependencies = [
- "digest 0.10.7",
- "lambda-vm-syscalls",
- "math",
- "rayon",
- "rkyv",
- "serde",
- "sha3",
-]
 
 [[package]]
 name = "crypto-bigint"
@@ -3199,18 +3162,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "ecsm"
-version = "0.1.0"
-source = "git+https://github.com/yetanotherco/lambda_vm?tag=v0.1.0#ffc4ac19e755d93ed631ace71f17577478d8d21b"
-dependencies = [
- "k256 0.13.4 (registry+https://github.com/rust-lang/crates.io-index)",
- "num-bigint 0.4.6",
- "num-integer",
- "num-traits",
- "rayon",
-]
-
-[[package]]
 name = "educe"
 version = "0.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3270,12 +3221,6 @@ dependencies = [
  "linked_list_allocator",
  "rlsf",
 ]
-
-[[package]]
-name = "embedded-hal"
-version = "1.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "361a90feb7004eca4019fb28352a9465666b24f840f5c3cddf0ff13920590b89"
 
 [[package]]
 name = "embedded-io"
@@ -3425,20 +3370,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "ere-compiler-lambdavm"
-version = "0.20.4"
-dependencies = [
- "anyhow",
- "ere-compiler",
- "ere-compiler-core",
- "ere-prover-core",
- "ere-prover-lambdavm",
- "ere-util-compile",
- "ere-util-test",
- "thiserror 2.0.18",
-]
-
-[[package]]
 name = "ere-compiler-openvm"
 version = "0.20.4"
 dependencies = [
@@ -3523,14 +3454,6 @@ name = "ere-platform-core"
 version = "0.20.4"
 
 [[package]]
-name = "ere-platform-lambdavm"
-version = "0.20.4"
-dependencies = [
- "ere-platform-core",
- "lambda-vm-syscalls",
-]
-
-[[package]]
 name = "ere-platform-openvm"
 version = "0.20.4"
 dependencies = [
@@ -3589,22 +3512,6 @@ dependencies = [
  "tempfile",
  "thiserror 2.0.18",
  "toml 0.8.23",
-]
-
-[[package]]
-name = "ere-prover-lambdavm"
-version = "0.20.4"
-dependencies = [
- "anyhow",
- "ere-compiler-core",
- "ere-compiler-lambdavm",
- "ere-prover-core",
- "ere-server",
- "ere-util-test",
- "ere-verifier-lambdavm",
- "executor",
- "lambda-vm-prover",
- "thiserror 2.0.18",
 ]
 
 [[package]]
@@ -3828,18 +3735,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "ere-verifier-lambdavm"
-version = "0.20.4"
-dependencies = [
- "ere-util-build",
- "ere-verifier-core",
- "executor",
- "lambda-vm-prover",
- "rkyv",
- "thiserror 2.0.18",
-]
-
-[[package]]
 name = "ere-verifier-openvm"
 version = "0.20.4"
 dependencies = [
@@ -3913,17 +3808,6 @@ dependencies = [
  "futures-core",
  "nom",
  "pin-project-lite",
-]
-
-[[package]]
-name = "executor"
-version = "0.1.0"
-source = "git+https://github.com/yetanotherco/lambda_vm?tag=v0.1.0#ffc4ac19e755d93ed631ace71f17577478d8d21b"
-dependencies = [
- "ecsm",
- "k256 0.13.4 (registry+https://github.com/rust-lang/crates.io-index)",
- "rustc-demangle",
- "thiserror 1.0.69",
 ]
 
 [[package]]
@@ -4412,12 +4296,6 @@ dependencies = [
  "tokio-util",
  "tracing",
 ]
-
-[[package]]
-name = "half"
-version = "1.8.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1b43ede17f21864e81be2fa654110bf1e793774238d86ef8555c37e6519c0403"
 
 [[package]]
 name = "halo2"
@@ -5320,36 +5198,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "lambda-vm-prover"
-version = "0.1.0"
-source = "git+https://github.com/yetanotherco/lambda_vm?tag=v0.1.0#ffc4ac19e755d93ed631ace71f17577478d8d21b"
-dependencies = [
- "crypto",
- "digest 0.10.7",
- "ecsm",
- "executor",
- "log",
- "math",
- "rayon",
- "rkyv",
- "stark",
- "sysinfo 0.31.4",
-]
-
-[[package]]
-name = "lambda-vm-syscalls"
-version = "0.1.0"
-source = "git+https://github.com/yetanotherco/lambda_vm?tag=v0.1.0#ffc4ac19e755d93ed631ace71f17577478d8d21b"
-dependencies = [
- "getrandom 0.2.17",
- "getrandom 0.3.4",
- "lazy_static",
- "rand 0.9.4",
- "riscv",
- "thiserror 1.0.69",
-]
-
-[[package]]
 name = "lazy_static"
 version = "1.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5564,20 +5412,6 @@ name = "matchit"
 version = "0.8.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "47e1ffaa40ddd1f3ed91f717a33c8c0ee23fff369e3aa8772b9605cc1d22f4c3"
-
-[[package]]
-name = "math"
-version = "0.1.0"
-source = "git+https://github.com/yetanotherco/lambda_vm?tag=v0.1.0#ffc4ac19e755d93ed631ace71f17577478d8d21b"
-dependencies = [
- "getrandom 0.2.17",
- "num-bigint 0.4.6",
- "num-traits",
- "rayon",
- "rkyv",
- "serde",
- "serde_json",
-]
 
 [[package]]
 name = "matrixmultiply"
@@ -5815,26 +5649,6 @@ name = "multiversion_no_op"
 version = "1.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "743fb55ba31b18fb1ecef6bdc9aa2743314978ac084044301a7eee33fb99a20d"
-
-[[package]]
-name = "munge"
-version = "0.4.7"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5e17401f259eba956ca16491461b6e8f72913a0a114e39736ce404410f915a0c"
-dependencies = [
- "munge_macro",
-]
-
-[[package]]
-name = "munge_macro"
-version = "0.4.7"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4568f25ccbd45ab5d5603dc34318c1ec56b117531781260002151b8530a9f931"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 2.0.117",
-]
 
 [[package]]
 name = "named-sem"
@@ -9754,26 +9568,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "ptr_meta"
-version = "0.3.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "743da816b98c921cdbe8628ef7381b76f25ecf4da599fc80aca90eae7ef70cc0"
-dependencies = [
- "ptr_meta_derive",
-]
-
-[[package]]
-name = "ptr_meta_derive"
-version = "0.3.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1c8d9ca532f185d5d4db7a7c9d51420b452168ea1c2b913953281bd6fe1fcbd0"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 3.0.6",
-]
-
-[[package]]
 name = "pulldown-cmark"
 version = "0.13.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -9906,15 +9700,6 @@ checksum = "c069c179fcdc6a2fe24d8d18305cf085fdbd4f922c041943e203685d6a1c58fd"
 dependencies = [
  "endian-type",
  "nibble_vec",
-]
-
-[[package]]
-name = "rancor"
-version = "0.1.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9b534442d0fcdb55d66f373d9cac6d33b6293a2335bc2136dbd06ce0e87d2572"
-dependencies = [
- "ptr_meta",
 ]
 
 [[package]]
@@ -10189,15 +9974,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "dc897dd8d9e8bd1ed8cdad82b5966c3e0ecae09fb1907d58efaa013543185d0a"
 
 [[package]]
-name = "rend"
-version = "0.5.4"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "663ba70707f96e871406fe10d68128412e619b06d1d47cb91c3a4c6501176240"
-dependencies = [
- "bytecheck",
-]
-
-[[package]]
 name = "reqwest"
 version = "0.12.28"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -10309,63 +10085,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "bd124222d17ad93a644ed9d011a40f4fb64aa54275c08cc216524a9ea82fb09f"
 dependencies = [
  "digest 0.10.7",
-]
-
-[[package]]
-name = "riscv"
-version = "0.15.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b05cfa3f7b30c84536a9025150d44d26b8e1cc20ddf436448d74cd9591eefb25"
-dependencies = [
- "critical-section",
- "embedded-hal",
- "paste",
- "riscv-macros",
- "riscv-pac",
-]
-
-[[package]]
-name = "riscv-macros"
-version = "0.3.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7d323d13972c1b104aa036bc692cd08b822c8bbf23d79a27c526095856499799"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 2.0.117",
-]
-
-[[package]]
-name = "riscv-pac"
-version = "0.2.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8188909339ccc0c68cfb5a04648313f09621e8b87dc03095454f1a11f6c5d436"
-
-[[package]]
-name = "rkyv"
-version = "0.8.18"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d9776093b7ca170454ab1406954f7b7d97a57c51dc6c0642957fb2ef25c2d399"
-dependencies = [
- "bytecheck",
- "hashbrown 0.17.1",
- "munge",
- "ptr_meta",
- "rancor",
- "rend",
- "rkyv_derive",
- "tinyvec",
-]
-
-[[package]]
-name = "rkyv_derive"
-version = "0.8.18"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1c25ef604ac7dd839d44d64648952ea23c97866f124ff671b0ed2cf3ad9bb06e"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 3.0.6",
 ]
 
 [[package]]
@@ -11058,16 +10777,6 @@ checksum = "a5d440709e79d88e51ac01c4b72fc6cb7314017bb7da9eeff678aa94c10e3ea8"
 dependencies = [
  "serde",
  "serde_core",
-]
-
-[[package]]
-name = "serde_cbor"
-version = "0.11.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2bef2ebfde456fb76bbcf9f59315333decc4fda0b2b44b420243c11e0f5ec1f5"
-dependencies = [
- "half",
- "serde",
 ]
 
 [[package]]
@@ -12533,23 +12242,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6ce2be8dc25455e1f91df71bfa12ad37d7af1092ae736f3a6cd0e37bc7810596"
 
 [[package]]
-name = "stark"
-version = "0.1.0"
-source = "git+https://github.com/yetanotherco/lambda_vm?tag=v0.1.0#ffc4ac19e755d93ed631ace71f17577478d8d21b"
-dependencies = [
- "crypto",
- "digest 0.10.7",
- "itertools 0.11.0",
- "log",
- "math",
- "rayon",
- "rkyv",
- "serde",
- "serde_cbor",
- "thiserror 1.0.69",
-]
-
-[[package]]
 name = "static_assertions"
 version = "1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -12813,19 +12505,6 @@ dependencies = [
  "once_cell",
  "rayon",
  "windows 0.52.0",
-]
-
-[[package]]
-name = "sysinfo"
-version = "0.31.4"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "355dbe4f8799b304b05e1b0f05fc59b2a18d36645cf169607da45bde2f69a1be"
-dependencies = [
- "core-foundation-sys",
- "libc",
- "memchr",
- "ntapi",
- "windows 0.57.0",
 ]
 
 [[package]]
@@ -14126,16 +13805,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e48a53791691ab099e5e2ad123536d0fff50652600abaf43bbf952894110d0be"
 dependencies = [
  "windows-core 0.52.0",
- "windows-targets 0.52.6",
-]
-
-[[package]]
-name = "windows"
-version = "0.57.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "12342cb4d8e3b046f3d80effd474a7a02447231330ef77d71daa6fbc40681143"
-dependencies = [
- "windows-core 0.57.0",
  "windows-targets 0.52.6",
 ]
 
