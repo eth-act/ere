@@ -6,6 +6,7 @@ rust-version.workspace = true
 license.workspace = true
 
 [dependencies]
+anyhow = { workspace = true, optional = true }
 thiserror.workspace = true
 
 # LambdaVM dependencies
@@ -15,6 +16,7 @@ lambda-vm-prover.workspace = true
 # Local dependencies
 ere-compiler-core.workspace = true
 ere-prover-core.workspace = true
+ere-server = { workspace = true, optional = true }
 ere-verifier-lambdavm.workspace = true
 
 [dev-dependencies]
@@ -23,8 +25,14 @@ ere-util-test = { workspace = true, features = ["host"] }
 
 [features]
 default = []
-# Not supported yet, declared for the `cuda` feature of `ere-server`.
+# Not supported yet.
 cuda = []
+server = ["dep:anyhow", "dep:ere-server"]
+
+[[bin]]
+name = "ere-server-lambdavm"
+path = "src/bin/server.rs"
+required-features = ["server"]
 
 [lints]
 workspace = true

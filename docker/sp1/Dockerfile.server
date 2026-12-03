@@ -14,8 +14,8 @@ WORKDIR /ere
 ARG CUDA
 ARG RUSTFLAGS
 
-RUN cargo build --release --package ere-server --bin ere-server --features sp1${CUDA:+,cuda} \
-    && mkdir bin && mv target/release/ere-server bin/ere-server \
+RUN cargo build --release --package ere-prover-sp1 --bin ere-server-sp1 --features server${CUDA:+,cuda} \
+    && mkdir bin && mv target/release/ere-server-sp1 bin/ere-server \
     && cargo clean && rm -rf $CARGO_HOME/registry/
 
 FROM $RUNTIME_IMAGE AS runtime

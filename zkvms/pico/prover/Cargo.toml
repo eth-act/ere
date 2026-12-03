@@ -6,6 +6,7 @@ rust-version.workspace = true
 license.workspace = true
 
 [dependencies]
+anyhow = { workspace = true, optional = true }
 libc.workspace = true
 once_cell.workspace = true
 thiserror.workspace = true
@@ -17,6 +18,7 @@ pico-verifier.workspace = true
 # Local dependencies
 ere-compiler-core.workspace = true
 ere-prover-core.workspace = true
+ere-server = { workspace = true, optional = true }
 ere-verifier-pico.workspace = true
 
 [dev-dependencies]
@@ -26,6 +28,12 @@ ere-util-test = { workspace = true, features = ["host"] }
 [features]
 default = []
 cuda = ["pico-prover/cuda", "pico-prover/bigint-rug", "pico-prover/tcmalloc"]
+server = ["dep:anyhow", "dep:ere-server"]
+
+[[bin]]
+name = "ere-server-pico"
+path = "src/bin/server.rs"
+required-features = ["server"]
 
 [lints]
 workspace = true

@@ -3,21 +3,16 @@ use ere_compiler_core::Elf;
 use ere_prover_core::{ProverResource, zkVMProver};
 use tracing::info;
 
-use crate::construct_zkvm;
+use crate::{NewProver, construct_zkvm};
 
-pub fn run(elf: Elf) -> Result<(), Error> {
-    construct_zkvm(elf, resource())?
+pub fn run<P: zkVMProver>(
+    new_prover: NewProver<P>,
+    elf: Elf,
+    resource: ProverResource,
+) -> Result<(), Error> {
+    construct_zkvm(new_prover, elf, resource)?
         .preprocess()
         .context("failed to preprocess")?;
     info!("preprocessed the ELF");
     Ok(())
-}
-
-/// Returns the CPU, except for a Pico `cuda` build, which has no CPU prover.
-fn resource() -> ProverResource {
-    if cfg!(all(feature = "pico", feature = "cuda")) {
-        ProverResource::Gpu
-    } else {
-        ProverResource::Cpu
-    }
 }

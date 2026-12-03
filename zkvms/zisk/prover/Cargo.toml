@@ -35,6 +35,7 @@ ziskemu.workspace = true
 ere-cluster-client-zisk.workspace = true
 ere-compiler-core.workspace = true
 ere-prover-core.workspace = true
+ere-server = { workspace = true, optional = true }
 ere-util-tokio.workspace = true
 ere-verifier-zisk.workspace = true
 
@@ -45,6 +46,12 @@ ere-util-test = { workspace = true, features = ["host"] }
 [features]
 default = []
 cuda = []
+server = ["dep:ere-server"]
+
+[[bin]]
+name = "ere-server-zisk"
+path = "src/bin/server.rs"
+required-features = ["server"]
 
 [lints]
 workspace = true

@@ -459,7 +459,7 @@ ere/
 │   └── {zkvm}/
 │       ├── compiler/              # ere-compiler-{zkvm}
 │       ├── platform/              # ere-platform-{zkvm}
-│       ├── prover/                # ere-prover-{zkvm}
+│       ├── prover/                # ere-prover-{zkvm}, with the bin ere-server-{zkvm} (feature server)
 │       ├── verifier/              # ere-verifier-{zkvm}
 │       └── cluster-client/        # ere-cluster-client-zisk, ZisK only
 │

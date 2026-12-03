@@ -64,7 +64,7 @@
 //!
 //! [`install_sp1_sdk.sh`]: https://github.com/eth-act/ere/blob/master/scripts/sdk_installers/install_sp1_sdk.sh
 
-#![cfg_attr(not(test), warn(unused_crate_dependencies))]
+#![cfg_attr(not(any(test, feature = "server")), warn(unused_crate_dependencies))]
 
 mod cost;
 mod error;

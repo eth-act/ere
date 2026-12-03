@@ -16,19 +16,6 @@ mod commands;
 mod metrics;
 mod otel;
 
-// Compile-time check to ensure exactly one zkVM feature is enabled for `ere-server`
-const _: () = {
-    assert!(
-        (cfg!(feature = "lambdavm") as u8
-            + cfg!(feature = "openvm") as u8
-            + cfg!(feature = "pico") as u8
-            + cfg!(feature = "sp1") as u8
-            + cfg!(feature = "zisk") as u8)
-            == 1,
-        "Exactly one zkVM feature must be enabled for `ere-server`"
-    );
-};
-
 /// Ere server for zkVM program execution, proof generation and verification.
 #[derive(Parser)]
 #[command(
@@ -78,12 +65,22 @@ enum Command {
     Preprocess,
 }
 
+/// Constructs the prover of one zkVM, for example `SP1Prover::new`.
+pub type NewProver<P> = fn(Elf, ProverResource) -> Result<P, <P as zkVMProver>::Error>;
+
+/// Runs the `ere-server` command line with the prover that `new_prover` constructs. The commands
+/// `keygen` and `preprocess` construct the prover with `default_resource`. The server uses
+/// `default_service_name` as the OpenTelemetry service name when `OTEL_SERVICE_NAME` is not set.
 #[tokio::main]
-async fn main() -> Result<(), Error> {
+pub async fn run<P: 'static + zkVMProver + Send + Sync>(
+    new_prover: NewProver<P>,
+    default_resource: ProverResource,
+    default_service_name: &str,
+) -> Result<(), Error> {
     let args = Args::parse();
 
     let (tracer_provider, otel_layer) = match &args.command {
-        Command::Server(_) => crate::otel::init(),
+        Command::Server(_) => crate::otel::init(default_service_name),
         Command::Keygen { .. } | Command::Preprocess => (None, None),
     };
 
@@ -101,10 +98,12 @@ async fn main() -> Result<(), Error> {
     match args.command {
         Command::Server(resource) => {
             let prove_timeout = args.prove_timeout_ms.map(Duration::from_millis);
-            commands::server::run(args.port, elf, resource, prove_timeout).await?
+            commands::server::run(new_prover, args.port, elf, resource, prove_timeout).await?
         }
-        Command::Keygen { program_vk_path } => commands::keygen::run(elf, &program_vk_path)?,
-        Command::Preprocess => commands::preprocess::run(elf)?,
+        Command::Keygen { program_vk_path } => {
+            commands::keygen::run(new_prover, elf, default_resource, &program_vk_path)?
+        }
+        Command::Preprocess => commands::preprocess::run(new_prover, elf, default_resource)?,
     }
 
     if let Some(provider) = tracer_provider {
@@ -142,21 +141,10 @@ async fn read_elf(elf_source: ElfSource) -> Result<Elf, Error> {
     }
 }
 
-pub(crate) fn construct_zkvm(elf: Elf, resource: ProverResource) -> Result<impl zkVMProver, Error> {
-    #[cfg(feature = "lambdavm")]
-    let zkvm = ere_prover_lambdavm::LambdaVMProver::new(elf, resource);
-
-    #[cfg(feature = "openvm")]
-    let zkvm = ere_prover_openvm::OpenVMProver::new(elf, resource);
-
-    #[cfg(feature = "pico")]
-    let zkvm = ere_prover_pico::PicoProver::new(elf, resource);
-
-    #[cfg(feature = "sp1")]
-    let zkvm = ere_prover_sp1::SP1Prover::new(elf, resource);
-
-    #[cfg(feature = "zisk")]
-    let zkvm = ere_prover_zisk::ZiskProver::new(elf, resource);
-
-    zkvm.with_context(|| "failed to instantiate zkVMProver")
+pub(crate) fn construct_zkvm<P: zkVMProver>(
+    new_prover: NewProver<P>,
+    elf: Elf,
+    resource: ProverResource,
+) -> Result<P, Error> {
+    new_prover(elf, resource).with_context(|| "failed to instantiate zkVMProver")
 }

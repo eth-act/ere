@@ -9,8 +9,8 @@ WORKDIR /ere
 
 ARG RUSTFLAGS
 
-RUN cargo build --release --package ere-server --bin ere-server --features lambdavm \
-    && mkdir bin && mv target/release/ere-server bin/ere-server \
+RUN cargo build --release --package ere-prover-lambdavm --bin ere-server-lambdavm --features server \
+    && mkdir bin && mv target/release/ere-server-lambdavm bin/ere-server \
     && cargo clean && rm -rf $CARGO_HOME/registry/
 
 FROM $RUNTIME_IMAGE AS runtime_stage

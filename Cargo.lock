@@ -3673,9 +3673,11 @@ dependencies = [
 name = "ere-prover-lambdavm"
 version = "0.20.4"
 dependencies = [
+ "anyhow",
  "ere-compiler-core",
  "ere-compiler-lambdavm",
  "ere-prover-core",
+ "ere-server",
  "ere-util-test",
  "ere-verifier-lambdavm",
  "executor",
@@ -3687,9 +3689,11 @@ dependencies = [
 name = "ere-prover-openvm"
 version = "0.20.4"
 dependencies = [
+ "anyhow",
  "ere-compiler-core",
  "ere-compiler-openvm",
  "ere-prover-core",
+ "ere-server",
  "ere-util-test",
  "ere-verifier-openvm",
  "eyre",
@@ -3711,9 +3715,11 @@ dependencies = [
 name = "ere-prover-pico"
 version = "0.20.4"
 dependencies = [
+ "anyhow",
  "ere-compiler-core",
  "ere-compiler-pico",
  "ere-prover-core",
+ "ere-server",
  "ere-util-test",
  "ere-verifier-pico",
  "libc",
@@ -3733,6 +3739,7 @@ dependencies = [
  "ere-compiler-core",
  "ere-compiler-sp1",
  "ere-prover-core",
+ "ere-server",
  "ere-util-test",
  "ere-util-tokio",
  "ere-verifier-sp1",
@@ -3757,6 +3764,7 @@ dependencies = [
  "ere-compiler-core",
  "ere-compiler-zisk",
  "ere-prover-core",
+ "ere-server",
  "ere-util-test",
  "ere-util-tokio",
  "ere-verifier-zisk",
@@ -3791,11 +3799,6 @@ dependencies = [
  "clap",
  "ere-compiler-core",
  "ere-prover-core",
- "ere-prover-lambdavm",
- "ere-prover-openvm",
- "ere-prover-pico",
- "ere-prover-sp1",
- "ere-prover-zisk",
  "ere-server-api",
  "metrics 0.24.3",
  "metrics-exporter-prometheus",

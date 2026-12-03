@@ -6,6 +6,7 @@ rust-version.workspace = true
 license.workspace = true
 
 [dependencies]
+anyhow = { workspace = true, optional = true }
 eyre.workspace = true
 libloading.workspace = true
 once_cell.workspace = true
@@ -25,6 +26,7 @@ rvr-openvm-lift.workspace = true
 # Local dependencies
 ere-compiler-core.workspace = true
 ere-prover-core.workspace = true
+ere-server = { workspace = true, optional = true }
 ere-verifier-openvm.workspace = true
 
 [dev-dependencies]
@@ -34,6 +36,12 @@ ere-util-test = { workspace = true, features = ["host"] }
 [features]
 default = []
 cuda = ["openvm-sdk/cuda"]
+server = ["dep:anyhow", "dep:ere-server"]
+
+[[bin]]
+name = "ere-server-openvm"
+path = "src/bin/server.rs"
+required-features = ["server"]
 
 [lints]
 workspace = true

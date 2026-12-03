@@ -21,8 +21,8 @@ ARG CUDA_ARCH=120
 # For pure execute, `pico-aot-pure/` keeps the crate the library links, the workspace manifest it
 # takes its package fields from and Pico's toolchain file, and `pico-toolchain/` the toolchain that
 # file pins, without docs, sources or tools the build does not use.
-RUN cargo build --release --package ere-server --bin ere-server --features pico${CUDA:+,cuda} \
-    && mkdir bin lib pico-aot-pure pico-toolchain && mv target/release/ere-server bin/ere-server \
+RUN cargo build --release --package ere-prover-pico --bin ere-server-pico --features server${CUDA:+,cuda} \
+    && mkdir bin lib pico-aot-pure pico-toolchain && mv target/release/ere-server-pico bin/ere-server \
     && if [ -n "$CUDA" ]; then \
         cp "$(find $CARGO_HOME/git/checkouts /ere -name libgpu_api.so -print -quit)" lib/; \
     fi \
