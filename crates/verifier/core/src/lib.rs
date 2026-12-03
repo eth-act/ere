@@ -1,3 +1,4 @@
+pub mod ffi;
 mod public_values;
 mod verifier;
 

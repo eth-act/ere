@@ -15,3 +15,5 @@ pub use crate::{
     },
     verifier::{VADCOP_FINAL_HASH_FAMILY, ZiskVerifier, ensure_program_vk_matches},
 };
+
+export_c_verifier!(zisk, ZiskVerifier);

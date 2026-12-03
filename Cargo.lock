@@ -3923,6 +3923,7 @@ version = "0.20.4"
 dependencies = [
  "auto_impl",
  "ere-codec",
+ "paste",
  "serde",
 ]
 

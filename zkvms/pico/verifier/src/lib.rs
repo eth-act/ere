@@ -10,3 +10,5 @@ pub use ere_verifier_core::*;
 pub use crate::{
     error::Error, program_vk::PicoProgramVk, proof::PicoProof, verifier::PicoVerifier,
 };
+
+export_c_verifier!(pico, PicoVerifier);

@@ -13,3 +13,5 @@ pub use crate::{
     proof::OpenVMProof,
     verifier::{NUM_PUBLIC_VALUES_BYTES, OpenVMVerifier, extract_public_values},
 };
+
+export_c_verifier!(openvm, OpenVMVerifier);

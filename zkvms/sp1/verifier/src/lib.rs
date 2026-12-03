@@ -13,3 +13,5 @@ pub use crate::{
     proof::SP1Proof,
     verifier::{SP1_CIRCUIT_VERSION, SP1Verifier, extract_exit_code},
 };
+
+export_c_verifier!(sp1, SP1Verifier);

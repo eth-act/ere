@@ -13,3 +13,5 @@ pub use crate::{
     proof::LambdaVMProof,
     verifier::{BLOWUP_FACTOR, LambdaVMVerifier},
 };
+
+export_c_verifier!(lambdavm, LambdaVMVerifier);
