@@ -9,8 +9,8 @@ COPY . /ere
 
 WORKDIR /ere
 
-RUN cargo build --release --package ere-compiler --bin ere-compiler --features pico \
-    && mkdir bin && mv target/release/ere-compiler bin/ere-compiler \
+RUN cargo build --release --package ere-compiler-pico --bin ere-compiler-pico --features cli \
+    && mkdir bin && mv target/release/ere-compiler-pico bin/ere-compiler \
     && cargo clean && rm -rf $CARGO_HOME/registry/
 
 FROM $RUNTIME_IMAGE AS runtime_stage

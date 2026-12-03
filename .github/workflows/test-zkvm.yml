@@ -170,8 +170,11 @@ jobs:
             --package ere-compiler-${{ inputs.zkvm }} \
             --package ere-prover-${{ inputs.zkvm }} \
             --package ere-verifier-${{ inputs.zkvm }} \$OPTIONS
-          cargo clippy --package ere-compiler --features ${{ inputs.zkvm }} \$OPTIONS
-          cargo clippy --package ere-prover-${{ inputs.zkvm }} --features server \$OPTIONS
+          cargo clippy \
+            --package ere-compiler-${{ inputs.zkvm }} \
+            --package ere-prover-${{ inputs.zkvm }} \
+            --package ere-verifier-${{ inputs.zkvm }} \
+            --features ere-compiler-${{ inputs.zkvm }}/cli,ere-prover-${{ inputs.zkvm }}/server \$OPTIONS
 
           time chown -R $(id -u):$(id -g) /usr/local/cargo/registry
           time chown -R $(id -u):$(id -g) /usr/local/cargo/git

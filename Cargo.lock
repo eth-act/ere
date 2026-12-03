@@ -3496,11 +3496,6 @@ dependencies = [
  "clap",
  "ere-catalog",
  "ere-compiler-core",
- "ere-compiler-lambdavm",
- "ere-compiler-openvm",
- "ere-compiler-pico",
- "ere-compiler-sp1",
- "ere-compiler-zisk",
  "tracing",
  "tracing-subscriber",
 ]
@@ -3516,6 +3511,8 @@ dependencies = [
 name = "ere-compiler-lambdavm"
 version = "0.20.4"
 dependencies = [
+ "anyhow",
+ "ere-compiler",
  "ere-compiler-core",
  "ere-prover-core",
  "ere-prover-lambdavm",
@@ -3528,6 +3525,8 @@ dependencies = [
 name = "ere-compiler-openvm"
 version = "0.20.4"
 dependencies = [
+ "anyhow",
+ "ere-compiler",
  "ere-compiler-core",
  "ere-prover-core",
  "ere-prover-openvm",
@@ -3542,6 +3541,8 @@ dependencies = [
 name = "ere-compiler-pico"
 version = "0.20.4"
 dependencies = [
+ "anyhow",
+ "ere-compiler",
  "ere-compiler-core",
  "ere-util-compile",
  "ere-util-test",
@@ -3554,6 +3555,8 @@ dependencies = [
 name = "ere-compiler-sp1"
 version = "0.20.4"
 dependencies = [
+ "anyhow",
+ "ere-compiler",
  "ere-compiler-core",
  "ere-prover-core",
  "ere-prover-sp1",
@@ -3568,6 +3571,8 @@ dependencies = [
 name = "ere-compiler-zisk"
 version = "0.20.4"
 dependencies = [
+ "anyhow",
+ "ere-compiler",
  "ere-compiler-core",
  "ere-prover-core",
  "ere-prover-zisk",

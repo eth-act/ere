@@ -16,6 +16,7 @@ env:
   # Common crates to test in this workflow 
   PACKAGE_FLAGS: >-
     -p ere-prover-core
+    -p ere-compiler
     -p ere-compiler-core
     -p ere-platform-core
     -p ere-verifier-core

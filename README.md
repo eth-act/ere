@@ -457,7 +457,7 @@ ere/
 │
 ├── zkvms/                         # Rust crates of each zkVM
 │   └── {zkvm}/
-│       ├── compiler/              # ere-compiler-{zkvm}
+│       ├── compiler/              # ere-compiler-{zkvm}, with the bin ere-compiler-{zkvm} (feature cli)
 │       ├── platform/              # ere-platform-{zkvm}
 │       ├── prover/                # ere-prover-{zkvm}, with the bin ere-server-{zkvm} (feature server)
 │       ├── verifier/              # ere-verifier-{zkvm}

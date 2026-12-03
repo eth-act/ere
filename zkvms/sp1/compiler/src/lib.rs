@@ -1,4 +1,4 @@
-#![cfg_attr(not(test), warn(unused_crate_dependencies))]
+#![cfg_attr(not(any(test, feature = "cli")), warn(unused_crate_dependencies))]
 
 mod error;
 mod rust_rv64ima;

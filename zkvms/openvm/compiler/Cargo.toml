@@ -6,6 +6,7 @@ rust-version.workspace = true
 license.workspace = true
 
 [dependencies]
+anyhow = { workspace = true, optional = true }
 eyre.workspace = true
 thiserror.workspace = true
 
@@ -13,6 +14,7 @@ thiserror.workspace = true
 openvm-build.workspace = true
 
 # Local dependencies
+ere-compiler = { workspace = true, optional = true }
 ere-compiler-core.workspace = true
 ere-util-compile.workspace = true
 
@@ -20,6 +22,15 @@ ere-util-compile.workspace = true
 ere-prover-core.workspace = true
 ere-prover-openvm.workspace = true
 ere-util-test = { workspace = true, features = ["host"] }
+
+[features]
+default = []
+cli = ["dep:anyhow", "dep:ere-compiler"]
+
+[[bin]]
+name = "ere-compiler-openvm"
+path = "src/bin/compiler.rs"
+required-features = ["cli"]
 
 [lints]
 workspace = true
