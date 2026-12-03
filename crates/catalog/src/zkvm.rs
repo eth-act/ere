@@ -152,7 +152,7 @@ mod tests {
             ),
             (
                 zkVMKind::Zisk,
-                "Cargo.lock",
+                "zkvms/zisk/Cargo.lock",
                 "ere-verifier-zisk",
                 "zisk-verifier",
             ),

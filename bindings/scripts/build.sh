@@ -29,7 +29,7 @@ LIB="libere_verifier_c.a"
 VERIFIERS=(
     "openvm $REPO"
     "sp1 $REPO/zkvms/sp1"
-    "zisk $REPO"
+    "zisk $REPO/zkvms/zisk"
     "lambdavm $REPO/zkvms/lambdavm"
     "pico $REPO/zkvms/pico"
 )

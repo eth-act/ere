@@ -1,0 +1,73 @@
+[workspace]
+members = [
+    "compiler",
+    "platform",
+    "prover",
+    "verifier",
+    "cluster-client",
+]
+resolver = "2"
+
+[workspace.package]
+version = "0.20.4"
+edition = "2024"
+rust-version = "1.91"
+license = "MIT OR Apache-2.0"
+
+[workspace.lints]
+
+[workspace.lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(openvm_intrinsics)', 'cfg(target_os, values("openvm"))', 'cfg(target_vendor, values("zisk"))'] }
+
+[workspace.dependencies]
+anyhow = "1.0.98"
+bincode = { version = "2.0.1", default-features = false }
+flate2 = "1"
+hex = "0.4"
+hex-literal = "1.1"
+http = "1"
+md-5 = "0.10"
+once_cell = "1.21"
+parking_lot = "0.12.5"
+prost = "0.14"
+prost-types = "0.14"
+reqwest = { version = "0.12", default-features = false }
+serde = { version = "1.0.219", default-features = false }
+tar = "0.4"
+tempfile = "3.20.0"
+thiserror = { version = "2.0.12", default-features = false }
+tokio = "1.0"
+tonic = "0.14"
+tonic-prost = "0.14"
+tonic-prost-build = "0.14"
+tracing = "0.1.41"
+
+# ZisK dependencies
+proofman-fields = "1.4.0-alpha"
+proofman-starks-lib-c = "1.4.0-alpha"
+proofman-util = "1.4.0-alpha"
+zisk-common = { git = "https://github.com/han0110/zisk.git", branch = "patch/v1.4.0-alpha" }
+zisk-core = { git = "https://github.com/han0110/zisk.git", branch = "patch/v1.4.0-alpha" }
+zisk-prover-backend = { git = "https://github.com/han0110/zisk.git", branch = "patch/v1.4.0-alpha" }
+zisk-rom-setup = { git = "https://github.com/han0110/zisk.git", branch = "patch/v1.4.0-alpha" }
+zisk-sm-rom = { git = "https://github.com/han0110/zisk.git", branch = "patch/v1.4.0-alpha" }
+zisk-transpiler-common = { git = "https://github.com/han0110/zisk.git", branch = "patch/v1.4.0-alpha" }
+ziskemu = { git = "https://github.com/han0110/zisk.git", branch = "patch/v1.4.0-alpha" }
+zisk-verifier = "1.4.0-alpha"
+ziskos = { version = "1.4.0-alpha", default-features = false }
+
+# Local dependencies
+ere-compiler = { path = "../../crates/compiler/cli" }
+ere-compiler-core = { path = "../../crates/compiler/core" }
+ere-compiler-zisk = { path = "compiler" }
+ere-platform-core = { path = "../../crates/platform/core" }
+ere-prover-core = { path = "../../crates/prover/core" }
+ere-prover-zisk = { path = "prover" }
+ere-verifier-core = { path = "../../crates/verifier/core" }
+ere-verifier-zisk = { path = "verifier" }
+ere-server = { path = "../../crates/server/cli" }
+ere-cluster-client-zisk = { path = "cluster-client" }
+ere-util-build = { path = "../../crates/util/build" }
+ere-util-compile = { path = "../../crates/util/compile" }
+ere-util-test = { path = "../../crates/util/test" }
+ere-util-tokio = { path = "../../crates/util/tokio" }
