@@ -23,7 +23,6 @@ members = [
     "zkvms/sp1/prover",
     "zkvms/zisk/prover",
     # Verifier
-    "crates/verifier/verifier",
     "crates/verifier/core",
     "zkvms/lambdavm/verifier",
     "zkvms/openvm/verifier",
@@ -70,7 +69,6 @@ blake3 = "1.8"
 cargo_metadata = "0.19.0"
 cbindgen = "0.29"
 clap = "4.5.42"
-criterion = "0.8"
 crossbeam-channel = "0.5.15"
 digest = { version = "0.10.7", default-features = false }
 elf = "0.7"
@@ -204,7 +202,6 @@ ere-prover-openvm = { path = "zkvms/openvm/prover" }
 ere-prover-pico = { path = "zkvms/pico/prover" }
 ere-prover-sp1 = { path = "zkvms/sp1/prover" }
 ere-prover-zisk = { path = "zkvms/zisk/prover" }
-ere-verifier = { path = "crates/verifier/verifier" }
 ere-verifier-core = { path = "crates/verifier/core" }
 ere-verifier-lambdavm = { path = "zkvms/lambdavm/verifier" }
 ere-verifier-openvm = { path = "zkvms/openvm/verifier" }

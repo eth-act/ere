@@ -11,12 +11,12 @@
 //! | LambdaVM, Pico, SP1 | The guest output                              |
 //!
 //! ```rust,no_run
-//! use ere_verifier_rust::{Verifier, ZkVMKind};
+//! use ere_verifier_rust::{Verifier, zkVMKind};
 //!
 //! # fn run(program_vk: &[u8], proof: &[u8], expected_public_values: &[u8])
 //! #     -> Result<bool, ere_verifier_rust::Error>
 //! # {
-//! let verifier = Verifier::new(ZkVMKind::SP1, program_vk)?;
+//! let verifier = Verifier::new(zkVMKind::SP1, program_vk)?;
 //! let accepted = verifier.verify(proof)? == expected_public_values;
 //! # Ok(accepted) }
 //! ```
@@ -28,6 +28,8 @@ use std::{
     slice,
 };
 
+pub use ere_catalog::zkVMKind;
+
 unsafe extern "C" {
     fn ere_verifier_new(kind: u32, vk: *const u8, vk_len: usize, out: *mut *mut c_void) -> i32;
     fn ere_verifier_verify(
@@ -38,17 +40,7 @@ unsafe extern "C" {
         out_len: *mut usize,
     ) -> i32;
     fn ere_verifier_free(verifier: *mut c_void);
-    fn ere_bytes_free(bytes: *mut u8, len: usize);
-}
-
-/// zkVM of a verifier, with the values of the C API.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum ZkVMKind {
-    OpenVM = 0,
-    SP1 = 1,
-    Zisk = 2,
-    LambdaVM = 3,
-    Pico = 4,
+    fn ere_verifier_bytes_free(bytes: *mut u8, len: usize);
 }
 
 /// Status code of a failed call, with the values of the C API.
@@ -60,9 +52,8 @@ pub enum Error {
     DecodeProgramVk = 3,
     DecodeProof = 4,
     Verify = 5,
-    Internal = 6,
     /// The verifier code panicked. The caller treats this error as a rejected proof.
-    Panic = 7,
+    Panic = 6,
 }
 
 impl fmt::Display for Error {
@@ -81,8 +72,8 @@ fn check(status: i32) -> Result<(), Error> {
         3 => Err(Error::DecodeProgramVk),
         4 => Err(Error::DecodeProof),
         5 => Err(Error::Verify),
-        7 => Err(Error::Panic),
-        _ => Err(Error::Internal),
+        6 => Err(Error::Panic),
+        _ => unreachable!("unknown status {status} from libere_verifier_c"),
     }
 }
 
@@ -96,18 +87,18 @@ unsafe impl Sync for Verifier {}
 
 impl Verifier {
     /// Constructs a verifier of `kind` for `program_vk`.
-    pub fn new(kind: ZkVMKind, program_vk: &[u8]) -> Result<Self, Error> {
+    pub fn new(kind: zkVMKind, program_vk: &[u8]) -> Result<Self, Error> {
         let mut verifier = ptr::null_mut();
         // SAFETY: the key is readable for its length, and the output is writable.
         check(unsafe {
             ere_verifier_new(
-                kind as u32,
+                kind.as_u32(),
                 program_vk.as_ptr(),
                 program_vk.len(),
                 &mut verifier,
             )
         })?;
-        NonNull::new(verifier).map(Self).ok_or(Error::Internal)
+        Ok(Self(NonNull::new(verifier).expect("ERE_OK gives a handle")))
     }
 
     /// Verifies `proof` and returns its public values, which the caller compares with the expected
@@ -130,7 +121,7 @@ impl Verifier {
         }
         // SAFETY: the library returned `len` readable bytes, freed once after the copy.
         let public_values = unsafe { slice::from_raw_parts(bytes, len) }.to_vec();
-        unsafe { ere_bytes_free(bytes, len) };
+        unsafe { ere_verifier_bytes_free(bytes, len) };
         Ok(public_values)
     }
 }

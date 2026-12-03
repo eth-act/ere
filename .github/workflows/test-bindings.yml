@@ -79,3 +79,24 @@ jobs:
           LIBDIR="$(mktemp -d)"
           tar -xzf libere_verifier_c.tar.gz -C "$LIBDIR"
           ERE_VERIFIER_LIB_DIR="$LIBDIR" cargo test --manifest-path bindings/rust/Cargo.toml
+
+      - name: Run verifier benchmark
+        if: matrix.target == 'x86_64-unknown-linux-gnu'
+        shell: bash
+        run: |
+          LIBDIR="$(mktemp -d)"
+          tar -xzf libere_verifier_c.tar.gz -C "$LIBDIR"
+          ERE_VERIFIER_LIB_DIR="$LIBDIR" cargo bench --manifest-path bindings/rust/Cargo.toml \
+            --bench verify \
+            | tee bench-output.txt
+
+      - name: Append verification time to summary
+        if: matrix.target == 'x86_64-unknown-linux-gnu'
+        run: |
+          {
+            echo "# Verification time"
+            echo ""
+            echo '```'
+            grep -E '^verify/' bench-output.txt | awk '{print; print ""}'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

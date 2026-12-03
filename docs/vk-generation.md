@@ -1,6 +1,6 @@
 # Verification Key Generation
 
-Ere checks a proof against a program VK that identifies one specific compiled guest ELF. `Verifier::new` in `ere-verifier` takes that VK as an opaque byte string and decodes it with the codec of the selected zkVM, so a VK is only accepted when it already matches that exact wire encoding.
+Ere checks a proof against a program VK that identifies one specific compiled guest ELF. `ere_verifier_new` in the C API of `bindings/` takes that VK as an opaque byte string and decodes it with the codec of the selected zkVM, so a VK is only accepted when it already matches that exact wire encoding.
 
 This guide records the encoding for each supported zkVM and gives the commands that produce a matching VK from the upstream zkVM toolchain alone, without an Ere checkout.
 

@@ -185,8 +185,8 @@ func TestClosedVerifier(t *testing.T) {
 }
 
 func TestPanicStatus(t *testing.T) {
-	if err := statusToError(7); !errors.Is(err, ErrPanic) {
-		t.Fatalf("status 7: got %v, want ErrPanic", err)
+	if err := statusToError(6); !errors.Is(err, ErrPanic) {
+		t.Fatalf("status 6: got %v, want ErrPanic", err)
 	}
 }
 

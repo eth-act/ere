@@ -6,7 +6,7 @@ use core::{
     slice,
 };
 
-use ere_verifier_rust::{Error, ZkVMKind};
+use ere_verifier_rust::{Error, zkVMKind};
 
 unsafe extern "C" {
     fn ere_verifier_new(
@@ -24,7 +24,7 @@ unsafe extern "C" {
     ) -> i32;
     fn ere_verifier_zkvm_kind(handle: *const c_void, output: *mut u32) -> i32;
     fn ere_verifier_free(handle: *mut c_void);
-    fn ere_bytes_free(ptr: *mut u8, len: usize);
+    fn ere_verifier_bytes_free(ptr: *mut u8, len: usize);
 }
 
 const ERE_OK: i32 = 0;
@@ -38,11 +38,11 @@ const ERE_ERR_VERIFY: i32 = Error::Verify as i32;
 struct TestWrapper(*mut c_void);
 
 impl TestWrapper {
-    fn new(zkvm_kind: ZkVMKind, encoded_program_vk: &[u8]) -> Result<Self, i32> {
+    fn new(zkvm_kind: zkVMKind, encoded_program_vk: &[u8]) -> Result<Self, i32> {
         let mut output: *mut c_void = null_mut();
         let rc = unsafe {
             ere_verifier_new(
-                zkvm_kind as u32,
+                zkvm_kind.as_u32(),
                 encoded_program_vk.as_ptr(),
                 encoded_program_vk.len(),
                 &mut output,
@@ -85,7 +85,7 @@ impl TestWrapper {
         } else {
             unsafe { slice::from_raw_parts(ptr, len) }.to_vec()
         };
-        unsafe { ere_bytes_free(ptr, len) };
+        unsafe { ere_verifier_bytes_free(ptr, len) };
         Ok(public_values)
     }
 }
@@ -108,28 +108,28 @@ macro_rules! test_verifier {
 
                 #[test]
                 fn test_verifier() {
-                    let verifier = TestWrapper::new(ZkVMKind::$zkvm_kind, PROGRAM_VK).unwrap();
+                    let verifier = TestWrapper::new(zkVMKind::$zkvm_kind, PROGRAM_VK).unwrap();
                     let zkvm_kind = verifier.zkvm_kind().unwrap();
                     let public_values = verifier.verify(PROOF).unwrap();
-                    assert_eq!(zkvm_kind, ZkVMKind::$zkvm_kind as u32);
+                    assert_eq!(zkvm_kind, zkVMKind::$zkvm_kind.as_u32());
                     assert_eq!(&*public_values, PUBLIC_VALUES);
                 }
 
                 #[test]
                 fn test_invalid_program_vk_decode() {
                     let truncated = &PROGRAM_VK[..PROGRAM_VK.len() - 1];
-                    let err = TestWrapper::new(ZkVMKind::$zkvm_kind, truncated).unwrap_err();
+                    let err = TestWrapper::new(zkVMKind::$zkvm_kind, truncated).unwrap_err();
                     assert_eq!(err, ERE_ERR_DECODE_PROGRAM_VK);
 
                     let mut extended = PROGRAM_VK.to_vec();
                     extended.push(0xFF);
-                    let err = TestWrapper::new(ZkVMKind::$zkvm_kind, &extended).unwrap_err();
+                    let err = TestWrapper::new(zkVMKind::$zkvm_kind, &extended).unwrap_err();
                     assert_eq!(err, ERE_ERR_DECODE_PROGRAM_VK);
                 }
 
                 #[test]
                 fn test_invalid_proof_decode() {
-                    let verifier = TestWrapper::new(ZkVMKind::$zkvm_kind, PROGRAM_VK).unwrap();
+                    let verifier = TestWrapper::new(zkVMKind::$zkvm_kind, PROGRAM_VK).unwrap();
 
                     let truncated = &PROOF[..PROOF.len() - 1];
                     let err = verifier.verify(truncated).unwrap_err();
@@ -144,7 +144,7 @@ macro_rules! test_verifier {
                 #[test]
                 fn test_invalid_proof_verify() {
                     // Proof with byte flipped
-                    let verifier = TestWrapper::new(ZkVMKind::$zkvm_kind, PROGRAM_VK).unwrap();
+                    let verifier = TestWrapper::new(zkVMKind::$zkvm_kind, PROGRAM_VK).unwrap();
                     let proof = proof_with_byte_flipped();
                     let err = verifier.verify(&proof).unwrap_err();
                     assert_eq!(err, ERE_ERR_VERIFY);
@@ -167,7 +167,7 @@ macro_rules! test_verifier {
                         .find_map(|i| {
                             let mut vk = PROGRAM_VK.to_vec();
                             vk[i] ^= 0xFF;
-                            TestWrapper::new(ZkVMKind::$zkvm_kind, &vk).ok()
+                            TestWrapper::new(zkVMKind::$zkvm_kind, &vk).ok()
                         })
                         .unwrap()
                 }

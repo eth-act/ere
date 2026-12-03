@@ -14,7 +14,7 @@ pub const ERE_ERR_NULL_PTR: i32 = 1;
 pub const ERE_ERR_DECODE_PROGRAM_VK: i32 = 3;
 pub const ERE_ERR_DECODE_PROOF: i32 = 4;
 pub const ERE_ERR_VERIFY: i32 = 5;
-pub const ERE_ERR_PANIC: i32 = 7;
+pub const ERE_ERR_PANIC: i32 = 6;
 
 /// Gives the C exports `ere_verifier_{zkvm}_new`, `ere_verifier_{zkvm}_verify`,
 /// `ere_verifier_{zkvm}_free` and `ere_verifier_{zkvm}_bytes_free` for `$verifier`, which has an

@@ -23,8 +23,8 @@ use core::{ffi::c_void, ptr, slice};
 use std::panic::{AssertUnwindSafe, catch_unwind};
 
 pub use crate::error::{
-    ERE_ERR_BAD_KIND, ERE_ERR_DECODE_PROGRAM_VK, ERE_ERR_DECODE_PROOF, ERE_ERR_INTERNAL,
-    ERE_ERR_NULL_PTR, ERE_ERR_PANIC, ERE_ERR_VERIFY, ERE_OK,
+    ERE_ERR_BAD_KIND, ERE_ERR_DECODE_PROGRAM_VK, ERE_ERR_DECODE_PROOF, ERE_ERR_NULL_PTR,
+    ERE_ERR_PANIC, ERE_ERR_VERIFY, ERE_OK,
 };
 
 /// Opaque handle to a verifier bound to a program verifying key. Created by
@@ -63,7 +63,7 @@ macro_rules! zkvms {
             }
 
             fn is_zkvm_kind(zkvm_kind: u32) -> bool {
-                matches!(zkvm_kind, $($zkvm_kind)|*)
+                [$($zkvm_kind),*].contains(&zkvm_kind)
             }
 
             unsafe fn dispatch_new(
@@ -190,7 +190,7 @@ pub unsafe extern "C" fn ere_verifier_new(
 ///
 /// On success, stores the buffer pointer into `*public_values_ptr` and its
 /// length into `*public_values_len`, and returns [`ERE_OK`]. The caller owns the
-/// buffer and must release it with [`ere_bytes_free`], passing back the exact
+/// buffer and must release it with [`ere_verifier_bytes_free`], passing back the exact
 /// `(pointer, length)` pair. Empty public values are reported as a null pointer
 /// and zero length. On error, both out-parameters are cleared to null and zero
 /// and the corresponding status code is returned. Only a null `public_values_ptr` or
@@ -246,7 +246,8 @@ pub unsafe extern "C" fn ere_verifier_verify(
         if status != ERE_OK {
             return status;
         }
-        // The bytes move to the allocator of this library, so `ere_bytes_free` needs no zkVM kind.
+        // The bytes move to the allocator of this library, so `ere_verifier_bytes_free` needs no
+        // zkVM kind.
         let public_values = unsafe { as_slice(inner_ptr, inner_len) }
             .expect("verifier returns a valid buffer")
             .to_vec();
@@ -314,10 +315,10 @@ pub unsafe extern "C" fn ere_verifier_free(handle: *mut EreVerifier) {
 /// # Safety
 ///
 /// `ptr` and `len` must be an unmodified pair previously produced by a function
-/// in this library that documents [`ere_bytes_free`] as its release routine and
+/// in this library that documents [`ere_verifier_bytes_free`] as its release routine and
 /// not already freed, or `ptr` must be null.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn ere_bytes_free(ptr: *mut u8, len: usize) {
+pub unsafe extern "C" fn ere_verifier_bytes_free(ptr: *mut u8, len: usize) {
     guard(|| {
         if !ptr.is_null() && len != 0 {
             drop(unsafe { Box::from_raw(ptr::slice_from_raw_parts_mut(ptr, len)) });

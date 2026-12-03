@@ -74,7 +74,6 @@ This repository contains the following crates:
   - [`ere-verifier-pico`]
   - [`ere-verifier-sp1`]
   - [`ere-verifier-zisk`]
-- [`ere-verifier`] - Verifier over all supported zkVMs, which takes a `zkVMKind` and an encoded program VK and proof
 - [`ere-verifier-c`] - C ABI of the verifiers of all zkVMs, with Go and Rust bindings in `bindings/`
 - [`ere-dockerized`] - Docker wrapper that spawns [`ere-server`] containers to run zkVM operations without local SDK installation
 - [`ere-cluster-client-zisk`] - ZisK distributed-cluster client used by [`ere-prover-zisk`] when `ProverResource::Cluster` is selected
@@ -115,7 +114,6 @@ This repository contains the following crates:
 [`ere-prover-zisk`]: https://github.com/eth-act/ere/tree/master/zkvms/zisk/prover
 [`ere-platform-zisk`]: https://github.com/eth-act/ere/tree/master/zkvms/zisk/platform
 [`ere-verifier-zisk`]: https://github.com/eth-act/ere/tree/master/zkvms/zisk/verifier
-[`ere-verifier`]: https://github.com/eth-act/ere/tree/master/crates/verifier/verifier
 [`ere-verifier-c`]: https://github.com/eth-act/ere/tree/master/bindings/c
 [`ere-dockerized`]: https://github.com/eth-act/ere/tree/master/crates/dockerized
 [`ere-compiler`]: https://github.com/eth-act/ere/tree/master/crates/compiler/cli
@@ -439,8 +437,7 @@ ere/
 │   ├── platform/
 │   │   └── core/                  # ere-platform-core
 │   ├── verifier/
-│   │   ├── core/                  # ere-verifier-core
-│   │   └── verifier/              # ere-verifier
+│   │   └── core/                  # ere-verifier-core
 │   ├── dockerized/                # ere-dockerized
 │   ├── compiler/
 │   │   ├── cli/                   # ere-compiler
@@ -470,7 +467,7 @@ ere/
 │       ├── Dockerfile.compiler    # ere-compiler-{zkvm}
 │       └── Dockerfile.server      # ere-server-{zkvm}
 │
-├── bindings/                      # C, Go and Rust bindings of ere-verifier
+├── bindings/                      # C, Go and Rust bindings of the verifiers
 ├── scripts/                       # SDK installation scripts per zkVM
 └── tests/                         # Guest programs per zkVM for integration test
 ```
