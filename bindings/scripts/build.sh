@@ -50,7 +50,7 @@ verifier_symbols() {
 # Global symbols as plain C names.
 exported_symbols() {
     "$1" --defined-only --extern-only "$2" \
-        | awk '$1 ~ /^[0-9a-f]+$/ && $NF !~ /^DW\.ref\./ { sub(/^_/, "", $NF); print $NF }' \
+        | awk '$1 ~ /^[0-9a-f]+$/ && $NF !~ /^DW\.ref\./ && $NF != "_ere_verifier_rust_eh_personality" { sub(/^_/, "", $NF); print $NF }' \
         | sort -u
 }
 
@@ -138,25 +138,35 @@ merge_elf_libraries() {
 # so pass the members.
 localize_macho_library() {
     local name="$1" library="$2" output="$3" exported="$4"
+    # The extraction keeps only one of two members that have the same name.
+    if [ -n "$(ar t "$library" | sort | uniq -d)" ]; then
+        echo "$library has two members with the same name" >&2
+        exit 1
+    fi
     mkdir -p "$WORKSPACE/$name.objects"
     (cd "$WORKSPACE/$name.objects" && ar x "$library")
-    ld -arch arm64 -platform_version macos 11.0 "$(xcrun --show-sdk-version)" \
+    ld -arch arm64 -platform_version macos "$MACOSX_DEPLOYMENT_TARGET" "$(xcrun --show-sdk-version)" \
         -r "$WORKSPACE/$name.objects"/*.o \
         -exported_symbols_list "$exported" -o "$output"
 }
 
 merge_macho_libraries() {
-    local nm
+    local nm objcopy
     # The LLVM of Xcode is too old to read the bitcode that rust embeds.
     nm="$(find "$(rustc --print sysroot)" -name llvm-nm -type f | head -1)"
     if [ -z "$nm" ]; then
         echo "build.sh needs the llvm-tools component of the rust toolchain" >&2
         exit 1
     fi
+    objcopy="$(dirname "$nm")/llvm-objcopy"
 
     local -a objects=()
     api_symbols | sed 's/^/_/' > "$WORKSPACE/api.txt"
-    localize_macho_library dispatcher "$WORKSPACE/dispatcher.a" "$WORKSPACE/dispatcher.o" "$WORKSPACE/api.txt"
+    # The unwind tables reach the personality only through an external symbol, and one
+    # Mach-O image can name at most three personalities. All copies come from one
+    # toolchain, so they use the personality of the dispatcher.
+    { cat "$WORKSPACE/api.txt"; echo _rust_eh_personality; } > "$WORKSPACE/final.txt"
+    localize_macho_library dispatcher "$WORKSPACE/dispatcher.a" "$WORKSPACE/dispatcher.o" "$WORKSPACE/final.txt"
     objects+=("$WORKSPACE/dispatcher.o")
     for verifier in "${VERIFIERS[@]}"; do
         read -r zkvm _ <<< "$verifier"
@@ -165,18 +175,28 @@ merge_macho_libraries() {
         objects+=("$WORKSPACE/$zkvm.o")
     done
 
-    ld -arch arm64 -platform_version macos 11.0 "$(xcrun --show-sdk-version)" \
+    ld -arch arm64 -platform_version macos "$MACOSX_DEPLOYMENT_TARGET" "$(xcrun --show-sdk-version)" \
         -r "${objects[@]}" \
-        -exported_symbols_list "$WORKSPACE/api.txt" -o "$WORKSPACE/final.o"
+        -exported_symbols_list "$WORKSPACE/final.txt" -o "$WORKSPACE/merged.o"
+    # The std of a Rust consumer defines the same symbol.
+    "$objcopy" --redefine-sym _rust_eh_personality=_ere_verifier_rust_eh_personality \
+        "$WORKSPACE/merged.o" "$WORKSPACE/final.o"
     libtool -static -o "$WORKSPACE/$LIB" "$WORKSPACE/final.o"
 
     assert_exports_match_api "$(exported_symbols "$nm" "$WORKSPACE/$LIB")"
+    if "$nm" --undefined-only "$WORKSPACE/$LIB" | grep -q rust_eh_personality; then
+        echo "$LIB has a personality reference that no copy resolves" >&2
+        exit 1
+    fi
 }
 
 # Linux gnu targets pin a glibc 2.17 floor so the archive references widely
-# available symbols. Other targets build as given.
+# available symbols. macOS targets pin the macOS version of the Rust target,
+# because zig compiles C code for a later version by default. Other targets
+# build as given.
 case "$TARGET" in
     *-unknown-linux-gnu) ZIGBUILD_TARGET="$TARGET.2.17" ;;
+    *-apple-darwin)      ZIGBUILD_TARGET="$TARGET"; export MACOSX_DEPLOYMENT_TARGET=11.0 ;;
     *)                   ZIGBUILD_TARGET="$TARGET" ;;
 esac
 
