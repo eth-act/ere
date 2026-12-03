@@ -29,4 +29,7 @@ jobs:
           components: rustfmt
 
       - name: Run cargo fmt
-        run: cargo fmt --check --all
+        run: |
+          for manifest in Cargo.toml zkvms/*/Cargo.toml; do
+            cargo fmt --check --all --manifest-path "$manifest"
+          done

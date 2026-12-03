@@ -44,23 +44,25 @@ jobs:
       - name: Cache dependencies
         uses: Swatinem/rust-cache@v2
         with:
+          workspaces: |
+            zkvms/lambdavm
+            zkvms/openvm
+            zkvms/pico
+            zkvms/sp1
+            zkvms/zisk
           save-if: ${{ github.ref == 'refs/heads/master' }}
 
       - name: Run cargo clippy verifier crates
         run: |
-          cargo clippy --all-targets \
-            --package ere-verifier-lambdavm \
-            --package ere-verifier-openvm \
-            --package ere-verifier-pico \
-            --package ere-verifier-sp1 \
-            --package ere-verifier-zisk \
-            -- -D warnings
+          for zkvm in lambdavm openvm pico sp1 zisk; do
+            cargo clippy --all-targets --manifest-path "zkvms/$zkvm/Cargo.toml" \
+              --package "ere-verifier-$zkvm" \
+              -- -D warnings
+          done
 
       - name: Run cargo test verifier crates
         run: |
-          cargo test --release \
-            --package ere-verifier-lambdavm \
-            --package ere-verifier-openvm \
-            --package ere-verifier-pico \
-            --package ere-verifier-sp1 \
-            --package ere-verifier-zisk
+          for zkvm in lambdavm openvm pico sp1 zisk; do
+            cargo test --release --manifest-path "zkvms/$zkvm/Cargo.toml" \
+              --package "ere-verifier-$zkvm"
+          done

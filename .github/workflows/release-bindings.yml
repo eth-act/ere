@@ -46,6 +46,13 @@ jobs:
         uses: Swatinem/rust-cache@v2
         with:
           shared-key: bindings
+          workspaces: |
+            .
+            zkvms/lambdavm
+            zkvms/openvm
+            zkvms/pico
+            zkvms/sp1
+            zkvms/zisk
           save-if: ${{ github.ref == 'refs/heads/master' }}
 
       - name: Install zig

@@ -24,8 +24,10 @@ jobs:
         include:
           - os: ubuntu-latest
             target: x86_64-unknown-linux-gnu
+            baseline_cpu: qemu-x86_64 -cpu qemu64,-sse3,-cx16,-lahf-lm
           - os: ubuntu-24.04-arm
             target: aarch64-unknown-linux-gnu
+            baseline_cpu: qemu-aarch64 -cpu cortex-a53
           - os: macos-latest
             target: aarch64-apple-darwin
     steps:
@@ -42,6 +44,13 @@ jobs:
         uses: Swatinem/rust-cache@v2
         with:
           shared-key: bindings
+          workspaces: |
+            .
+            zkvms/lambdavm
+            zkvms/openvm
+            zkvms/pico
+            zkvms/sp1
+            zkvms/zisk
           save-if: ${{ github.ref == 'refs/heads/master' }}
 
       - name: Install zig
@@ -79,6 +88,21 @@ jobs:
           LIBDIR="$(mktemp -d)"
           tar -xzf libere_verifier_c.tar.gz -C "$LIBDIR"
           ERE_VERIFIER_LIB_DIR="$LIBDIR" cargo test --manifest-path bindings/rust/Cargo.toml
+
+      # The emulated x86-64 CPU has exactly the features of the Rust target baseline. The emulated
+      # aarch64 CPU is the oldest model of QEMU, which is ARMv8.0 with the CRC32, AES, SHA-1 and
+      # SHA-2 instructions. An instruction above these sets without a run-time check stops the
+      # tests with SIGILL.
+      - name: Run Rust binding tests on the baseline CPU
+        if: matrix.baseline_cpu
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-user
+          LIBDIR="$(mktemp -d)"
+          tar -xzf libere_verifier_c.tar.gz -C "$LIBDIR"
+          ERE_VERIFIER_LIB_DIR="$LIBDIR" cargo test --manifest-path bindings/rust/Cargo.toml \
+            --config "target.${{ matrix.target }}.runner = '${{ matrix.baseline_cpu }}'"
 
       - name: Run verifier benchmark
         if: matrix.target == 'x86_64-unknown-linux-gnu'

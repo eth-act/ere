@@ -29,7 +29,6 @@ env:
     -p ere-server
     -p ere-server-api
     -p ere-server-client
-    -p ere-cluster-client-zisk
 
 jobs:
   test:
@@ -55,7 +54,23 @@ jobs:
       - name: Cache dependencies
         uses: Swatinem/rust-cache@v2
         with:
+          workspaces: |
+            .
+            zkvms/zisk
           save-if: ${{ github.ref == 'refs/heads/master' }}
+
+      # A downstream user takes ere crates as git dependencies. Cargo then
+      # finds each package by a walk over the whole checkout, which no build
+      # in this repository does.
+      - name: Check that every package resolves as a git dependency
+        run: |
+          set -e -o pipefail
+          for manifest in Cargo.toml zkvms/*/Cargo.toml bindings/rust/Cargo.toml; do
+            cargo metadata --no-deps --format-version 1 --manifest-path "$manifest" | jq -r '.packages[].name' >> "$RUNNER_TEMP/packages"
+          done
+          cargo init --vcs none "$RUNNER_TEMP/gitdep-check"
+          cd "$RUNNER_TEMP/gitdep-check"
+          cargo add --dry-run --git "file://$GITHUB_WORKSPACE" --rev "$(git -C "$GITHUB_WORKSPACE" rev-parse HEAD)" $(cat "$RUNNER_TEMP/packages")
 
       - name: Run cargo clippy ere-dockerized
         run: cargo clippy --all-targets --package ere-dockerized -- -D warnings
@@ -65,3 +80,9 @@ jobs:
 
       - name: Run cargo test common crates
         run: cargo test --release $PACKAGE_FLAGS
+
+      - name: Run cargo clippy ere-cluster-client-zisk
+        run: cargo clippy --all-targets --manifest-path zkvms/zisk/Cargo.toml --package ere-cluster-client-zisk -- -D warnings
+
+      - name: Run cargo test ere-cluster-client-zisk
+        run: cargo test --release --manifest-path zkvms/zisk/Cargo.toml --package ere-cluster-client-zisk

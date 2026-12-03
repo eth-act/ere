@@ -158,7 +158,7 @@ jobs:
             --volume ${{ github.workspace }}:/ere \
             --volume $HOME/.cargo/registry:/usr/local/cargo/registry \
             --volume $HOME/.cargo/git:/usr/local/cargo/git \
-            --workdir /ere \
+            --workdir /ere/zkvms/${{ inputs.zkvm }} \
             ${{ needs.image_meta.outputs.base_zkvm_image }} \
             /bin/bash"
 
@@ -198,6 +198,7 @@ jobs:
         uses: Swatinem/rust-cache@v2
         with:
           key: rust-${{ inputs.zkvm }}
+          workspaces: zkvms/${{ inputs.zkvm }}
           # A `workflow_run` has the default branch as `github.ref`, also for a release branch push.
           save-if: ${{ github.event.workflow_run.head_branch == 'master' }}
 
@@ -240,7 +241,7 @@ jobs:
             --volume ${{ github.workspace }}:/ere \
             --volume $HOME/.cargo/registry:/usr/local/cargo/registry \
             --volume $HOME/.cargo/git:/usr/local/cargo/git \
-            --workdir /ere \
+            --workdir /ere/zkvms/${{ inputs.zkvm }} \
             ${{ needs.image_meta.outputs.base_zkvm_image }} \
             /bin/bash"
 
@@ -248,8 +249,9 @@ jobs:
           set -e -o pipefail
 
           # proofman-starks-lib-c builds libstarks.a in the cargo registry
-          # sources, which rust-cache does not restore.
-          cargo clean --release -p proofman-starks-lib-c
+          # sources, which rust-cache does not restore. Only the ZisK workspace
+          # has the package.
+          ${{ inputs.zkvm == 'zisk' && 'cargo clean --release -p proofman-starks-lib-c' || '' }}
 
           ${{ inputs.test_min_stack && format('RUST_MIN_STACK={0}', inputs.test_min_stack) || '' }} \
           cargo test --release \
