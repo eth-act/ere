@@ -22,7 +22,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-latest
+          # Later Ubuntu runners have a libc that needs x86-64-v3, so no program starts on the
+          # baseline CPU.
+          - os: ubuntu-24.04
             target: x86_64-unknown-linux-gnu
             baseline_cpu: qemu-x86_64 -cpu qemu64,-sse3,-cx16,-lahf-lm
           - os: ubuntu-24.04-arm
