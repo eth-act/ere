@@ -1,4 +1,4 @@
-name: Test bindings
+name: Test verifier bindings
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -16,7 +16,7 @@ env:
 
 jobs:
   test:
-    name: Test bindings
+    name: Test verifier bindings
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -26,7 +26,7 @@ jobs:
           # baseline CPU.
           - os: ubuntu-24.04
             target: x86_64-unknown-linux-gnu
-            baseline_cpu: qemu-x86_64 -cpu qemu64,-sse3,-cx16,-lahf-lm
+            baseline_cpu: qemu-x86_64 -cpu qemu64
           - os: ubuntu-24.04-arm
             target: aarch64-unknown-linux-gnu
             baseline_cpu: qemu-aarch64 -cpu cortex-a53
@@ -89,8 +89,8 @@ jobs:
           tar -xzf libere_verifier_c.tar.gz -C "$LIBDIR"
           ERE_VERIFIER_LIB_DIR="$LIBDIR" cargo test --manifest-path bindings/rust/Cargo.toml
 
-      # The emulated x86-64 CPU has exactly the features of the Rust target baseline. The emulated
-      # aarch64 CPU is the oldest model of QEMU, which is ARMv8.0 with the CRC32, AES, SHA-1 and
+      # Each emulated CPU is the oldest model of QEMU. The x86-64 model is the Rust target baseline
+      # with SSE3, CMPXCHG16B and LAHF. The aarch64 model is ARMv8.0 with the CRC32, AES, SHA-1 and
       # SHA-2 instructions. An instruction above these sets without a run-time check stops the
       # tests with SIGILL.
       - name: Run Rust binding tests on the baseline CPU
