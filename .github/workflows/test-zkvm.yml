@@ -169,11 +169,13 @@ jobs:
           cargo clippy \
             --package ere-compiler-${{ inputs.zkvm }} \
             --package ere-prover-${{ inputs.zkvm }} \
-            --package ere-verifier-${{ inputs.zkvm }} \$OPTIONS
+            --package ere-verifier-${{ inputs.zkvm }} \
+            ${{ inputs.zkvm == 'zisk' && '--package ere-cluster-client-zisk' || '' }} \$OPTIONS
           cargo clippy \
             --package ere-compiler-${{ inputs.zkvm }} \
             --package ere-prover-${{ inputs.zkvm }} \
             --package ere-verifier-${{ inputs.zkvm }} \
+            ${{ inputs.zkvm == 'zisk' && '--package ere-cluster-client-zisk' || '' }} \
             --features ere-compiler-${{ inputs.zkvm }}/cli,ere-prover-${{ inputs.zkvm }}/server \$OPTIONS
 
           time chown -R $(id -u):$(id -g) /usr/local/cargo/registry
@@ -234,10 +236,13 @@ jobs:
 
       - name: Run cargo test for ere-prover-${{ inputs.zkvm }} via Docker
         run: |
+          # The proto generation test of ere-cluster-client-zisk compares its output only when
+          # GITHUB_ACTIONS is set.
           DOCKER_CMD="docker run \
             --rm \
             --interactive \
             --shm-size 16G \
+            --env GITHUB_ACTIONS \
             --volume ${{ github.workspace }}:/ere \
             --volume $HOME/.cargo/registry:/usr/local/cargo/registry \
             --volume $HOME/.cargo/git:/usr/local/cargo/git \
@@ -258,6 +263,7 @@ jobs:
             --package ere-compiler-${{ inputs.zkvm }} \
             --package ere-prover-${{ inputs.zkvm }} \
             --package ere-verifier-${{ inputs.zkvm }} \
+            ${{ inputs.zkvm == 'zisk' && '--package ere-cluster-client-zisk' || '' }} \
             -- \
             ${{ inputs.skip_prove_test && '--skip test_prove' || '' }} \
             ${{ inputs.test_threads && format('--test-threads={0}', inputs.test_threads) || '' }}

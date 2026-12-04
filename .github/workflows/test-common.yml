@@ -38,8 +38,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      # The proto generation tests of ere-server-api, ere-prover-core and
-      # ere-cluster-client-zisk run protoc.
+      # The proto generation tests of ere-server-api and ere-prover-core run protoc.
       - name: Install build dependencies
         run: |
           sudo apt-get update
@@ -80,9 +79,3 @@ jobs:
 
       - name: Run cargo test common crates
         run: cargo test --release $PACKAGE_FLAGS
-
-      - name: Run cargo clippy ere-cluster-client-zisk
-        run: cargo clippy --all-targets --manifest-path zkvms/zisk/Cargo.toml --package ere-cluster-client-zisk -- -D warnings
-
-      - name: Run cargo test ere-cluster-client-zisk
-        run: cargo test --release --manifest-path zkvms/zisk/Cargo.toml --package ere-cluster-client-zisk
