@@ -29,6 +29,3 @@ ere-util-test = { workspace = true, features = ["host"] }
 
 [build-dependencies]
 ere-util-build.workspace = true
-
-[lints]
-workspace = true

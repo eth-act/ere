@@ -17,7 +17,7 @@ license = "MIT OR Apache-2.0"
 [workspace.lints]
 
 [workspace.lints.rust]
-unexpected_cfgs = { level = "warn", check-cfg = ['cfg(openvm_intrinsics)', 'cfg(target_os, values("openvm"))', 'cfg(target_vendor, values("zisk"))'] }
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_vendor, values("zisk"))'] }
 
 [workspace.dependencies]
 anyhow = "1.0.98"

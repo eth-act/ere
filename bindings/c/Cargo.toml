@@ -13,6 +13,3 @@ paste.workspace = true
 
 [build-dependencies]
 cbindgen.workspace = true
-
-[lints]
-workspace = true

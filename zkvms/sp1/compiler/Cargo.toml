@@ -29,6 +29,3 @@ cli = ["dep:anyhow", "dep:ere-compiler"]
 name = "ere-compiler-sp1"
 path = "src/bin/compiler.rs"
 required-features = ["cli"]
-
-[lints]
-workspace = true

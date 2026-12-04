@@ -28,6 +28,3 @@ twirp = { workspace = true }
 ere-compiler-core = { workspace = true }
 ere-prover-core = { workspace = true, features = ["clap"] }
 ere-server-api.workspace = true
-
-[lints]
-workspace = true

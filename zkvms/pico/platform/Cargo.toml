@@ -11,6 +11,3 @@ pico-sdk.workspace = true
 
 # Local dependencies
 ere-platform-core.workspace = true
-
-[lints]
-workspace = true

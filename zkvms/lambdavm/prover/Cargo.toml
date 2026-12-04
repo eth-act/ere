@@ -33,6 +33,3 @@ server = ["dep:anyhow", "dep:ere-server"]
 name = "ere-server-lambdavm"
 path = "src/bin/server.rs"
 required-features = ["server"]
-
-[lints]
-workspace = true

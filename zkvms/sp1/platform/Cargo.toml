@@ -20,6 +20,3 @@ lib = ["sp1-zkvm/lib"]
 libm = ["sp1-zkvm/libm"]
 verify = ["sp1-zkvm/verify"]
 untrusted_programs = ["sp1-zkvm/untrusted_programs"]
-
-[lints]
-workspace = true

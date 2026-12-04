@@ -44,6 +44,3 @@ server = ["dep:ere-server"]
 name = "ere-server-sp1"
 path = "src/bin/server.rs"
 required-features = ["server"]
-
-[lints]
-workspace = true

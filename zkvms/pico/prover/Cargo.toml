@@ -34,6 +34,3 @@ server = ["dep:anyhow", "dep:ere-server"]
 name = "ere-server-pico"
 path = "src/bin/server.rs"
 required-features = ["server"]
-
-[lints]
-workspace = true
