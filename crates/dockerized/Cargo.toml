@@ -27,5 +27,5 @@ tracing-subscriber = { workspace = true, features = ["env-filter"] }
 # Local dependencies
 ere-util-test = { workspace = true, features = ["host"] }
 
-[lints]
-workspace = true
+[build-dependencies]
+ere-util-build.workspace = true

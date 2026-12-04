@@ -6,16 +6,10 @@ rust-version.workspace = true
 license.workspace = true
 
 [lib]
-crate-type = ["staticlib", "cdylib", "rlib"]
+crate-type = ["staticlib"]
 
 [dependencies]
-ere-verifier = { workspace = true }
-
-[dev-dependencies]
 paste.workspace = true
 
 [build-dependencies]
 cbindgen.workspace = true
-
-[lints]
-workspace = true

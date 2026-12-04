@@ -36,7 +36,7 @@ ZKVM = {
 sizes = {
     (zkvm, obj): format_size(
         os.path.getsize(
-            f"{script_dir}/../../crates/verifier/{zkvm}/tests/fixtures/{obj}.bin"
+            f"{script_dir}/../../zkvms/{zkvm}/verifier/tests/fixtures/{obj}.bin"
         )
     )
     for zkvm in ZKVM

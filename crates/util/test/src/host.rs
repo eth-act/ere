@@ -73,7 +73,7 @@ pub fn run_zkvm_prove(zkvm: &impl zkVMProver, test_case: &impl TestCase) -> Publ
 
     if env::var_os("ERE_GENERATE_VERIFIER_FIXTURE").is_some() {
         let fixture_dir =
-            workspace().join(format!("crates/verifier/{}/tests/fixtures", zkvm.name()));
+            workspace().join(format!("zkvms/{}/verifier/tests/fixtures", zkvm.name()));
         let proof = proof.encode_to_vec().unwrap();
         let program_vk = zkvm.program_vk().encode_to_vec().unwrap();
         fs::write(fixture_dir.join("proof.bin"), proof).unwrap();

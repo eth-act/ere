@@ -17,9 +17,9 @@ ARG RUSTFLAGS
 # Env variable read by ZisK crate `proofman-starks-lib-c`, comma-separated numeric arch IDs (e.g. "120" or "89,120")
 ARG CUDA_ARCHS=120
 
-RUN cargo build --release --package ere-server --bin ere-server --features zisk${CUDA:+,cuda} \
-    && mkdir bin && mv target/release/ere-server bin/ere-server \
-    && cargo clean && rm -rf $CARGO_HOME/registry/
+RUN cargo build --release --manifest-path zkvms/zisk/Cargo.toml --package ere-prover-zisk --bin ere-server-zisk --features server${CUDA:+,cuda} \
+    && mkdir bin && mv zkvms/zisk/target/release/ere-server-zisk bin/ere-server \
+    && cargo clean --manifest-path zkvms/zisk/Cargo.toml && rm -rf $CARGO_HOME/registry/
 
 FROM $RUNTIME_IMAGE AS runtime
 FROM $RUNTIME_CUDA_IMAGE AS runtime_cuda

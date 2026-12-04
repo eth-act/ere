@@ -9,9 +9,9 @@ COPY . /ere
 
 WORKDIR /ere
 
-RUN cargo build --release --package ere-compiler --bin ere-compiler --features sp1 \
-    && mkdir bin && mv target/release/ere-compiler bin/ere-compiler \
-    && cargo clean && rm -rf $CARGO_HOME/registry/
+RUN cargo build --release --manifest-path zkvms/sp1/Cargo.toml --package ere-compiler-sp1 --bin ere-compiler-sp1 --features cli \
+    && mkdir bin && mv zkvms/sp1/target/release/ere-compiler-sp1 bin/ere-compiler \
+    && cargo clean --manifest-path zkvms/sp1/Cargo.toml && rm -rf $CARGO_HOME/registry/
 
 FROM $RUNTIME_IMAGE AS runtime_stage
 

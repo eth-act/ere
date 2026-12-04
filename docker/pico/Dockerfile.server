@@ -21,12 +21,12 @@ ARG CUDA_ARCH=120
 # For pure execute, `pico-aot-pure/` keeps the crate the library links, the workspace manifest it
 # takes its package fields from and Pico's toolchain file, and `pico-toolchain/` the toolchain that
 # file pins, without docs, sources or tools the build does not use.
-RUN cargo build --release --package ere-server --bin ere-server --features pico${CUDA:+,cuda} \
-    && mkdir bin lib pico-aot-pure pico-toolchain && mv target/release/ere-server bin/ere-server \
+RUN cargo build --release --manifest-path zkvms/pico/Cargo.toml --package ere-prover-pico --bin ere-server-pico --features server${CUDA:+,cuda} \
+    && mkdir bin lib pico-aot-pure pico-toolchain && mv zkvms/pico/target/release/ere-server-pico bin/ere-server \
     && if [ -n "$CUDA" ]; then \
         cp "$(find $CARGO_HOME/git/checkouts /ere -name libgpu_api.so -print -quit)" lib/; \
     fi \
-    && crate="$(cargo metadata --format-version 1 --offline \
+    && crate="$(cargo metadata --manifest-path zkvms/pico/Cargo.toml --format-version 1 \
         | jq -r '.packages[] | select(.name == "pico-aot-pure") | .manifest_path' | head -1)" \
     && pico="$(dirname "$(dirname "$crate")")" \
     && test -f "$pico/aot-pure/Cargo.toml" \
@@ -39,7 +39,7 @@ RUN cargo build --release --package ere-server --bin ere-server --features pico$
         pico-toolchain/bin/clippy-driver pico-toolchain/bin/cargo-clippy \
         pico-toolchain/bin/rustfmt pico-toolchain/bin/cargo-fmt \
     && pico-toolchain/bin/cargo --version \
-    && cargo clean && rm -rf $CARGO_HOME/registry/
+    && cargo clean --manifest-path zkvms/pico/Cargo.toml && rm -rf $CARGO_HOME/registry/
 
 FROM $RUNTIME_IMAGE AS runtime
 FROM $RUNTIME_CUDA_IMAGE AS runtime_cuda

@@ -86,6 +86,7 @@ impl ServerContainer {
             zkVMKind::Zisk => cmd
                 .option("shm-size", "32G")
                 .option("ulimit", "memlock=-1:-1")
+                .inherit_env("ERE_ZISK_ASM_PROVER")
                 .inherit_env("ERE_ZISK_SETUP_ON_INIT")
                 .inherit_env("ERE_ZISK_UNLOCK_MAPPED_MEMORY")
                 .inherit_env("ERE_ZISK_MINIMAL_MEMORY")

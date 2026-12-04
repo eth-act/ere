@@ -1,0 +1,48 @@
+[package]
+name = "ere-prover-openvm"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow = { workspace = true, optional = true }
+eyre.workspace = true
+libloading.workspace = true
+once_cell.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+# OpenVM dependencies
+openvm-circuit.workspace = true
+openvm-riscv-transpiler.workspace = true
+openvm-sdk = { workspace = true, features = ["jemalloc", "parallel", "rvr"] }
+openvm-sdk-config.workspace = true
+openvm-stark-sdk.workspace = true
+openvm-transpiler.workspace = true
+openvm-verify-stark-host.workspace = true
+rvr-openvm-ir.workspace = true
+rvr-openvm-lift.workspace = true
+
+# Local dependencies
+ere-compiler-core.workspace = true
+ere-prover-core.workspace = true
+ere-server = { workspace = true, optional = true }
+ere-verifier-openvm.workspace = true
+
+[dev-dependencies]
+ere-compiler-openvm.workspace = true
+ere-util-test = { workspace = true, features = ["host"] }
+
+[features]
+default = []
+cuda = ["openvm-sdk/cuda"]
+server = ["dep:anyhow", "dep:ere-server"]
+
+[[bin]]
+name = "ere-server-openvm"
+path = "src/bin/server.rs"
+required-features = ["server"]
+
+[lints]
+workspace = true

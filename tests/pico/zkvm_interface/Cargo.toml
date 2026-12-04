@@ -6,5 +6,5 @@ edition = "2021"
 [workspace]
 
 [dependencies]
-ere-platform-pico = { path = "../../../crates/platform/pico" }
+ere-platform-pico = { path = "../../../zkvms/pico/platform" }
 ere-util-test = { path = "../../../crates/util/test" }

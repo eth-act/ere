@@ -6,11 +6,12 @@ rust-version.workspace = true
 license.workspace = true
 
 [dependencies]
-serde = { workspace = true, features = ["alloc", "derive"] }
+serde = { workspace = true, features = ["alloc", "derive"], optional = true }
 strum = { workspace = true, features = ["derive"] }
 
-[build-dependencies]
+[dev-dependencies]
 ere-util-build.workspace = true
 
-[lints]
-workspace = true
+[features]
+default = ["serde"]
+serde = ["dep:serde"]

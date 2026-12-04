@@ -3,28 +3,19 @@ use core::{
     fmt::{self, Display, Formatter},
 };
 
-use serde::{Deserialize, Serialize};
 use strum::{Display, EnumIter, EnumString, FromRepr, IntoEnumIterator, IntoStaticStr};
 
 /// zkVM kind supported in Ere.
 #[allow(non_camel_case_types)]
 #[derive(
-    Clone,
-    Copy,
-    Debug,
-    PartialEq,
-    Eq,
-    Hash,
-    Serialize,
-    Deserialize,
-    EnumIter,
-    EnumString,
-    IntoStaticStr,
-    Display,
-    FromRepr,
+    Clone, Copy, Debug, PartialEq, Eq, Hash, EnumIter, EnumString, IntoStaticStr, Display, FromRepr,
 )]
 #[repr(u8)]
-#[serde(into = "String", try_from = "String")]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize, serde::Deserialize),
+    serde(into = "String", try_from = "String")
+)]
 #[strum(
     ascii_case_insensitive,
     serialize_all = "lowercase",
@@ -62,6 +53,18 @@ impl zkVMKind {
 
     pub fn name(&self) -> &'static str {
         self.as_str()
+    }
+
+    /// Returns the SDK version of the zkVM. A test checks it against the lock of the zkVM
+    /// workspace.
+    pub fn sdk_version(&self) -> &'static str {
+        match self {
+            Self::OpenVM => "v2.x.0-preview.2",
+            Self::SP1 => "v6.10.0",
+            Self::Zisk => "v1.4.0-alpha",
+            Self::LambdaVM => "v0.1.0",
+            Self::Pico => "v3.1.5",
+        }
     }
 }
 
@@ -103,6 +106,8 @@ impl Error for ParseError {}
 
 #[cfg(test)]
 mod tests {
+    use ere_util_build::{detect_dep_version, workspace};
+
     use crate::zkvm::{ParseError, zkVMKind};
 
     #[test]
@@ -127,5 +132,48 @@ mod tests {
                         [openvm, sp1, zisk, lambdavm, pico]"
                 .to_string()
         );
+    }
+
+    #[test]
+    fn sdk_version() {
+        let workspace = workspace().unwrap();
+        for (kind, cargo_lock, crate_name, dep_name) in [
+            (
+                zkVMKind::OpenVM,
+                "zkvms/openvm/Cargo.lock",
+                "ere-platform-openvm",
+                "openvm",
+            ),
+            (
+                zkVMKind::SP1,
+                "zkvms/sp1/Cargo.lock",
+                "ere-verifier-sp1",
+                "sp1-verifier",
+            ),
+            (
+                zkVMKind::Zisk,
+                "zkvms/zisk/Cargo.lock",
+                "ere-verifier-zisk",
+                "zisk-verifier",
+            ),
+            (
+                zkVMKind::LambdaVM,
+                "zkvms/lambdavm/Cargo.lock",
+                "ere-verifier-lambdavm",
+                "lambda-vm-prover",
+            ),
+            (
+                zkVMKind::Pico,
+                "zkvms/pico/Cargo.lock",
+                "ere-verifier-pico",
+                "pico-verifier",
+            ),
+        ] {
+            assert_eq!(
+                kind.sdk_version(),
+                detect_dep_version(&workspace.join(cargo_lock), crate_name, dep_name),
+                "{kind}"
+            );
+        }
     }
 }

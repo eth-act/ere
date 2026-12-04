@@ -1,20 +1,20 @@
 use std::{fs, thread};
 
-use ere_verifier_rust::{Error, Verifier, ZkVMKind};
+use ere_verifier_rust::{Error, Verifier, zkVMKind};
 
 fn fixture(zkvm: &str, file: &str) -> Vec<u8> {
-    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../crates/verifier");
-    fs::read(format!("{dir}/{zkvm}/tests/fixtures/{file}")).unwrap()
+    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../zkvms");
+    fs::read(format!("{dir}/{zkvm}/verifier/tests/fixtures/{file}")).unwrap()
 }
 
 #[test]
 fn verify() {
     for (zkvm, kind) in [
-        ("openvm", ZkVMKind::OpenVM),
-        ("sp1", ZkVMKind::SP1),
-        ("zisk", ZkVMKind::Zisk),
-        ("lambdavm", ZkVMKind::LambdaVM),
-        ("pico", ZkVMKind::Pico),
+        ("openvm", zkVMKind::OpenVM),
+        ("sp1", zkVMKind::SP1),
+        ("zisk", zkVMKind::Zisk),
+        ("lambdavm", zkVMKind::LambdaVM),
+        ("pico", zkVMKind::Pico),
     ] {
         let vk = fixture(zkvm, "program_vk.bin");
         let proof = fixture(zkvm, "proof.bin");

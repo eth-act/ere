@@ -14,9 +14,9 @@ WORKDIR /ere
 ARG CUDA
 ARG RUSTFLAGS
 
-RUN cargo build --release --package ere-server --bin ere-server --features sp1${CUDA:+,cuda} \
-    && mkdir bin && mv target/release/ere-server bin/ere-server \
-    && cargo clean && rm -rf $CARGO_HOME/registry/
+RUN cargo build --release --manifest-path zkvms/sp1/Cargo.toml --package ere-prover-sp1 --bin ere-server-sp1 --features server${CUDA:+,cuda} \
+    && mkdir bin && mv zkvms/sp1/target/release/ere-server-sp1 bin/ere-server \
+    && cargo clean --manifest-path zkvms/sp1/Cargo.toml && rm -rf $CARGO_HOME/registry/
 
 FROM $RUNTIME_IMAGE AS runtime
 FROM $RUNTIME_CUDA_IMAGE AS runtime_cuda

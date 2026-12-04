@@ -49,7 +49,7 @@ func TestVerifier(t *testing.T) {
 	root := workspaceRoot(t)
 	for _, fx := range fixtures {
 		t.Run(fx.name, func(t *testing.T) {
-			dir := filepath.Join(root, "crates", "verifier", fx.name, "tests", "fixtures")
+			dir := filepath.Join(root, "zkvms", fx.name, "verifier", "tests", "fixtures")
 			programVK := mustRead(t, filepath.Join(dir, "program_vk.bin"))
 			proof := mustRead(t, filepath.Join(dir, "proof.bin"))
 			publicValues := mustRead(t, filepath.Join(dir, "public_values.bin"))
@@ -154,7 +154,7 @@ func TestNilVerifier(t *testing.T) {
 }
 
 func TestClosedVerifier(t *testing.T) {
-	dir := filepath.Join(workspaceRoot(t), "crates", "verifier", fixtures[0].name, "tests", "fixtures")
+	dir := filepath.Join(workspaceRoot(t), "zkvms", fixtures[0].name, "verifier", "tests", "fixtures")
 	programVK := mustRead(t, filepath.Join(dir, "program_vk.bin"))
 	proof := mustRead(t, filepath.Join(dir, "proof.bin"))
 	cases := []struct {
@@ -185,13 +185,13 @@ func TestClosedVerifier(t *testing.T) {
 }
 
 func TestPanicStatus(t *testing.T) {
-	if err := statusToError(7); !errors.Is(err, ErrPanic) {
-		t.Fatalf("status 7: got %v, want ErrPanic", err)
+	if err := statusToError(6); !errors.Is(err, ErrPanic) {
+		t.Fatalf("status 6: got %v, want ErrPanic", err)
 	}
 }
 
 func TestCloseDuringVerify(t *testing.T) {
-	dir := filepath.Join(workspaceRoot(t), "crates", "verifier", "zisk", "tests", "fixtures")
+	dir := filepath.Join(workspaceRoot(t), "zkvms", "zisk", "verifier", "tests", "fixtures")
 	programVK := mustRead(t, filepath.Join(dir, "program_vk.bin"))
 	proof := mustRead(t, filepath.Join(dir, "proof.bin"))
 	v, err := New(Zisk, programVK)

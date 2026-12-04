@@ -20,6 +20,3 @@ ere-server-api.workspace = true
 [features]
 default = []
 otel = ["dep:opentelemetry", "dep:tracing", "dep:tracing-opentelemetry"]
-
-[lints]
-workspace = true

@@ -24,23 +24,9 @@ use crate::metrics::path_to_method;
 
 pub type OtelLayer = OpenTelemetryLayer<Registry, SdkTracer>;
 
-pub fn init() -> (Option<SdkTracerProvider>, Option<OtelLayer>) {
-    let service_name = env::var("OTEL_SERVICE_NAME").unwrap_or_else(|_| {
-        if cfg!(feature = "lambdavm") {
-            "ere-server-lambdavm"
-        } else if cfg!(feature = "openvm") {
-            "ere-server-openvm"
-        } else if cfg!(feature = "pico") {
-            "ere-server-pico"
-        } else if cfg!(feature = "sp1") {
-            "ere-server-sp1"
-        } else if cfg!(feature = "zisk") {
-            "ere-server-zisk"
-        } else {
-            unreachable!()
-        }
-        .to_owned()
-    });
+pub fn init(default_service_name: &str) -> (Option<SdkTracerProvider>, Option<OtelLayer>) {
+    let service_name =
+        env::var("OTEL_SERVICE_NAME").unwrap_or_else(|_| default_service_name.to_owned());
 
     let otel_endpoint = env::var("OTEL_EXPORTER_OTLP_ENDPOINT").ok();
 

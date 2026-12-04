@@ -1,0 +1,126 @@
+name: Test verifier bindings
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+on:
+  push:
+    branches:
+      - master
+      - 'release/**'
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  test:
+    name: Test verifier bindings
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Later Ubuntu runners have a libc that needs x86-64-v3, so no program starts on the
+          # baseline CPU.
+          - os: ubuntu-24.04
+            target: x86_64-unknown-linux-gnu
+            baseline_cpu: qemu-x86_64 -cpu qemu64
+          - os: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+            baseline_cpu: qemu-aarch64 -cpu cortex-a53
+          - os: macos-latest
+            target: aarch64-apple-darwin
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: stable
+          components: llvm-tools
+
+      - name: Cache dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: bindings
+          workspaces: |
+            .
+            zkvms/lambdavm
+            zkvms/openvm
+            zkvms/pico
+            zkvms/sp1
+            zkvms/zisk
+          save-if: ${{ github.ref == 'refs/heads/master' }}
+
+      - name: Install zig
+        uses: mlugg/setup-zig@v2
+        with:
+          version: 0.16.0
+
+      - name: Install cargo-zigbuild
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-zigbuild@0.24.1
+
+      - name: Install Go
+        uses: actions/setup-go@v6
+        with:
+          go-version-file: bindings/golang/go.mod
+          cache: false
+
+      - name: Build the static library
+        run: bash bindings/scripts/build.sh ${{ matrix.target }} libere_verifier_c.tar.gz
+
+      - name: Run Go binding tests
+        shell: bash
+        run: |
+          LIBDIR="$(mktemp -d)"
+          tar -xzf libere_verifier_c.tar.gz -C "$LIBDIR"
+          cd bindings/golang
+          CGO_CFLAGS="-I$LIBDIR" CGO_LDFLAGS="-L$LIBDIR" go test -race ./...
+
+      - name: Run Rust binding tests
+        shell: bash
+        run: |
+          LIBDIR="$(mktemp -d)"
+          tar -xzf libere_verifier_c.tar.gz -C "$LIBDIR"
+          ERE_VERIFIER_LIB_DIR="$LIBDIR" cargo test --manifest-path bindings/rust/Cargo.toml
+
+      # Each emulated CPU is the oldest model of QEMU. The x86-64 model is the Rust target baseline
+      # with SSE3, CMPXCHG16B and LAHF. The aarch64 model is ARMv8.0 with the CRC32, AES, SHA-1 and
+      # SHA-2 instructions. An instruction above these sets without a run-time check stops the
+      # tests with SIGILL.
+      - name: Run Rust binding tests on the baseline CPU
+        if: matrix.baseline_cpu
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-user
+          LIBDIR="$(mktemp -d)"
+          tar -xzf libere_verifier_c.tar.gz -C "$LIBDIR"
+          ERE_VERIFIER_LIB_DIR="$LIBDIR" cargo test --manifest-path bindings/rust/Cargo.toml \
+            --config "target.${{ matrix.target }}.runner = '${{ matrix.baseline_cpu }}'"
+
+      - name: Run verifier benchmark
+        if: matrix.target == 'x86_64-unknown-linux-gnu'
+        shell: bash
+        run: |
+          LIBDIR="$(mktemp -d)"
+          tar -xzf libere_verifier_c.tar.gz -C "$LIBDIR"
+          ERE_VERIFIER_LIB_DIR="$LIBDIR" cargo bench --manifest-path bindings/rust/Cargo.toml \
+            --bench verify \
+            | tee bench-output.txt
+
+      - name: Append verification time to summary
+        if: matrix.target == 'x86_64-unknown-linux-gnu'
+        run: |
+          {
+            echo "# Verification time"
+            echo ""
+            echo '```'
+            grep -E '^verify/' bench-output.txt | awk '{print; print ""}'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -44,16 +44,17 @@ use twirp::{
     server::not_found_handler,
 };
 
-use crate::{metrics, otel};
+use crate::{NewProver, metrics, otel};
 
-pub async fn run(
+pub async fn run<P: 'static + zkVMProver + Send + Sync>(
+    new_prover: NewProver<P>,
     port: u16,
     elf: Elf,
     resource: ProverResource,
     prove_timeout: Option<Duration>,
 ) -> Result<(), Error> {
     let resource_kind = resource.kind();
-    let zkvm = crate::construct_zkvm(elf, resource)?;
+    let zkvm = crate::construct_zkvm(new_prover, elf, resource)?;
     info!("initialized zkVMProver with {resource_kind} prover");
 
     let metrics_handle = metrics::init(zkvm.name(), zkvm.sdk_version())

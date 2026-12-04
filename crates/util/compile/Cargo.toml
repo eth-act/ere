@@ -11,6 +11,3 @@ cargo_metadata.workspace = true
 clap = { workspace = true, features = ["derive"] }
 tempfile.workspace = true
 thiserror.workspace = true
-
-[lints]
-workspace = true

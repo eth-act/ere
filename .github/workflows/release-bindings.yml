@@ -46,6 +46,13 @@ jobs:
         uses: Swatinem/rust-cache@v2
         with:
           shared-key: bindings
+          workspaces: |
+            .
+            zkvms/lambdavm
+            zkvms/openvm
+            zkvms/pico
+            zkvms/sp1
+            zkvms/zisk
           save-if: ${{ github.ref == 'refs/heads/master' }}
 
       - name: Install zig
@@ -54,11 +61,9 @@ jobs:
           version: 0.16.0
 
       - name: Install cargo-zigbuild
-        # Avoid the 0.23.4 macOS linker regression until this fix is released:
-        # https://github.com/rust-cross/cargo-zigbuild/pull/480
         uses: taiki-e/install-action@v2
         with:
-          tool: cargo-zigbuild@0.23.3
+          tool: cargo-zigbuild@0.24.1
 
       - name: Build and package
         run: bash bindings/scripts/build.sh "${{ matrix.target }}" "${{ matrix.archive }}"

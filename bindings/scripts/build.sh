@@ -4,6 +4,12 @@
 # is given, package the library together with the generated header into that
 # tar.gz. Needs cargo-zigbuild and a zig toolchain. Other language bindings
 # reuse this script to produce their static library.
+#
+# The library links the dispatcher of ere-verifier-c and one static library of
+# the verifier of each zkVM. Each verifier builds from the workspace of its
+# zkVM, so each one has its own copy of its dependencies. All use the one copy
+# of the Rust runtime in the dispatcher. Only the API of ere_verifier.h stays
+# global.
 
 set -euo pipefail
 
@@ -19,6 +25,16 @@ ARCHIVE="${2:-}"
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 LIB="libere_verifier_c.a"
 
+# The zkVM name of each verifier, as the dispatcher table in bindings/c/src/lib.rs
+# names it, and the workspace that builds the verifier.
+VERIFIERS=(
+    "openvm $REPO/zkvms/openvm"
+    "sp1 $REPO/zkvms/sp1"
+    "zisk $REPO/zkvms/zisk"
+    "lambdavm $REPO/zkvms/lambdavm"
+    "pico $REPO/zkvms/pico"
+)
+
 WORKSPACE="$(mktemp -d)"
 trap 'rm -rf "$WORKSPACE"' EXIT
 
@@ -27,10 +43,15 @@ api_symbols() {
     grep -oE '\bere_[a-z0-9_]+\(' "$REPO/bindings/c/build/ere_verifier.h" | tr -d '(' | sort -u
 }
 
+# The exports that ere_verifier_core::export_c_verifier! gives for one zkVM.
+verifier_symbols() {
+    printf "ere_verifier_$1_%s\n" new verify free bytes_free
+}
+
 # Global symbols as plain C names.
 exported_symbols() {
     "$1" --defined-only --extern-only "$2" \
-        | awk '$1 ~ /^[0-9a-f]+$/ && $NF !~ /^DW\.ref\./ { sub(/^_/, "", $NF); print $NF }' \
+        | awk '$1 ~ /^[0-9a-f]+$/ && $NF !~ /^DW\.ref\./ && $NF != "_ere_verifier_rust_eh_personality" { sub(/^_/, "", $NF); print $NF }' \
         | sort -u
 }
 
@@ -58,77 +79,146 @@ elf_tool() {
     fi
 }
 
-# The bundled Rust runtime collides with the runtime of a Rust consumer. Only the
-# `ere_` API stays global, plus the weak anchor every `.eh_frame` entry needs.
-localize_elf_symbols() {
-    local library="$1"
-    local ld objcopy ar nm
+# Links one Rust static library into one object, in which only the given
+# symbols stay global. The bundled Rust runtime then cannot collide with another
+# copy or with the runtime of a Rust consumer.
+localize_elf_library() {
+    local name="$1" library="$2" output="$3"
+    shift 3
+    local ld objcopy
     ld="$(elf_tool ld)"
     objcopy="$(elf_tool objcopy)"
-    ar="$(elf_tool ar)"
-    nm="$(elf_tool nm)"
 
-    local -a roots=()
-    while read -r symbol; do roots+=(-u "$symbol"); done < <(api_symbols)
-    "$ld" -r --gc-sections "${roots[@]}" --whole-archive "$library" --no-whole-archive -o "$WORKSPACE/merged.o"
+    local -a roots=() keep=()
+    for symbol in "$@"; do
+        roots+=(-u "$symbol")
+        keep+=(--keep-global-symbol="$symbol")
+    done
+    "$ld" -r --gc-sections "${roots[@]}" --whole-archive "$library" --no-whole-archive -o "$WORKSPACE/$name.merged.o"
     # The archiver cannot read the merged bitcode.
     # --strip-unneeded drops unused imports, which break consumers that import them weakly.
-    "$objcopy" --wildcard \
-        --keep-global-symbol='ere_*' \
-        --keep-global-symbol='DW.ref.rust_eh_personality' \
+    # Each copy keeps its own personality anchor under its own name. A local anchor
+    # under the shared name crashes the first caught panic.
+    "$objcopy" "${keep[@]}" \
         --strip-unneeded \
         --remove-section=.llvmbc \
         --remove-section=.llvmcmd \
-        "$WORKSPACE/merged.o" "$WORKSPACE/localized.o"
-    "$ar" crs "$WORKSPACE/localized.a" "$WORKSPACE/localized.o"
-    mv "$WORKSPACE/localized.a" "$library"
-
-    assert_exports_match_api "$(exported_symbols "$nm" "$library")"
+        --redefine-sym "DW.ref.rust_eh_personality=DW.ref.rust_eh_personality.$name" \
+        --localize-symbol "DW.ref.rust_eh_personality.$name" \
+        "$WORKSPACE/$name.merged.o" "$output"
 }
 
-localize_macho_symbols() {
-    local library="$1"
-    local nm
+merge_elf_libraries() {
+    local ar nm
+    ar="$(elf_tool ar)"
+    nm="$(elf_tool nm)"
+
+    cp "$WORKSPACE/dispatcher.a" "$WORKSPACE/all.a"
+    for verifier in "${VERIFIERS[@]}"; do
+        read -r zkvm _ <<< "$verifier"
+        # A member that the dispatcher library also holds is a part of the Rust runtime.
+        comm -12 <("$ar" t "$WORKSPACE/dispatcher.a" | sort) <("$ar" t "$WORKSPACE/$zkvm.a" | sort) \
+            | xargs "$ar" d "$WORKSPACE/$zkvm.a"
+        # shellcheck disable=SC2046
+        localize_elf_library "$zkvm" "$WORKSPACE/$zkvm.a" "$WORKSPACE/$zkvm.o" $(verifier_symbols "$zkvm")
+        "$ar" q "$WORKSPACE/all.a" "$WORKSPACE/$zkvm.o"
+    done
+    # shellcheck disable=SC2046
+    localize_elf_library dispatcher "$WORKSPACE/all.a" "$WORKSPACE/final.o" $(api_symbols)
+    "$ar" crs "$WORKSPACE/$LIB" "$WORKSPACE/final.o"
+
+    assert_exports_match_api "$(exported_symbols "$nm" "$WORKSPACE/$LIB")"
+}
+
+# Extracts the members of one Rust static library. A partial link loads almost
+# nothing of an archive, so it gets the members.
+extract_macho_library() {
+    local library="$1" directory="$2"
+    # The extraction keeps only one of two members that have the same name.
+    if [ -n "$(ar t "$library" | sort | uniq -d)" ]; then
+        echo "$library has two members with the same name" >&2
+        exit 1
+    fi
+    mkdir -p "$directory"
+    (cd "$directory" && ar x "$library")
+}
+
+merge_macho_libraries() {
+    local nm objcopy
     # The LLVM of Xcode is too old to read the bitcode that rust embeds.
     nm="$(find "$(rustc --print sysroot)" -name llvm-nm -type f | head -1)"
     if [ -z "$nm" ]; then
         echo "build.sh needs the llvm-tools component of the rust toolchain" >&2
         exit 1
     fi
+    objcopy="$(dirname "$nm")/llvm-objcopy"
 
-    api_symbols | sed 's/^/_/' > "$WORKSPACE/exported.txt"
-    # A partial link loads almost nothing of an archive, so pass the members.
-    mkdir -p "$WORKSPACE/objects"
-    (cd "$WORKSPACE/objects" && ar x "$library")
-    ld -arch arm64 -platform_version macos 11.0 "$(xcrun --show-sdk-version)" \
-        -r "$WORKSPACE"/objects/*.o \
-        -exported_symbols_list "$WORKSPACE/exported.txt" -o "$WORKSPACE/merged.o"
-    libtool -static -o "$WORKSPACE/localized.a" "$WORKSPACE/merged.o"
-    mv "$WORKSPACE/localized.a" "$library"
+    local -a objects=()
+    api_symbols | sed 's/^/_/' > "$WORKSPACE/api.txt"
+    # The unwind tables reach the personality only through an external symbol.
+    { cat "$WORKSPACE/api.txt"; echo _rust_eh_personality; } > "$WORKSPACE/final.txt"
+    extract_macho_library "$WORKSPACE/dispatcher.a" "$WORKSPACE/dispatcher.objects"
+    objects+=("$WORKSPACE/dispatcher.objects"/*.o)
+    for verifier in "${VERIFIERS[@]}"; do
+        read -r zkvm _ <<< "$verifier"
+        extract_macho_library "$WORKSPACE/$zkvm.a" "$WORKSPACE/$zkvm.objects"
+        # A member that the dispatcher library also holds is a part of the Rust runtime.
+        for member in "$WORKSPACE/dispatcher.objects"/*.o; do
+            rm -f "$WORKSPACE/$zkvm.objects/$(basename "$member")"
+        done
+        verifier_symbols "$zkvm" | sed 's/^/_/' > "$WORKSPACE/$zkvm.txt"
+        ld -arch arm64 -platform_version macos "$MACOSX_DEPLOYMENT_TARGET" "$(xcrun --show-sdk-version)" \
+            -r "$WORKSPACE/$zkvm.objects"/*.o \
+            -exported_symbols_list "$WORKSPACE/$zkvm.txt" -o "$WORKSPACE/$zkvm.o"
+        objects+=("$WORKSPACE/$zkvm.o")
+    done
 
-    assert_exports_match_api "$(exported_symbols "$nm" "$library")"
+    ld -arch arm64 -platform_version macos "$MACOSX_DEPLOYMENT_TARGET" "$(xcrun --show-sdk-version)" \
+        -r "${objects[@]}" \
+        -exported_symbols_list "$WORKSPACE/final.txt" -o "$WORKSPACE/merged.o"
+    # The std of a Rust consumer defines the same symbol.
+    "$objcopy" --redefine-sym _rust_eh_personality=_ere_verifier_rust_eh_personality \
+        "$WORKSPACE/merged.o" "$WORKSPACE/final.o"
+    libtool -static -o "$WORKSPACE/$LIB" "$WORKSPACE/final.o"
+
+    assert_exports_match_api "$(exported_symbols "$nm" "$WORKSPACE/$LIB")"
+    if "$nm" --undefined-only "$WORKSPACE/$LIB" | grep -q rust_eh_personality; then
+        echo "$LIB has a personality reference that no copy resolves" >&2
+        exit 1
+    fi
 }
 
 # Linux gnu targets pin a glibc 2.17 floor so the archive references widely
-# available symbols. Other targets build as given.
+# available symbols. macOS targets pin the macOS version of the Rust target,
+# because zig compiles C code for a later version by default. Other targets
+# build as given.
 case "$TARGET" in
     *-unknown-linux-gnu) ZIGBUILD_TARGET="$TARGET.2.17" ;;
+    *-apple-darwin)      ZIGBUILD_TARGET="$TARGET"; export MACOSX_DEPLOYMENT_TARGET=11.0 ;;
     *)                   ZIGBUILD_TARGET="$TARGET" ;;
 esac
 
 rustup target add "$TARGET" >/dev/null 2>&1 || true
-cargo zigbuild --release --locked --manifest-path "$REPO/Cargo.toml" --target "$ZIGBUILD_TARGET" -p ere-verifier-c
 
-# The work happens on a copy, so a failed run leaves the build output untouched
-# rather than feeding a half localized archive to the next one.
-LIBRARY="$REPO/target/$TARGET/release/$LIB"
-cp "$LIBRARY" "$WORKSPACE/$LIB"
+# The work happens on copies, so a failed run leaves the build output untouched.
+cargo zigbuild --release --locked --manifest-path "$REPO/Cargo.toml" --target "$ZIGBUILD_TARGET" -p ere-verifier-c
+cp "$REPO/target/$TARGET/release/$LIB" "$WORKSPACE/dispatcher.a"
+for verifier in "${VERIFIERS[@]}"; do
+    read -r zkvm workspace <<< "$verifier"
+    cargo-zigbuild rustc --release --locked --manifest-path "$workspace/Cargo.toml" --target "$ZIGBUILD_TARGET" \
+        -p "ere-verifier-$zkvm" --crate-type staticlib
+    cp "$workspace/target/$TARGET/release/libere_verifier_$zkvm.a" "$WORKSPACE/$zkvm.a"
+done
+
 case "$TARGET" in
-    aarch64-apple-darwin) localize_macho_symbols "$WORKSPACE/$LIB" ;;
-    *-apple-darwin)       echo "build.sh localizes arm64 macOS only, not $TARGET" >&2; exit 1 ;;
-    *)                    localize_elf_symbols "$WORKSPACE/$LIB" ;;
+    aarch64-apple-darwin) merge_macho_libraries ;;
+    *-apple-darwin)       echo "build.sh merges arm64 macOS only, not $TARGET" >&2; exit 1 ;;
+    *)                    merge_elf_libraries ;;
 esac
-cp "$WORKSPACE/$LIB" "$LIBRARY"
+# Cargo makes this path a hard link to its own output. A copy onto the link
+# changes that output, and the next run then merges each verifier again.
+rm -f "$REPO/target/$TARGET/release/$LIB"
+cp "$WORKSPACE/$LIB" "$REPO/target/$TARGET/release/$LIB"
 
 if [ -n "$ARCHIVE" ]; then
     mkdir -p "$(dirname "$ARCHIVE")"

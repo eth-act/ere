@@ -31,7 +31,7 @@ import (
 	"unsafe"
 )
 
-// ZkVMKind mirrors the Rust `ere_verifier::zkVMKind` enum. Values are part
+// ZkVMKind mirrors the Rust `ere_catalog::zkVMKind` enum. Values are part
 // of the public ABI and must match the declaration order on the Rust side.
 type ZkVMKind uint32
 
@@ -72,9 +72,6 @@ var (
 	ErrDecodeProof = errors.New("ere: failed to decode proof")
 	// ErrVerify indicates the proof was well-formed but failed cryptographic verification.
 	ErrVerify = errors.New("ere: proof failed verification")
-	// ErrInternal indicates an unexpected internal condition that reflects a bug
-	// in the binding or the verifier library rather than an invalid argument.
-	ErrInternal = errors.New("ere: internal error")
 	// ErrPanic indicates the verifier code panicked. The caller must treat it as
 	// a rejected proof.
 	ErrPanic = errors.New("ere: verifier panicked")
@@ -94,8 +91,6 @@ func statusToError(status C.int32_t) error {
 		return ErrDecodeProof
 	case C.ERE_ERR_VERIFY:
 		return ErrVerify
-	case C.ERE_ERR_INTERNAL:
-		return ErrInternal
 	case C.ERE_ERR_PANIC:
 		return ErrPanic
 	default:
@@ -177,7 +172,7 @@ func (v *Verifier) Verify(encodedProof []byte) ([]byte, error) {
 		return []byte{}, nil
 	}
 	publicValues := C.GoBytes(unsafe.Pointer(ptr), C.int(length))
-	C.ere_bytes_free(ptr, length)
+	C.ere_verifier_bytes_free(ptr, length)
 	return publicValues, nil
 }
 

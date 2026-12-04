@@ -8,7 +8,5 @@ license.workspace = true
 [dependencies]
 auto_impl.workspace = true
 ere-codec.workspace = true
+paste.workspace = true
 serde = { workspace = true, features = ["alloc", "derive"] }
-
-[lints]
-workspace = true

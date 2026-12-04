@@ -9,9 +9,9 @@ COPY . /ere
 
 WORKDIR /ere
 
-RUN cargo build --release --package ere-compiler --bin ere-compiler --features lambdavm \
-    && mkdir bin && mv target/release/ere-compiler bin/ere-compiler \
-    && cargo clean && rm -rf $CARGO_HOME/registry/
+RUN cargo build --release --manifest-path zkvms/lambdavm/Cargo.toml --package ere-compiler-lambdavm --bin ere-compiler-lambdavm --features cli \
+    && mkdir bin && mv zkvms/lambdavm/target/release/ere-compiler-lambdavm bin/ere-compiler \
+    && cargo clean --manifest-path zkvms/lambdavm/Cargo.toml && rm -rf $CARGO_HOME/registry/
 
 FROM $RUNTIME_IMAGE AS runtime_stage
 

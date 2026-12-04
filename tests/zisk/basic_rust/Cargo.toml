@@ -6,5 +6,5 @@ edition = "2021"
 [workspace]
 
 [dependencies]
-ere-platform-zisk = { path = "../../../crates/platform/zisk" }
+ere-platform-zisk = { path = "../../../zkvms/zisk/platform" }
 ere-util-test = { path = "../../../crates/util/test" }
