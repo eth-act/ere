@@ -7,8 +7,9 @@
 #
 # The library links the dispatcher of ere-verifier-c and one static library of
 # the verifier of each zkVM. Each verifier builds from the workspace of its
-# zkVM, so each one has its own copy of std and of its dependencies. Only the
-# API of ere_verifier.h stays global.
+# zkVM, so each one has its own copy of its dependencies. All use the one copy
+# of the Rust runtime in the dispatcher. Only the API of ere_verifier.h stays
+# global.
 
 set -euo pipefail
 
@@ -108,46 +109,38 @@ localize_elf_library() {
 }
 
 merge_elf_libraries() {
-    local ld objcopy ar nm
-    ld="$(elf_tool ld)"
-    objcopy="$(elf_tool objcopy)"
+    local ar nm
     ar="$(elf_tool ar)"
     nm="$(elf_tool nm)"
 
-    local -a objects=() keep=()
-    # shellcheck disable=SC2046
-    localize_elf_library dispatcher "$WORKSPACE/dispatcher.a" "$WORKSPACE/dispatcher.o" $(api_symbols)
-    objects+=("$WORKSPACE/dispatcher.o")
+    cp "$WORKSPACE/dispatcher.a" "$WORKSPACE/all.a"
     for verifier in "${VERIFIERS[@]}"; do
         read -r zkvm _ <<< "$verifier"
+        # A member that the dispatcher library also holds is a part of the Rust runtime.
+        comm -12 <("$ar" t "$WORKSPACE/dispatcher.a" | sort) <("$ar" t "$WORKSPACE/$zkvm.a" | sort) \
+            | xargs "$ar" d "$WORKSPACE/$zkvm.a"
         # shellcheck disable=SC2046
         localize_elf_library "$zkvm" "$WORKSPACE/$zkvm.a" "$WORKSPACE/$zkvm.o" $(verifier_symbols "$zkvm")
-        objects+=("$WORKSPACE/$zkvm.o")
+        "$ar" q "$WORKSPACE/all.a" "$WORKSPACE/$zkvm.o"
     done
-
-    "$ld" -r "${objects[@]}" -o "$WORKSPACE/all.o"
-    while read -r symbol; do keep+=(--keep-global-symbol="$symbol"); done < <(api_symbols)
-    "$objcopy" "${keep[@]}" --strip-unneeded "$WORKSPACE/all.o" "$WORKSPACE/final.o"
+    # shellcheck disable=SC2046
+    localize_elf_library dispatcher "$WORKSPACE/all.a" "$WORKSPACE/final.o" $(api_symbols)
     "$ar" crs "$WORKSPACE/$LIB" "$WORKSPACE/final.o"
 
     assert_exports_match_api "$(exported_symbols "$nm" "$WORKSPACE/$LIB")"
 }
 
-# Links one Rust static library into one object, in which only the symbols in
-# the given list stay global. A partial link loads almost nothing of an archive,
-# so pass the members.
-localize_macho_library() {
-    local name="$1" library="$2" output="$3" exported="$4"
+# Extracts the members of one Rust static library. A partial link loads almost
+# nothing of an archive, so it gets the members.
+extract_macho_library() {
+    local library="$1" directory="$2"
     # The extraction keeps only one of two members that have the same name.
     if [ -n "$(ar t "$library" | sort | uniq -d)" ]; then
         echo "$library has two members with the same name" >&2
         exit 1
     fi
-    mkdir -p "$WORKSPACE/$name.objects"
-    (cd "$WORKSPACE/$name.objects" && ar x "$library")
-    ld -arch arm64 -platform_version macos "$MACOSX_DEPLOYMENT_TARGET" "$(xcrun --show-sdk-version)" \
-        -r "$WORKSPACE/$name.objects"/*.o \
-        -exported_symbols_list "$exported" -o "$output"
+    mkdir -p "$directory"
+    (cd "$directory" && ar x "$library")
 }
 
 merge_macho_libraries() {
@@ -162,16 +155,21 @@ merge_macho_libraries() {
 
     local -a objects=()
     api_symbols | sed 's/^/_/' > "$WORKSPACE/api.txt"
-    # The unwind tables reach the personality only through an external symbol, and one
-    # Mach-O image can name at most three personalities. All copies come from one
-    # toolchain, so they use the personality of the dispatcher.
+    # The unwind tables reach the personality only through an external symbol.
     { cat "$WORKSPACE/api.txt"; echo _rust_eh_personality; } > "$WORKSPACE/final.txt"
-    localize_macho_library dispatcher "$WORKSPACE/dispatcher.a" "$WORKSPACE/dispatcher.o" "$WORKSPACE/final.txt"
-    objects+=("$WORKSPACE/dispatcher.o")
+    extract_macho_library "$WORKSPACE/dispatcher.a" "$WORKSPACE/dispatcher.objects"
+    objects+=("$WORKSPACE/dispatcher.objects"/*.o)
     for verifier in "${VERIFIERS[@]}"; do
         read -r zkvm _ <<< "$verifier"
+        extract_macho_library "$WORKSPACE/$zkvm.a" "$WORKSPACE/$zkvm.objects"
+        # A member that the dispatcher library also holds is a part of the Rust runtime.
+        for member in "$WORKSPACE/dispatcher.objects"/*.o; do
+            rm -f "$WORKSPACE/$zkvm.objects/$(basename "$member")"
+        done
         verifier_symbols "$zkvm" | sed 's/^/_/' > "$WORKSPACE/$zkvm.txt"
-        localize_macho_library "$zkvm" "$WORKSPACE/$zkvm.a" "$WORKSPACE/$zkvm.o" "$WORKSPACE/$zkvm.txt"
+        ld -arch arm64 -platform_version macos "$MACOSX_DEPLOYMENT_TARGET" "$(xcrun --show-sdk-version)" \
+            -r "$WORKSPACE/$zkvm.objects"/*.o \
+            -exported_symbols_list "$WORKSPACE/$zkvm.txt" -o "$WORKSPACE/$zkvm.o"
         objects+=("$WORKSPACE/$zkvm.o")
     done
 
