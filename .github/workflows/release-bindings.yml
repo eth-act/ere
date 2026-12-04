@@ -2,6 +2,9 @@ name: Release bindings
 
 on:
   pull_request:
+  push:
+    branches:
+      - master
   workflow_call:
     inputs:
       tag_name:
