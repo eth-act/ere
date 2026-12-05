@@ -31,11 +31,14 @@ set_env() {
 }
 
 install_deps() {
+    # The OpenVM build scripts start `cargo build` in the OpenVM checkout. The cargo
+    # configuration of that checkout makes cargo fetch with the `git` command.
     as_root apt-get update
     as_root env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
         build-essential \
         cmake \
         curl \
+        git \
         ca-certificates
 
     # `rvr` compiles guest programs with clang and lld. Ubuntu 24.04 ships
