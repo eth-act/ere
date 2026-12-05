@@ -34,17 +34,9 @@ install_deps() {
     as_root env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
         build-essential \
         clang \
-        cmake \
-        pkg-config \
         curl \
-        wget \
         git \
-        jq \
-        tar \
-        unzip \
         ca-certificates \
-        openssl \
-        libssl-dev \
         protobuf-compiler \
         libprotobuf-dev
 
@@ -52,7 +44,7 @@ install_deps() {
         curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain none
         . "${CARGO_HOME:-${HOME}/.cargo}/env"
     fi
-    rustup toolchain install "${RUST_TOOLCHAIN_VERSION}" --profile minimal --component clippy,rustfmt
+    rustup toolchain install "${RUST_TOOLCHAIN_VERSION}" --profile minimal --component clippy
     rustup default "${RUST_TOOLCHAIN_VERSION}"
 }
 

@@ -26,25 +26,20 @@ install_deps() {
     as_root env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
         build-essential \
         clang \
-        cmake \
         pkg-config \
         curl \
-        wget \
-        git \
         jq \
-        tar \
-        unzip \
         ca-certificates \
-        openssl \
-        libssl-dev \
-        protobuf-compiler
+        libssl-dev
 
-    # Under CUDA, `pico-gpu-api` compiles with `-ccbin=/usr/bin/g++-11`, `distributed-vm`'s
-    # protos import the well-known types that `libprotobuf-dev` ships, and `ere-prover-pico/cuda`
-    # builds GMP (needs `m4`) and links tcmalloc.
+    # Under CUDA, `pico-gpu-api` compiles with `-ccbin=/usr/bin/g++-11`, `distributed-vm`
+    # compiles its protos with `protoc`, and they import the well-known types that
+    # `libprotobuf-dev` ships, and `ere-prover-pico/cuda` builds GMP (needs `m4`) and links
+    # tcmalloc.
     if [ -n "${CUDA}" ]; then
         as_root env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
             g++-11 \
+            protobuf-compiler \
             libprotobuf-dev \
             m4 \
             libgoogle-perftools-dev

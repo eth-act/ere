@@ -34,34 +34,22 @@ install_deps() {
     as_root apt-get update
     as_root env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
         build-essential \
-        clang \
         cmake \
-        pkg-config \
         curl \
-        wget \
-        git \
-        jq \
-        tar \
-        unzip \
-        ca-certificates \
-        openssl \
-        libssl-dev \
-        protobuf-compiler \
-        gnupg \
-        lsb-release \
-        software-properties-common
+        ca-certificates
 
     # `rvr` compiles guest programs with clang and lld. Ubuntu 24.04 ships
     # clang-18 while rvr requires 19 or newer, so clang-22, rvr's own default,
     # comes from apt.llvm.org.
-    curl -fsSL https://apt.llvm.org/llvm.sh -o /tmp/llvm.sh
+    as_root curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key -o /etc/apt/trusted.gpg.d/apt.llvm.org.asc
+    echo "deb https://apt.llvm.org/noble/ llvm-toolchain-noble-22 main" | as_root tee /etc/apt/sources.list.d/llvm-22.list > /dev/null
     for attempt in $(seq 10); do
-        as_root bash /tmp/llvm.sh 22 && break
+        as_root apt-get update \
+            && as_root env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends clang-22 lld-22 \
+            && break
         [ "${attempt}" -lt 10 ] || exit 1
         sleep 15
     done
-    rm /tmp/llvm.sh
-    as_root env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends lld-22
     # rvr probes for a bare `lld`/`ld.lld`, and clang's `-fuse-ld=` only accepts
     # `lld` or an absolute path, so the versioned packages need plain aliases.
     as_root ln -sf /usr/bin/lld-22 /usr/bin/lld
@@ -74,7 +62,7 @@ install_deps() {
         curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain none
         . "${CARGO_HOME:-${HOME}/.cargo}/env"
     fi
-    rustup toolchain install "${RUST_TOOLCHAIN_VERSION}" --profile minimal --component clippy,rustfmt
+    rustup toolchain install "${RUST_TOOLCHAIN_VERSION}" --profile minimal --component clippy
     rustup default "${RUST_TOOLCHAIN_VERSION}"
 
     # Lets rvr reuse a compiled guest artifact across proofs instead of rebuilding
