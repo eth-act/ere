@@ -2,18 +2,15 @@
 //!
 //! # Requirements
 //!
-//! To install all requirements, run [`install_openvm_sdk.sh`] from the Ere
-//! repository at the same git revision as your `ere-prover-openvm` dependency.
+//! To install all requirements on Ubuntu 24.04, run [`openvm.sh`] from the Ere repository at the
+//! same git revision as your `ere-prover-openvm` dependency. `openvm.sh deps` installs the system
+//! packages and the Rust toolchain, and `openvm.sh sdk` installs the SDK.
 //!
 //! To use with GPU proving support, make sure CUDA 12.9 is installed, and turn
 //! on the `cuda` feature.
 //!
 //! ## `zkVMProver` requirements
 //!
-//! - `cargo-openvm`
-//! - Setup via `cargo openvm setup` - Writes the aggregation proving key that `OpenVMProver::new`
-//!   reads from `~/.openvm/v{OPENVM_VERSION}/internal_recursive.pk`, where `OPENVM_VERSION` is the
-//!   major and minor version of the OpenVM SDK
 //! - LLVM clang 19 or newer, `lld` and `make`, used by OpenVM's `rvr` backend to compile each guest
 //!   program to a shared library the first time it executes or proves
 //!
@@ -66,7 +63,7 @@
 //! segment. The memory rows of public-value and deferral accesses go to the frame that runs at the
 //! next segmentation check or at the exit, or to `[segment base]` when that check starts a segment.
 //!
-//! [`install_openvm_sdk.sh`]: https://github.com/eth-act/ere/blob/master/scripts/sdk_installers/install_openvm_sdk.sh
+//! [`openvm.sh`]: https://github.com/eth-act/ere/blob/master/scripts/setup/openvm.sh
 
 #![cfg_attr(not(any(test, feature = "server")), warn(unused_crate_dependencies))]
 

@@ -13,11 +13,11 @@ on:
         type: boolean
         default: false
       test_threads:
-        description: 'Number of threads when testing via docker'
+        description: 'Number of test threads'
         required: false
         type: number
       test_min_stack:
-        description: 'RUST_MIN_STACK value when testing via docker'
+        description: 'RUST_MIN_STACK value of the tests'
         required: false
         type: number
       # Remove if we use larger runners.
@@ -38,27 +38,7 @@ jobs:
     outputs:
       image_registry: ${{ steps.image_meta.outputs.image_registry }}
       image_tag: ${{ steps.image_meta.outputs.image_tag }}
-      cached_image_tag: ${{ steps.image_meta.outputs.cached_image_tag }}
-      base_zkvm_image: ${{ steps.image_meta.outputs.base_zkvm_image }}
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-        with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
-
-      - name: Check Dockerfile changes
-        id: changed_files
-        uses: tj-actions/changed-files@v47
-        with:
-          files: |
-            .github/scripts/build-image.sh
-            .github/scripts/pull-or-build-base-zkvm-image.sh
-            .github/workflows/test-zkvm.yml
-            .github/workflows/test-zkvm-${{ inputs.zkvm }}.yml
-            docker/Dockerfile.base
-            docker/${{ inputs.zkvm }}/**
-            scripts/sdk_installers/**
-
       - name: Get image metadata
         id: image_meta
         run: |
@@ -69,19 +49,10 @@ jobs:
           fi
           IMAGE_TAG="${GIT_SHA:0:7}"
 
-          CACHED_IMAGE_TAG=""
-          if [ "${{ github.event_name }}" == "pull_request" ] && [ "${{ steps.changed_files.outputs.any_changed }}" == "false" ]; then
-            CACHED_IMAGE_TAG="${{ github.event.pull_request.base.sha }}"
-            CACHED_IMAGE_TAG="${CACHED_IMAGE_TAG:0:7}"
-          fi
-
           IMAGE_REGISTRY="ghcr.io/${{ github.repository }}"
-          BASE_ZKVM_IMAGE="$IMAGE_REGISTRY/ere-base-${{ inputs.zkvm }}:$IMAGE_TAG"
 
           echo "image_registry=$IMAGE_REGISTRY" >> $GITHUB_OUTPUT
           echo "image_tag=$IMAGE_TAG" >> $GITHUB_OUTPUT
-          echo "cached_image_tag=$CACHED_IMAGE_TAG" >> $GITHUB_OUTPUT
-          echo "base_zkvm_image=$BASE_ZKVM_IMAGE" >> $GITHUB_OUTPUT
 
   build_image_cuda_check:
     name: Build image with CUDA enabled
@@ -95,21 +66,6 @@ jobs:
       - name: Free up disk space
         run: bash .github/scripts/free-up-disk-space.sh
 
-      - name: Pull or build ere-base and ere-base-${{ inputs.zkvm }} images with CUDA enabled
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          CACHED_TAG="${{ needs.image_meta.outputs.cached_image_tag }}"
-          if [ -n "$CACHED_TAG" ]; then
-            CACHED_TAG="${CACHED_TAG}-cuda"
-          fi
-          bash .github/scripts/pull-or-build-base-zkvm-image.sh \
-            --zkvm ${{ inputs.zkvm }} \
-            --registry ${{ needs.image_meta.outputs.image_registry }} \
-            --tag ${{ needs.image_meta.outputs.image_tag }}-cuda \
-            --cached-tag "$CACHED_TAG" \
-            --cuda-archs '${{ env.CUDA_ARCHS }}'
-
       - name: Build ere-server-${{ inputs.zkvm }} image with CUDA enabled
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -121,10 +77,9 @@ jobs:
             --server \
             --cuda-archs '${{ env.CUDA_ARCHS }}'
 
-  clippy_via_docker:
-    name: Clippy via Docker
-    needs: image_meta
-    runs-on: ubuntu-latest
+  clippy:
+    name: Clippy
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -134,59 +89,30 @@ jobs:
       - name: Free up disk space
         run: bash .github/scripts/free-up-disk-space.sh
 
-      - name: Pull published base zkvm image
-        if: github.event_name == 'workflow_run'
+      - name: Install dependencies
+        run: bash scripts/setup/${{ inputs.zkvm }}.sh deps
+
+      - name: Run cargo clippy for ere-prover-${{ inputs.zkvm }}
+        working-directory: zkvms/${{ inputs.zkvm }}
         run: |
-          docker pull ${{ needs.image_meta.outputs.base_zkvm_image }}
-
-      - name: Pull base zkvm image or build locally
-        if: github.event_name == 'pull_request'
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          bash .github/scripts/pull-or-build-base-zkvm-image.sh \
-            --zkvm ${{ inputs.zkvm }} \
-            --registry ${{ needs.image_meta.outputs.image_registry }} \
-            --tag ${{ needs.image_meta.outputs.image_tag }} \
-            --cached-tag "${{ needs.image_meta.outputs.cached_image_tag }}"
-
-      - name: Run cargo clippy for ere-prover-${{ inputs.zkvm }} via Docker
-        run: |
-          DOCKER_CMD="docker run \
-            --rm \
-            --interactive \
-            --volume ${{ github.workspace }}:/ere \
-            --volume $HOME/.cargo/registry:/usr/local/cargo/registry \
-            --volume $HOME/.cargo/git:/usr/local/cargo/git \
-            --workdir /ere/zkvms/${{ inputs.zkvm }} \
-            ${{ needs.image_meta.outputs.base_zkvm_image }} \
-            /bin/bash"
-
-          cat <<EOF | $DOCKER_CMD
-          set -e -o pipefail
-
           OPTIONS="--all-targets -- -D warnings"
           cargo clippy \
             --package ere-compiler-${{ inputs.zkvm }} \
             --package ere-prover-${{ inputs.zkvm }} \
             --package ere-verifier-${{ inputs.zkvm }} \
-            ${{ inputs.zkvm == 'zisk' && '--package ere-cluster-client-zisk' || '' }} \$OPTIONS
+            ${{ inputs.zkvm == 'zisk' && '--package ere-cluster-client-zisk' || '' }} $OPTIONS
           cargo clippy \
             --package ere-compiler-${{ inputs.zkvm }} \
             --package ere-prover-${{ inputs.zkvm }} \
             --package ere-verifier-${{ inputs.zkvm }} \
             ${{ inputs.zkvm == 'zisk' && '--package ere-cluster-client-zisk' || '' }} \
-            --features ere-compiler-${{ inputs.zkvm }}/cli,ere-prover-${{ inputs.zkvm }}/server \$OPTIONS
+            --features ere-compiler-${{ inputs.zkvm }}/cli,ere-prover-${{ inputs.zkvm }}/server $OPTIONS
 
-          time chown -R $(id -u):$(id -g) /usr/local/cargo/registry
-          time chown -R $(id -u):$(id -g) /usr/local/cargo/git
-          time chown -R $(id -u):$(id -g) target
-          EOF
-
-  test_via_docker:
-    name: Test via Docker
-    needs: image_meta
-    runs-on: ubuntu-latest
+  test:
+    name: Test
+    runs-on: ubuntu-24.04
+    env:
+      RUSTFLAGS: -C target-cpu=x86-64-v3
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -195,6 +121,9 @@ jobs:
 
       - name: Free up disk space
         run: bash .github/scripts/free-up-disk-space.sh
+
+      - name: Install dependencies
+        run: bash scripts/setup/${{ inputs.zkvm }}.sh deps
 
       - name: Cache dependencies
         uses: Swatinem/rust-cache@v2
@@ -204,23 +133,12 @@ jobs:
           # A `workflow_run` has the default branch as `github.ref`, also for a release branch push.
           save-if: ${{ github.event.workflow_run.head_branch == 'master' }}
 
-      - name: Pull published base zkvm image
-        if: github.event_name == 'workflow_run'
-        run: |
-          docker pull ${{ needs.image_meta.outputs.base_zkvm_image }}
-
-      - name: Pull base zkvm image or build locally
-        if: github.event_name == 'pull_request'
+      - name: Install SDK
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          bash .github/scripts/pull-or-build-base-zkvm-image.sh \
-            --zkvm ${{ inputs.zkvm }} \
-            --registry ${{ needs.image_meta.outputs.image_registry }} \
-            --tag ${{ needs.image_meta.outputs.image_tag }} \
-            --cached-tag "${{ needs.image_meta.outputs.cached_image_tag }}"
+        run: bash scripts/setup/${{ inputs.zkvm }}.sh sdk
 
-      - name: Increase swap to 8GB
+      - name: Increase swap to 8GB and /dev/shm to 16GB
         run: |
           df -h /
 
@@ -234,28 +152,13 @@ jobs:
 
           free -h && swapon --show
 
-      - name: Run cargo test for ere-prover-${{ inputs.zkvm }} via Docker
+          sudo mount -o remount,size=16G /dev/shm
+
+          df -h /dev/shm
+
+      - name: Run cargo test for ere-prover-${{ inputs.zkvm }}
+        working-directory: zkvms/${{ inputs.zkvm }}
         run: |
-          # The proto generation test of ere-cluster-client-zisk compares its output only when
-          # GITHUB_ACTIONS is set.
-          DOCKER_CMD="docker run \
-            --rm \
-            --interactive \
-            --shm-size 16G \
-            --env GITHUB_ACTIONS \
-            --volume ${{ github.workspace }}:/ere \
-            --volume $HOME/.cargo/registry:/usr/local/cargo/registry \
-            --volume $HOME/.cargo/git:/usr/local/cargo/git \
-            --workdir /ere/zkvms/${{ inputs.zkvm }} \
-            ${{ needs.image_meta.outputs.base_zkvm_image }} \
-            /bin/bash"
-
-          cat <<EOF | $DOCKER_CMD
-          set -e -o pipefail
-
-          # proofman-starks-lib-c builds libstarks.a in the cargo registry
-          # sources, which rust-cache does not restore. Only the ZisK workspace
-          # has the package.
           ${{ inputs.zkvm == 'zisk' && 'cargo clean --release -p proofman-starks-lib-c' || '' }}
 
           ${{ inputs.test_min_stack && format('RUST_MIN_STACK={0}', inputs.test_min_stack) || '' }} \
@@ -267,11 +170,6 @@ jobs:
             -- \
             ${{ inputs.skip_prove_test && '--skip test_prove' || '' }} \
             ${{ inputs.test_threads && format('--test-threads={0}', inputs.test_threads) || '' }}
-
-          time chown -R $(id -u):$(id -g) /usr/local/cargo/registry
-          time chown -R $(id -u):$(id -g) /usr/local/cargo/git
-          time chown -R $(id -u):$(id -g) target
-          EOF
 
   test_ere_dockerized:
     name: Test ere-dockerized with the selected zkVM
@@ -304,17 +202,11 @@ jobs:
           docker pull ${{ needs.image_meta.outputs.image_registry }}/ere-compiler-${{ inputs.zkvm }}:${{ needs.image_meta.outputs.image_tag }}
           docker pull ${{ needs.image_meta.outputs.image_registry }}/ere-server-${{ inputs.zkvm }}:${{ needs.image_meta.outputs.image_tag }}
 
-      - name: Pull images or build locally
+      - name: Build images locally
         if: github.event_name == 'pull_request'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          bash .github/scripts/pull-or-build-base-zkvm-image.sh \
-            --zkvm ${{ inputs.zkvm }} \
-            --registry ${{ needs.image_meta.outputs.image_registry }} \
-            --tag ${{ needs.image_meta.outputs.image_tag }} \
-            --cached-tag "${{ needs.image_meta.outputs.cached_image_tag }}"
-
           # Build ere-compiler-${{ inputs.zkvm }} and ere-server-${{ inputs.zkvm }}
           bash .github/scripts/build-image.sh \
             --zkvm ${{ inputs.zkvm }} \
@@ -324,8 +216,6 @@ jobs:
             --server
 
           # Reclaim the disk space
-          docker image rm ${{ needs.image_meta.outputs.image_registry }}/ere-base:${{ needs.image_meta.outputs.image_tag }} 2>/dev/null || true
-          docker image rm ${{ needs.image_meta.outputs.image_registry }}/ere-base-${{ inputs.zkvm }}:${{ needs.image_meta.outputs.image_tag }} 2>/dev/null || true
           docker builder prune -f
           docker image prune -f
 

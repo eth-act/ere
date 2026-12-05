@@ -1,22 +1,22 @@
-ARG BASE_ZKVM_IMAGE=ere-base-pico:latest
+ARG BASE_IMAGE=ubuntu:24.04
 ARG RUNTIME_IMAGE=ubuntu:24.04
-ARG RUNTIME_CUDA_IMAGE=nvidia/cuda:12.9.1-runtime-ubuntu24.04
 
-# Whether to enable CUDA feature or not.
+FROM $BASE_IMAGE AS base
+
+ENV RUSTUP_HOME=/usr/local/rustup \
+    CARGO_HOME=/usr/local/cargo \
+    PATH=/usr/local/cargo/bin:$PATH
+
 ARG CUDA
-
-FROM $BASE_ZKVM_IMAGE AS build_stage
+COPY --chmod=755 scripts/setup/pico.sh /tmp/pico.sh
+RUN /tmp/pico.sh deps
 
 COPY . /ere
-
 WORKDIR /ere
-
-ARG CUDA
-ARG RUSTFLAGS
 
 # Env variable read by Pico crate `cuda-mle`, comma-separated numeric arch IDs (e.g. "120" or "89,120")
 ARG CUDA_ARCH=120
-
+ARG RUSTFLAGS
 # Under CUDA, `ere-server` links `libgpu_api.so`, which `pico-gpu-api` builds into the pico checkout.
 # For pure execute, `pico-aot-pure/` keeps the crate the library links, the workspace manifest it
 # takes its package fields from and Pico's toolchain file, and `pico-toolchain/` the toolchain that
@@ -42,34 +42,31 @@ RUN cargo build --release --manifest-path zkvms/pico/Cargo.toml --package ere-pr
     && cargo clean --manifest-path zkvms/pico/Cargo.toml && rm -rf $CARGO_HOME/registry/
 
 FROM $RUNTIME_IMAGE AS runtime
-FROM $RUNTIME_CUDA_IMAGE AS runtime_cuda
-# `ere-prover-pico/cuda` links libtcmalloc at run time.
+
+# The pure-mode build needs a linker. Under CUDA, `ere-prover-pico/cuda` links libtcmalloc at run time.
+ARG CUDA
+ARG DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    libgoogle-perftools4t64 \
+    gcc \
+    libc6-dev \
+    ${CUDA:+libgoogle-perftools4t64} \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
-FROM runtime${CUDA:+_cuda} AS runtime_stage
 
-# The GPU JIT kernels go here when `G1_JIT` or `Z1_JIT` is set. `ERE_PICO_CACHE_VOLUME` mounts it.
-ENV MLE_JIT_CACHE_DIR=/root/.mle_jit_cache
+COPY --from=base /ere/pico-aot-pure /opt/pico
+COPY --from=base /ere/pico-toolchain /opt/rust
+COPY --from=base /ere/lib/ /usr/local/lib/
+COPY --from=base /ere/bin/ere-server /ere/bin/ere-server
 
+# The GPU JIT kernels go to `MLE_JIT_CACHE_DIR` when `G1_JIT` or `Z1_JIT` is set. `ERE_PICO_CACHE_VOLUME` mounts it.
 # On the first execution of a program, `ere-server` builds its pure-mode library with cargo,
 # cached by ELF under `/root/.cache/pico-pure` (`ERE_PICO_PURE_CACHE_VOLUME` mounts it).
 # `pico-aot-pure`, the one crate the library links, has no dependencies, so the build needs only
 # the toolchain Pico pins and a linker, and runs offline.
-COPY --from=build_stage /ere/pico-aot-pure /opt/pico
-COPY --from=build_stage /ere/pico-toolchain /opt/rust
 ENV PATH=/opt/rust/bin:$PATH \
-    ERE_PICO_PURE_RUNTIME="path = \"/opt/pico/aot-pure\"" ERE_PICO_PURE_OFFLINE=1
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    gcc \
-    libc6-dev \
-    && apt-get clean && rm -rf /var/lib/apt/lists/* \
-    && cargo --version \
-    && mkdir -p -m 700 /root/.cache/pico-pure
+    MLE_JIT_CACHE_DIR=/root/.mle_jit_cache \
+    ERE_PICO_PURE_RUNTIME="path = \"/opt/pico/aot-pure\"" \
+    ERE_PICO_PURE_OFFLINE=1
 
-# Copy ere-server and the libraries it links
-COPY --from=build_stage /ere/bin/ere-server /ere/bin/ere-server
-COPY --from=build_stage /ere/lib/ /usr/local/lib/
-RUN ldconfig
+RUN ldconfig && cargo --version && mkdir -p -m 700 /root/.cache/pico-pure
 
 ENTRYPOINT ["/ere/bin/ere-server"]

@@ -1,21 +1,26 @@
-ARG BASE_ZKVM_IMAGE=ere-base-zisk:latest
+ARG BASE_IMAGE=ubuntu:24.04
 ARG RUNTIME_IMAGE=ubuntu:24.04
 
-FROM $BASE_ZKVM_IMAGE AS base_zkvm
+FROM $BASE_IMAGE AS base
 
-FROM base_zkvm AS build_stage
+ENV RUSTUP_HOME=/usr/local/rustup \
+    CARGO_HOME=/usr/local/cargo \
+    PATH=/usr/local/cargo/bin:$PATH
+
+COPY --chmod=755 scripts/setup/zisk.sh /tmp/zisk.sh
+RUN /tmp/zisk.sh deps
+RUN /tmp/zisk.sh sdk
 
 COPY . /ere
-
 WORKDIR /ere
 
 RUN cargo build --release --manifest-path zkvms/zisk/Cargo.toml --package ere-compiler-zisk --bin ere-compiler-zisk --features cli \
     && mkdir bin && mv zkvms/zisk/target/release/ere-compiler-zisk bin/ere-compiler \
     && cargo clean --manifest-path zkvms/zisk/Cargo.toml && rm -rf $CARGO_HOME/registry/
 
-FROM $RUNTIME_IMAGE AS runtime_stage
+FROM $RUNTIME_IMAGE AS runtime
 
-# Install common dependencies and build tools
+ARG DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     ca-certificates \
@@ -25,19 +30,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     clang \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
-# Copy Rust
-COPY --from=base_zkvm /usr/local/cargo /usr/local/cargo
-COPY --from=base_zkvm /usr/local/rustup /usr/local/rustup
+COPY --from=base /usr/local/rustup /usr/local/rustup
+COPY --from=base /usr/local/cargo/bin /usr/local/cargo/bin
+COPY --from=base /root/.zisk/toolchains /root/.zisk/toolchains
+COPY --from=base /ere/bin/ere-compiler /ere/bin/ere-compiler
 
-# Add Rust to path
 ENV RUSTUP_HOME=/usr/local/rustup \
     CARGO_HOME=/usr/local/cargo \
     PATH=/usr/local/cargo/bin:$PATH
-
-# Copy ZisK SDK
-COPY --from=base_zkvm /root/.zisk/toolchains /root/.zisk/toolchains
-
-# Copy ere-compiler
-COPY --from=build_stage /ere/bin/ere-compiler /ere/bin/ere-compiler
 
 ENTRYPOINT ["/ere/bin/ere-compiler"]

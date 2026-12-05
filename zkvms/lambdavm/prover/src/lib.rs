@@ -2,8 +2,9 @@
 //!
 //! # Requirements
 //!
-//! To install all requirements, run [`install_lambdavm_sdk.sh`] from the Ere
-//! repository at the same git revision as your `ere-prover-lambdavm` dependency.
+//! To install all requirements on Ubuntu 24.04, run [`lambdavm.sh`] from the Ere repository at the
+//! same git revision as your `ere-prover-lambdavm` dependency. `lambdavm.sh deps` installs the
+//! system packages and the Rust toolchain, and `lambdavm.sh sdk` installs the SDK.
 //!
 //! # `Compiler` implementation
 //!
@@ -46,7 +47,7 @@
 //! Proofs are not zero-knowledge. A proof opens trace columns at the query
 //! positions, so it does not hide the private input.
 //!
-//! [`install_lambdavm_sdk.sh`]: https://github.com/eth-act/ere/blob/master/scripts/sdk_installers/install_lambdavm_sdk.sh
+//! [`lambdavm.sh`]: https://github.com/eth-act/ere/blob/master/scripts/setup/lambdavm.sh
 
 #![cfg_attr(not(any(test, feature = "server")), warn(unused_crate_dependencies))]
 

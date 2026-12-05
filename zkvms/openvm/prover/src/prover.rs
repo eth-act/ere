@@ -1,6 +1,5 @@
 use std::{
     env,
-    path::PathBuf,
     sync::Arc,
     time::{Duration, Instant},
 };
@@ -16,9 +15,8 @@ use ere_verifier_openvm::{
 use once_cell::sync::OnceCell;
 use openvm_circuit::arch::{VirtualMachineError, instructions::exe::VmExe};
 use openvm_sdk::{
-    CpuSdk, GenericSdk, OPENVM_VERSION, StdIn,
+    CpuSdk, GenericSdk, StdIn,
     config::{AggregationSystemParams, AppConfig},
-    fs::read_object_from_file,
     keygen::{AggProvingKey, AppProvingKey},
     prover::AppProver,
 };
@@ -38,6 +36,10 @@ use crate::{
 
 /// Segment memory limit, 14.5 GiB. Execution starts a new segment above it.
 const DEFAULT_SEGMENT_MEMORY: usize = 29 << 29;
+
+/// Proving key of the internal-recursive aggregation layer. `cargo openvm setup` writes a file with
+/// the same content.
+const INTERNAL_RECURSIVE_PK: &[u8] = include_bytes!("./internal_recursive.pk");
 
 /// `executor` and `estimator` are lazy, so `setup` unloads the `rvr` libraries of the old program
 /// before a library of the new program loads.
@@ -71,10 +73,7 @@ impl OpenVMProver {
         let app_pk = sdk.app_pk().clone();
         let agg_pk = AggProvingKey {
             prefix: sdk.agg_prefix_pk(),
-            internal_recursive: Arc::new(
-                read_object_from_file(internal_recursive_pk_path())
-                    .map_err(Error::ReadInternalRecursivePkFailed)?,
-            ),
+            internal_recursive: Arc::new(bitcode::deserialize(INTERNAL_RECURSIVE_PK).unwrap()),
         };
         let agg_prover = cpu_sdk(app_pk.clone().into(), agg_pk.into())?.agg_prover();
 
@@ -276,13 +275,6 @@ fn app_config() -> AppConfig<SdkVmConfig> {
     AppConfig::new(sdk_vm_config(), system_params)
 }
 
-fn internal_recursive_pk_path() -> PathBuf {
-    PathBuf::from(std::env::var("HOME").expect("env `$HOME` should be set"))
-        .join(".openvm")
-        .join(format!("v{OPENVM_VERSION}"))
-        .join("internal_recursive.pk")
-}
-
 #[cfg(test)]
 pub(crate) mod tests {
     use std::sync::{Mutex, MutexGuard, OnceLock};
@@ -311,7 +303,7 @@ pub(crate) mod tests {
 
     use crate::{
         baseline::app_exe_commit,
-        prover::{OpenVMProver, cpu_sdk, transpile},
+        prover::{INTERNAL_RECURSIVE_PK, OpenVMProver, cpu_sdk, transpile},
     };
 
     pub(crate) fn basic_elf() -> Elf {
@@ -357,6 +349,15 @@ pub(crate) mod tests {
     fn with_zkvm_interface<T: zkVMProver>(mut zkvm: MutexGuard<T>) -> MutexGuard<T> {
         zkvm.setup(zkvm_interface_elf()).unwrap();
         zkvm
+    }
+
+    #[test]
+    fn test_internal_recursive_pk_correctness() {
+        let sdk = cpu_sdk(None, None).unwrap();
+        assert_eq!(
+            bitcode::serialize(&*sdk.agg_pk().internal_recursive).unwrap(),
+            INTERNAL_RECURSIVE_PK
+        );
     }
 
     #[test]

@@ -200,7 +200,7 @@ Install the required zkVM SDKs locally for better performance and debugging.
 Install the SP1 SDK as an example
 
 ```bash
-bash scripts/sdk_installers/install_sp1_sdk.sh
+bash scripts/setup/sp1.sh sdk
 ```
 
 #### 2. Create Guest Program
@@ -461,14 +461,12 @@ ere/
 │       └── cluster-client/        # ere-cluster-client-zisk, ZisK only
 │
 ├── docker/                        # Dockerfile used by ere-dockerized
-│   ├── Dockerfile.base            # ere-base
 │   └── {zkvm}/
-│       ├── Dockerfile.base        # ere-base-{zkvm}
 │       ├── Dockerfile.compiler    # ere-compiler-{zkvm}
 │       └── Dockerfile.server      # ere-server-{zkvm}
 │
 ├── bindings/                      # C, Go and Rust bindings of the verifiers
-├── scripts/                       # SDK installation scripts per zkVM
+├── scripts/                       # Setup scripts per zkVM
 └── tests/                         # Guest programs per zkVM for integration test
 ```
 

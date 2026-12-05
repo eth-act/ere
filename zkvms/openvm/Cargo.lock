@@ -1371,6 +1371,7 @@ name = "ere-prover-openvm"
 version = "0.20.4"
 dependencies = [
  "anyhow",
+ "bitcode",
  "ere-compiler-core",
  "ere-compiler-openvm",
  "ere-prover-core",

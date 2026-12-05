@@ -1,2 +1,8 @@
+# The image builds read only the paths that the `!` lines include.
+*
+!Cargo.toml
+!crates
+!scripts/setup
+!zkvms
 **/target
-docker
+**/tests

@@ -1,31 +1,33 @@
-ARG BASE_ZKVM_IMAGE=ere-base-sp1:latest
+ARG BASE_IMAGE=ubuntu:24.04
 ARG RUNTIME_IMAGE=ubuntu:24.04
-ARG RUNTIME_CUDA_IMAGE=nvidia/cuda:12.9.1-runtime-ubuntu24.04
 
-# Whether to enable CUDA feature or not.
+FROM $BASE_IMAGE AS base
+
+ENV RUSTUP_HOME=/usr/local/rustup \
+    CARGO_HOME=/usr/local/cargo \
+    PATH=/usr/local/cargo/bin:$PATH
+
+COPY --chmod=755 scripts/setup/sp1.sh /tmp/sp1.sh
+RUN /tmp/sp1.sh deps
 ARG CUDA
-
-FROM $BASE_ZKVM_IMAGE AS build_stage
+# The optional secret gives `sp1up` a GitHub token.
+RUN --mount=type=secret,id=github_token \
+    if [ -s /run/secrets/github_token ]; then \
+        export GITHUB_TOKEN="$(cat /run/secrets/github_token)"; \
+    fi \
+    && /tmp/sp1.sh sdk
 
 COPY . /ere
-
 WORKDIR /ere
 
-ARG CUDA
 ARG RUSTFLAGS
-
 RUN cargo build --release --manifest-path zkvms/sp1/Cargo.toml --package ere-prover-sp1 --bin ere-server-sp1 --features server${CUDA:+,cuda} \
     && mkdir bin && mv zkvms/sp1/target/release/ere-server-sp1 bin/ere-server \
     && cargo clean --manifest-path zkvms/sp1/Cargo.toml && rm -rf $CARGO_HOME/registry/
 
 FROM $RUNTIME_IMAGE AS runtime
-FROM $RUNTIME_CUDA_IMAGE AS runtime_cuda
-FROM runtime${CUDA:+_cuda} AS runtime_stage
 
-# Copy SP1 SDK
-COPY --from=build_stage /root/.sp1/bin /root/.sp1/bin
-
-# Copy ere-server
-COPY --from=build_stage /ere/bin/ere-server /ere/bin/ere-server
+COPY --from=base /root/.sp1/bin /root/.sp1/bin
+COPY --from=base /ere/bin/ere-server /ere/bin/ere-server
 
 ENTRYPOINT ["/ere/bin/ere-server"]

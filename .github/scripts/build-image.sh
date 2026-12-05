@@ -6,7 +6,6 @@ set -euo pipefail
 ZKVM=""
 IMAGE_TAG=""
 IMAGE_REGISTRY=""
-BUILD_BASE=false
 BUILD_COMPILER=false
 BUILD_SERVER=false
 CUDA=false
@@ -15,14 +14,13 @@ RUSTFLAGS=""
 GITHUB_TOKEN="${GITHUB_TOKEN:-}"
 
 usage() {
-    echo "Usage: $0 --zkvm <zkvm> --tag <tag> [--base] [--compiler] [--server] [--registry <registry>] [--cuda] [--cuda-archs <archs>] [--rustflags <flags>]"
+    echo "Usage: $0 --zkvm <zkvm> --tag <tag> [--compiler] [--server] [--registry <registry>] [--cuda] [--cuda-archs <archs>] [--rustflags <flags>]"
     echo ""
     echo "Required:"
     echo "  --zkvm <zkvm>            zkVM to build for (e.g., zisk, sp1, openvm)"
     echo "  --tag <tag>              Image tag (e.g., 0.1.3, a8d7bc0, local, local-cuda)"
     echo ""
     echo "Image types (at least one required):"
-    echo "  --base                   Build the base images"
     echo "  --compiler               Build the compiler image"
     echo "  --server                 Build the server image"
     echo ""
@@ -48,10 +46,6 @@ while [[ $# -gt 0 ]]; do
         --registry)
             IMAGE_REGISTRY="$2"
             shift 2
-            ;;
-        --base)
-            BUILD_BASE=true
-            shift
             ;;
         --compiler)
             BUILD_COMPILER=true
@@ -95,8 +89,8 @@ if [ -z "$IMAGE_TAG" ]; then
     usage
 fi
 
-if [ "$BUILD_BASE" = false ] && [ "$BUILD_COMPILER" = false ] && [ "$BUILD_SERVER" = false ]; then
-    echo "Error: At least one of --base, --compiler, --server is required"
+if [ "$BUILD_COMPILER" = false ] && [ "$BUILD_SERVER" = false ]; then
+    echo "Error: At least one of --compiler, --server is required"
     usage
 fi
 
@@ -111,22 +105,18 @@ fi
 
 # Format image
 
-BASE_IMAGE="${IMAGE_PREFIX}ere-base:${IMAGE_TAG}"
-BASE_ZKVM_IMAGE="${IMAGE_PREFIX}ere-base-${ZKVM}:${IMAGE_TAG}"
 COMPILER_ZKVM_IMAGE="${IMAGE_PREFIX}ere-compiler-${ZKVM}:${IMAGE_TAG}"
 SERVER_ZKVM_IMAGE="${IMAGE_PREFIX}ere-server-${ZKVM}:${IMAGE_TAG}"
 
 # Prepare build arguments
 
-BASE_BUILD_ARGS=()
-BASE_ZKVM_BUILD_ARGS=(--build-arg "BASE_IMAGE=$BASE_IMAGE")
-COMPILER_ZKVM_BUILD_ARGS=(--build-arg "BASE_ZKVM_IMAGE=$BASE_ZKVM_IMAGE")
-SERVER_ZKVM_BUILD_ARGS=(--build-arg "BASE_ZKVM_IMAGE=$BASE_ZKVM_IMAGE")
+COMPILER_ZKVM_BUILD_ARGS=()
+SERVER_ZKVM_BUILD_ARGS=()
 
 if [ "$CUDA" = true ]; then
-    BASE_BUILD_ARGS+=(--build-arg "CUDA=1")
-    BASE_ZKVM_BUILD_ARGS+=(--build-arg "CUDA=1")
     SERVER_ZKVM_BUILD_ARGS+=(--build-arg "CUDA=1")
+    SERVER_ZKVM_BUILD_ARGS+=(--build-arg "BASE_IMAGE=nvidia/cuda:12.9.1-devel-ubuntu24.04")
+    SERVER_ZKVM_BUILD_ARGS+=(--build-arg "RUNTIME_IMAGE=nvidia/cuda:12.9.1-runtime-ubuntu24.04")
 fi
 
 # Default CUDA_ARCHS when --cuda is set but --cuda-archs not specified
@@ -138,11 +128,9 @@ fi
 if [ "$CUDA" = true ] && [ -n "$CUDA_ARCHS" ]; then
     case "$ZKVM" in
         openvm|pico)
-            BASE_ZKVM_BUILD_ARGS+=(--build-arg "CUDA_ARCH=$CUDA_ARCHS")
             SERVER_ZKVM_BUILD_ARGS+=(--build-arg "CUDA_ARCH=$CUDA_ARCHS")
             ;;
         zisk)
-            BASE_ZKVM_BUILD_ARGS+=(--build-arg "CUDA_ARCHS=$CUDA_ARCHS")
             SERVER_ZKVM_BUILD_ARGS+=(--build-arg "CUDA_ARCHS=$CUDA_ARCHS")
             ;;
         *)
@@ -151,32 +139,16 @@ if [ "$CUDA" = true ] && [ -n "$CUDA_ARCHS" ]; then
 fi
 
 if [ -n "$RUSTFLAGS" ]; then
-    BASE_ZKVM_BUILD_ARGS+=(--build-arg "RUSTFLAGS=$RUSTFLAGS")
     SERVER_ZKVM_BUILD_ARGS+=(--build-arg "RUSTFLAGS=$RUSTFLAGS")
 fi
 
 # Pass GITHUB_TOKEN to prevent sp1up hit github rate limits
 if [ -n "$GITHUB_TOKEN" ] && [ "$ZKVM" = "sp1" ]; then
-    BASE_ZKVM_BUILD_ARGS+=(--secret id=github_token,env=GITHUB_TOKEN)
+    COMPILER_ZKVM_BUILD_ARGS+=(--secret id=github_token,env=GITHUB_TOKEN)
+    SERVER_ZKVM_BUILD_ARGS+=(--secret id=github_token,env=GITHUB_TOKEN)
 fi
 
 # Build images
-
-if [ "$BUILD_BASE" = true ]; then
-    echo "Building base image: $BASE_IMAGE"
-    docker build \
-        --file "docker/Dockerfile.base" \
-        --tag "$BASE_IMAGE" \
-        "${BASE_BUILD_ARGS[@]}" \
-        .
-
-    echo "Building zkvm base image: $BASE_ZKVM_IMAGE"
-    docker build \
-        --file "docker/${ZKVM}/Dockerfile.base" \
-        --tag "$BASE_ZKVM_IMAGE" \
-        "${BASE_ZKVM_BUILD_ARGS[@]}" \
-        .
-fi
 
 if [ "$BUILD_COMPILER" = true ]; then
     echo "Building zkvm compiler image: $COMPILER_ZKVM_IMAGE"

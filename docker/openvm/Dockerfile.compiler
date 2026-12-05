@@ -1,40 +1,43 @@
-ARG BASE_ZKVM_IMAGE=ere-base-openvm:latest
+ARG BASE_IMAGE=ubuntu:24.04
 ARG RUNTIME_IMAGE=ubuntu:24.04
 
-FROM $BASE_ZKVM_IMAGE AS base_zkvm
+FROM $BASE_IMAGE AS base
 
-FROM base_zkvm AS build_stage
+ENV RUSTUP_HOME=/usr/local/rustup \
+    CARGO_HOME=/usr/local/cargo \
+    PATH=/usr/local/cargo/bin:$PATH
+
+COPY --chmod=755 scripts/setup/openvm.sh /tmp/openvm.sh
+RUN /tmp/openvm.sh deps
+RUN /tmp/openvm.sh sdk
 
 COPY . /ere
-
 WORKDIR /ere
 
 RUN cargo build --release --manifest-path zkvms/openvm/Cargo.toml --package ere-compiler-openvm --bin ere-compiler-openvm --features cli \
     && mkdir bin && mv zkvms/openvm/target/release/ere-compiler-openvm bin/ere-compiler \
     && cargo clean --manifest-path zkvms/openvm/Cargo.toml && rm -rf $CARGO_HOME/registry/
 
-FROM $RUNTIME_IMAGE AS runtime_stage
+FROM $RUNTIME_IMAGE AS runtime
 
-# Install common dependencies and build tools
+ARG DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     ca-certificates \
     clang \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
-# Copy Rust
-COPY --from=base_zkvm /usr/local/cargo /usr/local/cargo
-COPY --from=base_zkvm /usr/local/rustup /usr/local/rustup
+COPY --from=base /usr/local/rustup /usr/local/rustup
+COPY --from=base /usr/local/cargo/bin /usr/local/cargo/bin
+# The checkouts of the git dependencies stay, so a guest build that depends on
+# the same OpenVM tag does not clone it again.
+COPY --from=base /usr/local/cargo/git /usr/local/cargo/git
+COPY --from=base /root/.openvm/toolchains /root/.openvm/toolchains
+COPY --from=base /ere/bin/ere-compiler /ere/bin/ere-compiler
 
-# Add Rust to path
 ENV RUSTUP_HOME=/usr/local/rustup \
     CARGO_HOME=/usr/local/cargo \
-    PATH=/usr/local/cargo/bin:$PATH
-
-# Copy OpenVM SDK
-COPY --from=base_zkvm /root/.openvm/toolchains /root/.openvm/toolchains
-
-# Copy ere-compiler
-COPY --from=build_stage /ere/bin/ere-compiler /ere/bin/ere-compiler
+    PATH=/usr/local/cargo/bin:$PATH \
+    OPENVM_RUST_TOOLCHAIN=openvm-1.97.1
 
 ENTRYPOINT ["/ere/bin/ere-compiler"]

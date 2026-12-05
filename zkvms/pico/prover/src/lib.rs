@@ -2,11 +2,12 @@
 //!
 //! # Requirements
 //!
-//! To install all requirements, run [`install_pico_sdk.sh`] from the Ere
-//! repository at the same git revision as your `ere-prover-pico` dependency.
+//! To install all requirements on Ubuntu 24.04, run [`pico.sh`] from the Ere repository at the same
+//! git revision as your `ere-prover-pico` dependency. `pico.sh deps` installs the system packages
+//! and the Rust toolchain, and `pico.sh sdk` installs the SDK.
 //!
-//! `pico-vm` needs nightly features, so build with the nightly the installer adds, for example
-//! `cargo +nightly-2026-09-27 test -p ere-prover-pico`.
+//! `pico-vm` needs nightly features, so build with the nightly that [`pico.sh`] installs, for
+//! example `cargo +nightly-2026-09-27 test -p ere-prover-pico`.
 //!
 //! To use with GPU proving support, make sure CUDA 12.8 or newer is installed, and turn on the
 //! `cuda` feature.
@@ -87,7 +88,7 @@
 //! | `ERE_PICO_PURE_OFFLINE`        | Flag  |                                                        | Build the pure-mode library with `--offline` when set to `1` |
 //! | `ERE_PICO_GPU_EVENT_POOL_SIZE` | Value | The Pico default                                       | Event pool size of the GPU prover, read in a `cuda` build    |
 //!
-//! [`install_pico_sdk.sh`]: https://github.com/eth-act/ere/blob/master/scripts/sdk_installers/install_pico_sdk.sh
+//! [`pico.sh`]: https://github.com/eth-act/ere/blob/master/scripts/setup/pico.sh
 
 #![cfg_attr(not(any(test, feature = "server")), warn(unused_crate_dependencies))]
 
