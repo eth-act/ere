@@ -12,7 +12,7 @@ const TOOLCHAIN_ENV: &str = "OPENVM_RUST_TOOLCHAIN";
 /// Rust toolchain used when [`TOOLCHAIN_ENV`] is unset. `openvm-build` defaults to
 /// `openvm-1.94.1`, which is too old for guests that need Rust 1.96.
 ///
-/// Keep in sync with `OPENVM_TOOLCHAIN_VERSION` in `scripts/sdk_installers/install_openvm_sdk.sh`.
+/// Keep in sync with `OPENVM_TOOLCHAIN_VERSION` in `scripts/setup/openvm.sh`.
 const DEFAULT_TOOLCHAIN: &str = "openvm-1.97.1";
 
 /// Compiler for Rust guest program to RV64IMA architecture, using customized

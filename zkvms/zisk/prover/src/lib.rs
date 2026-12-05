@@ -2,8 +2,9 @@
 //!
 //! # Requirements
 //!
-//! To install all requirements, run [`install_zisk_sdk.sh`] from the Ere
-//! repository at the same git revision as your `ere-prover-zisk` dependency.
+//! To install all requirements on Ubuntu 24.04, run [`zisk.sh`] from the Ere repository at the same
+//! git revision as your `ere-prover-zisk` dependency. `zisk.sh deps` installs the system packages
+//! and the Rust toolchain, and `zisk.sh sdk` installs the SDK.
 //!
 //! GPU proving requires the `cuda` Cargo feature and CUDA 12.9 installed.
 //!
@@ -13,7 +14,7 @@
 //! construction, so allow for the download time there.
 //!
 //! The first execution of a program, and the setup of the ASM prover, build its ASM services from
-//! the SDK that [`install_zisk_sdk.sh`] installs.
+//! the SDK that [`zisk.sh`] installs.
 //!
 //! `preprocess` builds these ASM binaries into the ZisK cache, also when `ERE_ZISK_ASM_PROVER` is
 //! not set. A guest too large for the address space of the ASM emulator fails there.
@@ -115,7 +116,7 @@
 //! | `ERE_ZISK_EXECUTE_TIMEOUT_SECS`        | Value | `300`          | Timeout for the start and each run of an ASM service   |
 //! | `ERE_ZISK_EXECUTE_CONCURRENCY`         | Value | CPUs, max 32   | Services that execute one program at once              |
 //!
-//! [`install_zisk_sdk.sh`]: https://github.com/eth-act/ere/blob/master/scripts/sdk_installers/install_zisk_sdk.sh
+//! [`zisk.sh`]: https://github.com/eth-act/ere/blob/master/scripts/setup/zisk.sh
 //! [`ziskup`]: https://raw.githubusercontent.com/0xPolygonHermez/zisk/main/ziskup/install.sh
 
 #![cfg_attr(not(any(test, feature = "server")), warn(unused_crate_dependencies))]

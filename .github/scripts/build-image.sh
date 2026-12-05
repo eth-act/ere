@@ -6,7 +6,6 @@ set -euo pipefail
 ZKVM=""
 IMAGE_TAG=""
 IMAGE_REGISTRY=""
-BUILD_SDK=false
 BUILD_COMPILER=false
 BUILD_SERVER=false
 CUDA=false
@@ -15,14 +14,13 @@ RUSTFLAGS=""
 GITHUB_TOKEN="${GITHUB_TOKEN:-}"
 
 usage() {
-    echo "Usage: $0 --zkvm <zkvm> --tag <tag> [--sdk] [--compiler] [--server] [--registry <registry>] [--cuda] [--cuda-archs <archs>] [--rustflags <flags>]"
+    echo "Usage: $0 --zkvm <zkvm> --tag <tag> [--compiler] [--server] [--registry <registry>] [--cuda] [--cuda-archs <archs>] [--rustflags <flags>]"
     echo ""
     echo "Required:"
     echo "  --zkvm <zkvm>            zkVM to build for (e.g., zisk, sp1, openvm)"
     echo "  --tag <tag>              Image tag (e.g., 0.1.3, a8d7bc0, local, local-cuda)"
     echo ""
     echo "Image types (at least one required):"
-    echo "  --sdk                    Build the SDK image, where the tests of the zkVM crates run"
     echo "  --compiler               Build the compiler image"
     echo "  --server                 Build the server image"
     echo ""
@@ -48,10 +46,6 @@ while [[ $# -gt 0 ]]; do
         --registry)
             IMAGE_REGISTRY="$2"
             shift 2
-            ;;
-        --sdk)
-            BUILD_SDK=true
-            shift
             ;;
         --compiler)
             BUILD_COMPILER=true
@@ -95,8 +89,8 @@ if [ -z "$IMAGE_TAG" ]; then
     usage
 fi
 
-if [ "$BUILD_SDK" = false ] && [ "$BUILD_COMPILER" = false ] && [ "$BUILD_SERVER" = false ]; then
-    echo "Error: At least one of --sdk, --compiler, --server is required"
+if [ "$BUILD_COMPILER" = false ] && [ "$BUILD_SERVER" = false ]; then
+    echo "Error: At least one of --compiler, --server is required"
     usage
 fi
 
@@ -111,7 +105,6 @@ fi
 
 # Format image
 
-SDK_ZKVM_IMAGE="${IMAGE_PREFIX}ere-sdk-${ZKVM}:${IMAGE_TAG}"
 COMPILER_ZKVM_IMAGE="${IMAGE_PREFIX}ere-compiler-${ZKVM}:${IMAGE_TAG}"
 SERVER_ZKVM_IMAGE="${IMAGE_PREFIX}ere-server-${ZKVM}:${IMAGE_TAG}"
 
@@ -154,16 +147,6 @@ if [ -n "$GITHUB_TOKEN" ] && [ "$ZKVM" = "sp1" ]; then
 fi
 
 # Build images
-
-if [ "$BUILD_SDK" = true ]; then
-    echo "Building zkvm sdk image: $SDK_ZKVM_IMAGE"
-    docker build \
-        --file "docker/${ZKVM}/Dockerfile.server" \
-        --target sdk_stage \
-        --tag "$SDK_ZKVM_IMAGE" \
-        "${SERVER_ZKVM_BUILD_ARGS[@]}" \
-        .
-fi
 
 if [ "$BUILD_COMPILER" = true ]; then
     echo "Building zkvm compiler image: $COMPILER_ZKVM_IMAGE"

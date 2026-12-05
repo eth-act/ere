@@ -13,11 +13,11 @@ on:
         type: boolean
         default: false
       test_threads:
-        description: 'Number of threads when testing via docker'
+        description: 'Number of test threads'
         required: false
         type: number
       test_min_stack:
-        description: 'RUST_MIN_STACK value when testing via docker'
+        description: 'RUST_MIN_STACK value of the tests'
         required: false
         type: number
       # Remove if we use larger runners.
@@ -38,7 +38,6 @@ jobs:
     outputs:
       image_registry: ${{ steps.image_meta.outputs.image_registry }}
       image_tag: ${{ steps.image_meta.outputs.image_tag }}
-      sdk_zkvm_image: ${{ steps.image_meta.outputs.sdk_zkvm_image }}
     steps:
       - name: Get image metadata
         id: image_meta
@@ -51,11 +50,9 @@ jobs:
           IMAGE_TAG="${GIT_SHA:0:7}"
 
           IMAGE_REGISTRY="ghcr.io/${{ github.repository }}"
-          SDK_ZKVM_IMAGE="$IMAGE_REGISTRY/ere-sdk-${{ inputs.zkvm }}:$IMAGE_TAG"
 
           echo "image_registry=$IMAGE_REGISTRY" >> $GITHUB_OUTPUT
           echo "image_tag=$IMAGE_TAG" >> $GITHUB_OUTPUT
-          echo "sdk_zkvm_image=$SDK_ZKVM_IMAGE" >> $GITHUB_OUTPUT
 
   build_image_cuda_check:
     name: Build image with CUDA enabled
@@ -80,10 +77,9 @@ jobs:
             --server \
             --cuda-archs '${{ env.CUDA_ARCHS }}'
 
-  clippy_via_docker:
-    name: Clippy via Docker
-    needs: image_meta
-    runs-on: ubuntu-latest
+  clippy:
+    name: Clippy
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -93,53 +89,28 @@ jobs:
       - name: Free up disk space
         run: bash .github/scripts/free-up-disk-space.sh
 
-      - name: Build ere-sdk-${{ inputs.zkvm }} image
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Install dependencies
+        run: bash scripts/setup/${{ inputs.zkvm }}.sh deps
+
+      - name: Run cargo clippy for ere-prover-${{ inputs.zkvm }}
+        working-directory: zkvms/${{ inputs.zkvm }}
         run: |
-          bash .github/scripts/build-image.sh \
-            --zkvm ${{ inputs.zkvm }} \
-            --registry ${{ needs.image_meta.outputs.image_registry }} \
-            --tag ${{ needs.image_meta.outputs.image_tag }} \
-            --sdk
-
-      - name: Run cargo clippy for ere-prover-${{ inputs.zkvm }} via Docker
-        run: |
-          DOCKER_CMD="docker run \
-            --rm \
-            --interactive \
-            --volume ${{ github.workspace }}:/ere \
-            --volume $HOME/.cargo/registry:/usr/local/cargo/registry \
-            --volume $HOME/.cargo/git:/usr/local/cargo/git \
-            --workdir /ere/zkvms/${{ inputs.zkvm }} \
-            ${{ needs.image_meta.outputs.sdk_zkvm_image }} \
-            /bin/bash"
-
-          cat <<EOF | $DOCKER_CMD
-          set -e -o pipefail
-
           OPTIONS="--all-targets -- -D warnings"
           cargo clippy \
             --package ere-compiler-${{ inputs.zkvm }} \
             --package ere-prover-${{ inputs.zkvm }} \
             --package ere-verifier-${{ inputs.zkvm }} \
-            ${{ inputs.zkvm == 'zisk' && '--package ere-cluster-client-zisk' || '' }} \$OPTIONS
+            ${{ inputs.zkvm == 'zisk' && '--package ere-cluster-client-zisk' || '' }} $OPTIONS
           cargo clippy \
             --package ere-compiler-${{ inputs.zkvm }} \
             --package ere-prover-${{ inputs.zkvm }} \
             --package ere-verifier-${{ inputs.zkvm }} \
             ${{ inputs.zkvm == 'zisk' && '--package ere-cluster-client-zisk' || '' }} \
-            --features ere-compiler-${{ inputs.zkvm }}/cli,ere-prover-${{ inputs.zkvm }}/server \$OPTIONS
+            --features ere-compiler-${{ inputs.zkvm }}/cli,ere-prover-${{ inputs.zkvm }}/server $OPTIONS
 
-          time chown -R $(id -u):$(id -g) /usr/local/cargo/registry
-          time chown -R $(id -u):$(id -g) /usr/local/cargo/git
-          time chown -R $(id -u):$(id -g) target
-          EOF
-
-  test_via_docker:
-    name: Test via Docker
-    needs: image_meta
-    runs-on: ubuntu-latest
+  test:
+    name: Test
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -148,6 +119,9 @@ jobs:
 
       - name: Free up disk space
         run: bash .github/scripts/free-up-disk-space.sh
+
+      - name: Install dependencies
+        run: bash scripts/setup/${{ inputs.zkvm }}.sh deps
 
       - name: Cache dependencies
         uses: Swatinem/rust-cache@v2
@@ -157,17 +131,12 @@ jobs:
           # A `workflow_run` has the default branch as `github.ref`, also for a release branch push.
           save-if: ${{ github.event.workflow_run.head_branch == 'master' }}
 
-      - name: Build ere-sdk-${{ inputs.zkvm }} image
+      - name: Install SDK
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          bash .github/scripts/build-image.sh \
-            --zkvm ${{ inputs.zkvm }} \
-            --registry ${{ needs.image_meta.outputs.image_registry }} \
-            --tag ${{ needs.image_meta.outputs.image_tag }} \
-            --sdk
+        run: bash scripts/setup/${{ inputs.zkvm }}.sh sdk
 
-      - name: Increase swap to 8GB
+      - name: Increase swap to 8GB and /dev/shm to 16GB
         run: |
           df -h /
 
@@ -181,25 +150,13 @@ jobs:
 
           free -h && swapon --show
 
-      - name: Run cargo test for ere-prover-${{ inputs.zkvm }} via Docker
+          sudo mount -o remount,size=16G /dev/shm
+
+          df -h /dev/shm
+
+      - name: Run cargo test for ere-prover-${{ inputs.zkvm }}
+        working-directory: zkvms/${{ inputs.zkvm }}
         run: |
-          # The proto generation test of ere-cluster-client-zisk compares its output only when
-          # GITHUB_ACTIONS is set.
-          DOCKER_CMD="docker run \
-            --rm \
-            --interactive \
-            --shm-size 16G \
-            --env GITHUB_ACTIONS \
-            --volume ${{ github.workspace }}:/ere \
-            --volume $HOME/.cargo/registry:/usr/local/cargo/registry \
-            --volume $HOME/.cargo/git:/usr/local/cargo/git \
-            --workdir /ere/zkvms/${{ inputs.zkvm }} \
-            ${{ needs.image_meta.outputs.sdk_zkvm_image }} \
-            /bin/bash"
-
-          cat <<EOF | $DOCKER_CMD
-          set -e -o pipefail
-
           # proofman-starks-lib-c builds libstarks.a in the cargo registry
           # sources, which rust-cache does not restore. Only the ZisK workspace
           # has the package.
@@ -214,11 +171,6 @@ jobs:
             -- \
             ${{ inputs.skip_prove_test && '--skip test_prove' || '' }} \
             ${{ inputs.test_threads && format('--test-threads={0}', inputs.test_threads) || '' }}
-
-          time chown -R $(id -u):$(id -g) /usr/local/cargo/registry
-          time chown -R $(id -u):$(id -g) /usr/local/cargo/git
-          time chown -R $(id -u):$(id -g) target
-          EOF
 
   test_ere_dockerized:
     name: Test ere-dockerized with the selected zkVM

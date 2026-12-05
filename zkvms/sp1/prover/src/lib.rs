@@ -2,15 +2,16 @@
 //!
 //! # Requirements
 //!
-//! To install all requirements, run [`install_sp1_sdk.sh`] from the Ere
-//! repository at the same git revision as your `ere-prover-sp1` dependency.
+//! To install all requirements on Ubuntu 24.04, run [`sp1.sh`] from the Ere repository at the same
+//! git revision as your `ere-prover-sp1` dependency. `sp1.sh deps` installs the system packages
+//! and the Rust toolchain, and `sp1.sh sdk` installs the SDK.
 //!
 //! GPU proving requires the `cuda` Cargo feature.
 //!
 //! ## `zkVMProver` requirements
 //!
 //! - `sp1-gpu-server` in `$HOME/.sp1/bin` - Used by `zkVMProver::prove` if `ProverResource::Gpu` is
-//!   selected. The installer downloads it when `CUDA` is set, and the SP1 SDK downloads it when it
+//!   selected. `sp1.sh sdk` downloads it when `CUDA` is set, and the SP1 SDK downloads it when it
 //!   is absent.
 //!
 //! # `Compiler` implementation
@@ -62,7 +63,7 @@
 //! | `ERE_SP1_EXECUTE_CONCURRENCY`           | Value | CPUs, max 32                                   | Executions that run at once                                   |
 //! | `ERE_SP1_EXECUTE_ESTIMATED_CONCURRENCY` | Value | What free memory fits, at most the value above | Cost estimates and profiles that run at once, on x86_64 Linux |
 //!
-//! [`install_sp1_sdk.sh`]: https://github.com/eth-act/ere/blob/master/scripts/sdk_installers/install_sp1_sdk.sh
+//! [`sp1.sh`]: https://github.com/eth-act/ere/blob/master/scripts/setup/sp1.sh
 
 #![cfg_attr(not(any(test, feature = "server")), warn(unused_crate_dependencies))]
 

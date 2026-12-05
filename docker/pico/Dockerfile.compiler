@@ -1,55 +1,26 @@
 ARG BASE_IMAGE=ubuntu:24.04
 ARG RUNTIME_IMAGE=ubuntu:24.04
 
-FROM $BASE_IMAGE AS rust_stage
+FROM $BASE_IMAGE AS deps_stage
 
-# Set DEBIAN_FRONTEND to noninteractive to avoid prompts during package
-# installation when building the image.
-ARG DEBIAN_FRONTEND=noninteractive
-
-# Install the tools that the build of ere-compiler and the SDK installer use.
-# The build of cargo-pico links the system OpenSSL.
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential \
-    ca-certificates \
-    curl \
-    git \
-    libssl-dev \
-    pkg-config \
-    && apt-get clean && rm -rf /var/lib/apt/lists/*
-
-# Install rustup
+# Install rustup to these locations
 ENV RUSTUP_HOME=/usr/local/rustup \
     CARGO_HOME=/usr/local/cargo \
     PATH=/usr/local/cargo/bin:$PATH
 
-RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain none --no-modify-path
+# Install the system packages and the Rust toolchain that build the Pico crates
+COPY --chmod=755 scripts/setup/pico.sh /tmp/pico.sh
+RUN /tmp/pico.sh deps
 
-# Set default toolchain to the nightly Pico pins, according to
-# https://github.com/brevis-network/pico/blob/v3.1.5/rust-toolchain
-RUN rustup toolchain install --profile minimal nightly-2026-09-27 \
-    && rustup default nightly-2026-09-27
+FROM deps_stage AS sdk_stage
 
-FROM rust_stage AS sdk_stage
-
-# Add nightly toolchain to provide cargo fallback for stock compilation
-RUN rustup toolchain install --profile minimal nightly
-
-# Copy the Pico SDK installer script from the workspace context
-COPY --chmod=755 scripts/sdk_installers/install_pico_sdk.sh /tmp/install_pico_sdk.sh
-
-# Run the Pico SDK installation script.
-# This script installs the nightly toolchain Pico pins, cargo-pico,
-# and the `pico` guest toolchain. The archive of the guest toolchain is
-# not used after the installation. The checkout of the Pico repository
-# stays, so a guest build that depends on the same tag does not clone it again.
-RUN /tmp/install_pico_sdk.sh && rm /tmp/install_pico_sdk.sh \
+# Install the Pico SDK. The archive of the guest toolchain is not used after
+# the installation. The checkout of the Pico repository stays, so a guest
+# build that depends on the same tag does not clone it again.
+RUN /tmp/pico.sh sdk \
     && rm -r $CARGO_HOME/registry /root/.pico/*.tar.gz
 
-# Verify the Pico SDK installation.
-RUN cargo pico --version
-
-FROM rust_stage AS build_stage
+FROM deps_stage AS build_stage
 
 COPY . /ere
 

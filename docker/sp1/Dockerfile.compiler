@@ -1,60 +1,29 @@
 ARG BASE_IMAGE=ubuntu:24.04
 ARG RUNTIME_IMAGE=ubuntu:24.04
 
-FROM $BASE_IMAGE AS rust_stage
+FROM $BASE_IMAGE AS deps_stage
 
-# Set DEBIAN_FRONTEND to noninteractive to avoid prompts during package
-# installation when building the image.
-ARG DEBIAN_FRONTEND=noninteractive
-
-# Install the tools that the build of ere-compiler and the SDK installer use
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential \
-    ca-certificates \
-    curl \
-    git \
-    jq \
-    unzip \
-    && apt-get clean && rm -rf /var/lib/apt/lists/*
-
-# Install rustup
+# Install rustup to these locations
 ENV RUSTUP_HOME=/usr/local/rustup \
     CARGO_HOME=/usr/local/cargo \
     PATH=/usr/local/cargo/bin:$PATH
 
-RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain none --no-modify-path
+# Install the system packages and the Rust toolchain that build the SP1 crates
+COPY --chmod=755 scripts/setup/sp1.sh /tmp/sp1.sh
+RUN /tmp/sp1.sh deps
 
-# Set default toolchain for SP1.
-RUN rustup toolchain install --profile minimal 1.91.1 \
-    && rustup default 1.91.1
+FROM deps_stage AS sdk_stage
 
-FROM rust_stage AS sdk_stage
-
-# Copy the SP1 SDK installer script
-COPY --chmod=755 scripts/sdk_installers/install_sp1_sdk.sh /tmp/install_sp1_sdk.sh
-
-# Define where the SP1 SDK goes within the image.
-# The install_sp1_sdk.sh script reads these ENV variables.
-ENV SP1_DIR=/root/.sp1 \
-    SP1_VERSION=v6.10.0
-
-# Run the SP1 SDK installation script with secret mount
-# It uses the SP1_DIR and SP1_VERSION defined above.
+# Install the SP1 SDK with secret mount
 RUN --mount=type=secret,id=github_token \
     if [ -s /run/secrets/github_token ]; then \
         export GITHUB_TOKEN="$(cat /run/secrets/github_token)"; \
     fi \
-    && /tmp/install_sp1_sdk.sh && rm /tmp/install_sp1_sdk.sh \
+    && /tmp/sp1.sh sdk \
     # The archive of the guest toolchain is not used after the installation.
-    && rm $SP1_DIR/*.tar.gz
+    && rm /root/.sp1/*.tar.gz
 
-# Add SP1 SDK to path
-ENV PATH=${SP1_DIR}/bin:$PATH
-
-# Verify the SP1 SDK installation.
-RUN cargo prove --version
-
-FROM rust_stage AS build_stage
+FROM deps_stage AS build_stage
 
 COPY . /ere
 
