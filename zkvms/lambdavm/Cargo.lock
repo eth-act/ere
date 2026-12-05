@@ -566,7 +566,7 @@ checksum = "877a4ace8713b0bcf2a4e7eec82529c029f1d0619886d18145fea96c3ffe5c0f"
 
 [[package]]
 name = "ere-catalog"
-version = "0.20.4"
+version = "0.21.0"
 dependencies = [
  "serde",
  "strum",
@@ -574,11 +574,11 @@ dependencies = [
 
 [[package]]
 name = "ere-codec"
-version = "0.20.4"
+version = "0.21.0"
 
 [[package]]
 name = "ere-compiler"
-version = "0.20.4"
+version = "0.21.0"
 dependencies = [
  "anyhow",
  "clap",
@@ -590,14 +590,14 @@ dependencies = [
 
 [[package]]
 name = "ere-compiler-core"
-version = "0.20.4"
+version = "0.21.0"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "ere-compiler-lambdavm"
-version = "0.20.4"
+version = "0.21.0"
 dependencies = [
  "anyhow",
  "ere-compiler",
@@ -611,11 +611,11 @@ dependencies = [
 
 [[package]]
 name = "ere-platform-core"
-version = "0.20.4"
+version = "0.21.0"
 
 [[package]]
 name = "ere-platform-lambdavm"
-version = "0.20.4"
+version = "0.21.0"
 dependencies = [
  "ere-platform-core",
  "lambda-vm-syscalls",
@@ -623,7 +623,7 @@ dependencies = [
 
 [[package]]
 name = "ere-prover-core"
-version = "0.20.4"
+version = "0.21.0"
 dependencies = [
  "anyhow",
  "auto_impl",
@@ -643,7 +643,7 @@ dependencies = [
 
 [[package]]
 name = "ere-prover-lambdavm"
-version = "0.20.4"
+version = "0.21.0"
 dependencies = [
  "anyhow",
  "ere-compiler-core",
@@ -659,7 +659,7 @@ dependencies = [
 
 [[package]]
 name = "ere-server"
-version = "0.20.4"
+version = "0.21.0"
 dependencies = [
  "anyhow",
  "clap",
@@ -685,7 +685,7 @@ dependencies = [
 
 [[package]]
 name = "ere-server-api"
-version = "0.20.4"
+version = "0.21.0"
 dependencies = [
  "prost",
  "serde",
@@ -694,7 +694,7 @@ dependencies = [
 
 [[package]]
 name = "ere-util-build"
-version = "0.20.4"
+version = "0.21.0"
 dependencies = [
  "serde",
  "toml",
@@ -702,7 +702,7 @@ dependencies = [
 
 [[package]]
 name = "ere-util-compile"
-version = "0.20.4"
+version = "0.21.0"
 dependencies = [
  "anyhow",
  "cargo_metadata",
@@ -713,7 +713,7 @@ dependencies = [
 
 [[package]]
 name = "ere-util-test"
-version = "0.20.4"
+version = "0.21.0"
 dependencies = [
  "bincode",
  "ere-codec",
@@ -731,7 +731,7 @@ dependencies = [
 
 [[package]]
 name = "ere-verifier-core"
-version = "0.20.4"
+version = "0.21.0"
 dependencies = [
  "auto_impl",
  "ere-codec",
@@ -741,7 +741,7 @@ dependencies = [
 
 [[package]]
 name = "ere-verifier-lambdavm"
-version = "0.20.4"
+version = "0.21.0"
 dependencies = [
  "ere-util-build",
  "ere-verifier-core",

@@ -1286,7 +1286,7 @@ checksum = "877a4ace8713b0bcf2a4e7eec82529c029f1d0619886d18145fea96c3ffe5c0f"
 
 [[package]]
 name = "ere-catalog"
-version = "0.20.4"
+version = "0.21.0"
 dependencies = [
  "serde",
  "strum 0.27.2",
@@ -1294,11 +1294,11 @@ dependencies = [
 
 [[package]]
 name = "ere-codec"
-version = "0.20.4"
+version = "0.21.0"
 
 [[package]]
 name = "ere-compiler"
-version = "0.20.4"
+version = "0.21.0"
 dependencies = [
  "anyhow",
  "clap",
@@ -1310,14 +1310,14 @@ dependencies = [
 
 [[package]]
 name = "ere-compiler-core"
-version = "0.20.4"
+version = "0.21.0"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "ere-compiler-openvm"
-version = "0.20.4"
+version = "0.21.0"
 dependencies = [
  "anyhow",
  "ere-compiler",
@@ -1333,11 +1333,11 @@ dependencies = [
 
 [[package]]
 name = "ere-platform-core"
-version = "0.20.4"
+version = "0.21.0"
 
 [[package]]
 name = "ere-platform-openvm"
-version = "0.20.4"
+version = "0.21.0"
 dependencies = [
  "ere-platform-core",
  "openvm",
@@ -1348,7 +1348,7 @@ dependencies = [
 
 [[package]]
 name = "ere-prover-core"
-version = "0.20.4"
+version = "0.21.0"
 dependencies = [
  "anyhow",
  "auto_impl",
@@ -1368,7 +1368,7 @@ dependencies = [
 
 [[package]]
 name = "ere-prover-openvm"
-version = "0.20.4"
+version = "0.21.0"
 dependencies = [
  "anyhow",
  "bitcode",
@@ -1396,7 +1396,7 @@ dependencies = [
 
 [[package]]
 name = "ere-server"
-version = "0.20.4"
+version = "0.21.0"
 dependencies = [
  "anyhow",
  "clap",
@@ -1422,7 +1422,7 @@ dependencies = [
 
 [[package]]
 name = "ere-server-api"
-version = "0.20.4"
+version = "0.21.0"
 dependencies = [
  "prost",
  "serde",
@@ -1431,7 +1431,7 @@ dependencies = [
 
 [[package]]
 name = "ere-util-build"
-version = "0.20.4"
+version = "0.21.0"
 dependencies = [
  "serde",
  "toml",
@@ -1439,7 +1439,7 @@ dependencies = [
 
 [[package]]
 name = "ere-util-compile"
-version = "0.20.4"
+version = "0.21.0"
 dependencies = [
  "anyhow",
  "cargo_metadata 0.19.2",
@@ -1450,7 +1450,7 @@ dependencies = [
 
 [[package]]
 name = "ere-util-test"
-version = "0.20.4"
+version = "0.21.0"
 dependencies = [
  "bincode",
  "ere-codec",
@@ -1468,7 +1468,7 @@ dependencies = [
 
 [[package]]
 name = "ere-verifier-core"
-version = "0.20.4"
+version = "0.21.0"
 dependencies = [
  "auto_impl",
  "ere-codec",
@@ -1478,7 +1478,7 @@ dependencies = [
 
 [[package]]
 name = "ere-verifier-openvm"
-version = "0.20.4"
+version = "0.21.0"
 dependencies = [
  "bitcode",
  "ere-util-build",

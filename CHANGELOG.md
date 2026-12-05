@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.21.0](https://github.com/eth-act/ere/compare/v0.20.4...v0.21.0) (2026-12-05)
+
+
+### Features
+
+* add verify_any_exit_code and update sp1 to v6.10.0 ([#490](https://github.com/eth-act/ere/issues/490)) ([27f9513](https://github.com/eth-act/ere/commit/27f9513141a3902c26273f0d39795444ba67bfd0))
+* openvm smaller program vk ([#487](https://github.com/eth-act/ere/issues/487)) ([66e0d1e](https://github.com/eth-act/ere/commit/66e0d1e923f56ef72bea3508490b610bf8fbb63b))
+* pico smaller program vk ([#489](https://github.com/eth-act/ere/issues/489)) ([f106993](https://github.com/eth-act/ere/commit/f106993f853b26dcd17516ad31372bad7b05ef89))
+* split into multiple workspaces and remove openvm and zisk forks ([#493](https://github.com/eth-act/ere/issues/493)) ([eccbab7](https://github.com/eth-act/ere/commit/eccbab7c481b531ad5e377dd3c0f10bc1aeb7b6d))
+
+
+### Bug Fixes
+
+* bump dependencies with security alerts ([#494](https://github.com/eth-act/ere/issues/494)) ([1f19d0c](https://github.com/eth-act/ere/commit/1f19d0c6a5eb00a99b7a4ad15fe2df67e588eced))
+* **openvm:** wrap proof to min size ([#491](https://github.com/eth-act/ere/issues/491)) ([e66ccb7](https://github.com/eth-act/ere/commit/e66ccb797440217384904fe59f9a52e4b95f0e72))
+* remove pat in CI ([#492](https://github.com/eth-act/ere/issues/492)) ([9b3e0cb](https://github.com/eth-act/ere/commit/9b3e0cbf959850b2df889f54b52a6b37263ae17a))
+
 ## [0.20.4](https://github.com/eth-act/ere/compare/v0.20.3...v0.20.4) (2026-11-24)
 
 
