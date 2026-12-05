@@ -1,58 +1,42 @@
 ARG BASE_IMAGE=ubuntu:24.04
 ARG RUNTIME_IMAGE=ubuntu:24.04
 
-FROM $BASE_IMAGE AS deps_stage
+FROM $BASE_IMAGE AS base
 
-# Install rustup to these locations
 ENV RUSTUP_HOME=/usr/local/rustup \
     CARGO_HOME=/usr/local/cargo \
     PATH=/usr/local/cargo/bin:$PATH
 
-# Install the system packages and the Rust toolchain that build the OpenVM crates
 COPY --chmod=755 scripts/setup/openvm.sh /tmp/openvm.sh
 RUN /tmp/openvm.sh deps
-
-FROM deps_stage AS sdk_stage
-
-# Install the OpenVM SDK
 RUN /tmp/openvm.sh sdk
 
-FROM deps_stage AS build_stage
-
 COPY . /ere
-
 WORKDIR /ere
 
 RUN cargo build --release --manifest-path zkvms/openvm/Cargo.toml --package ere-compiler-openvm --bin ere-compiler-openvm --features cli \
     && mkdir bin && mv zkvms/openvm/target/release/ere-compiler-openvm bin/ere-compiler \
     && cargo clean --manifest-path zkvms/openvm/Cargo.toml && rm -rf $CARGO_HOME/registry/
 
-FROM $RUNTIME_IMAGE AS runtime_stage
+FROM $RUNTIME_IMAGE AS runtime
 
-# Install common dependencies and build tools
+ARG DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     ca-certificates \
     clang \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
-# Copy Rust
-COPY --from=sdk_stage /usr/local/cargo /usr/local/cargo
-COPY --from=sdk_stage /usr/local/rustup /usr/local/rustup
+COPY --from=base /usr/local/rustup /usr/local/rustup
+COPY --from=base /usr/local/cargo/bin /usr/local/cargo/bin
+# The checkouts of the git dependencies stay, so a guest build that depends on
+# the same OpenVM tag does not clone it again.
+COPY --from=base /usr/local/cargo/git /usr/local/cargo/git
+COPY --from=base /root/.openvm/toolchains /root/.openvm/toolchains
+COPY --from=base /ere/bin/ere-compiler /ere/bin/ere-compiler
 
-# Add Rust to path
 ENV RUSTUP_HOME=/usr/local/rustup \
     CARGO_HOME=/usr/local/cargo \
     PATH=/usr/local/cargo/bin:$PATH
-
-# Copy OpenVM SDK
-COPY --from=sdk_stage /root/.openvm/toolchains /root/.openvm/toolchains
-
-# Copy the checkout of the OpenVM repository that the build of ere-compiler
-# fetched, so a guest build that depends on the same tag does not clone it again.
-COPY --from=build_stage /usr/local/cargo/git /usr/local/cargo/git
-
-# Copy ere-compiler
-COPY --from=build_stage /ere/bin/ere-compiler /ere/bin/ere-compiler
 
 ENTRYPOINT ["/ere/bin/ere-compiler"]

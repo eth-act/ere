@@ -115,6 +115,8 @@ SERVER_ZKVM_BUILD_ARGS=()
 
 if [ "$CUDA" = true ]; then
     SERVER_ZKVM_BUILD_ARGS+=(--build-arg "CUDA=1")
+    SERVER_ZKVM_BUILD_ARGS+=(--build-arg "BASE_IMAGE=nvidia/cuda:12.9.1-devel-ubuntu24.04")
+    SERVER_ZKVM_BUILD_ARGS+=(--build-arg "RUNTIME_IMAGE=nvidia/cuda:12.9.1-runtime-ubuntu24.04")
 fi
 
 # Default CUDA_ARCHS when --cuda is set but --cuda-archs not specified

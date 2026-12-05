@@ -1,30 +1,25 @@
 ARG BASE_IMAGE=ubuntu:24.04
 ARG RUNTIME_IMAGE=ubuntu:24.04
 
-FROM $BASE_IMAGE AS build_stage
+FROM $BASE_IMAGE AS base
 
-# Install rustup to these locations
 ENV RUSTUP_HOME=/usr/local/rustup \
     CARGO_HOME=/usr/local/cargo \
     PATH=/usr/local/cargo/bin:$PATH
 
-# Install the system packages and the Rust toolchain that build the LambdaVM crates
 COPY --chmod=755 scripts/setup/lambdavm.sh /tmp/lambdavm.sh
 RUN /tmp/lambdavm.sh deps
 
 COPY . /ere
-
 WORKDIR /ere
 
 ARG RUSTFLAGS
-
 RUN cargo build --release --manifest-path zkvms/lambdavm/Cargo.toml --package ere-prover-lambdavm --bin ere-server-lambdavm --features server \
     && mkdir bin && mv zkvms/lambdavm/target/release/ere-server-lambdavm bin/ere-server \
     && cargo clean --manifest-path zkvms/lambdavm/Cargo.toml && rm -rf $CARGO_HOME/registry/
 
-FROM $RUNTIME_IMAGE AS runtime_stage
+FROM $RUNTIME_IMAGE AS runtime
 
-# Copy ere-server
-COPY --from=build_stage /ere/bin/ere-server /ere/bin/ere-server
+COPY --from=base /ere/bin/ere-server /ere/bin/ere-server
 
 ENTRYPOINT ["/ere/bin/ere-server"]
