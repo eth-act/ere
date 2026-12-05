@@ -2,15 +2,12 @@
 # Sets up Ubuntu 24.04 for the SP1 crates of Ere.
 #
 # `sp1.sh deps` installs the system packages and the Rust toolchain that build the crates.
-# `sp1.sh sdk` installs `cargo-prove` and the Rust toolchain that builds guest programs.
-#
-# Set `CUDA` to also install `sp1-gpu-server`.
+# `sp1.sh sdk` installs the SDK that builds guest programs.
+# With `CUDA` set, `sdk` also installs `sp1-gpu-server`.
 set -eo pipefail
 
-# Rust toolchain that builds the SP1 crates.
 RUST_TOOLCHAIN_VERSION="1.91.1"
-
-# Keep in sync with the SP1 tag in the workspace `Cargo.toml`.
+# Keep in sync with the SP1 version in the workspace `Cargo.toml`.
 SP1_VERSION="v6.10.0"
 
 # Runs a command as root.
@@ -63,14 +60,14 @@ install_sdk() {
     export SP1_DIR="${HOME}/.sp1"
     curl -fL https://sp1up.succinct.xyz | bash
     export PATH="${SP1_DIR}/bin:${PATH}"
-
-    # Install the `succinct` toolchain and `cargo-prove`. `sp1up` reads `GITHUB_TOKEN`
-    # to stay below the rate limit of the GitHub API.
+    # `sp1up` reads `GITHUB_TOKEN` to stay below the rate limit of the GitHub API.
     sp1up -v "${SP1_VERSION}"
     cargo prove --version
     rustup toolchain list | grep -q succinct
+    # The archive of the guest toolchain is not used after the installation.
+    rm "${SP1_DIR:?}"/*.tar.gz
 
-    # Download CUDA prover (supports CUDA compute capabilities 80, 86, 89, 90, 100, 120)
+    # `sp1-gpu-server` supports the CUDA compute capabilities 80, 86, 89, 90, 100 and 120.
     if [ -n "${CUDA}" ]; then
         curl -fL "https://github.com/succinctlabs/sp1/releases/download/${SP1_VERSION}/sp1_gpu_server_${SP1_VERSION}_x86_64.tar.gz" \
             | tar -xzf - -C "${SP1_DIR}/bin"

@@ -2,12 +2,10 @@
 # Sets up Ubuntu 24.04 for the OpenVM crates of Ere.
 #
 # `openvm.sh deps` installs the system packages and the Rust toolchain that build the crates.
-# `openvm.sh sdk` installs the Rust toolchains that build guest programs.
+# `openvm.sh sdk` installs the SDK that builds guest programs.
 set -eo pipefail
 
-# Rust toolchain that builds the OpenVM crates.
 RUST_TOOLCHAIN_VERSION="1.91.1"
-
 # `openvm-build` defaults to `openvm-1.94.1`, which is too old for guests that
 # need Rust 1.96. Keep in sync with `DEFAULT_TOOLCHAIN` in
 # `zkvms/openvm/compiler/src/rust_rv64ima_customized.rs`.
@@ -82,8 +80,8 @@ install_deps() {
     # Keeps mcl symbols private to each rvr library, because shared ones crash the
     # process when a library unloads. Remove once OpenVM does this itself.
     set_env LDFLAGS "-Wl,--exclude-libs,librvr_openvm_ext_pairing_ffi.a"
-    # `OPENVM_RVR_NATIVE_CACHE_DIR` lets rvr reuse a compiled guest artifact across
-    # proofs instead of rebuilding it on every call.
+    # Lets rvr reuse a compiled guest artifact across proofs instead of rebuilding
+    # it on every call.
     set_env OPENVM_RVR_NATIVE_CACHE_DIR "${HOME}/.openvm/cache"
 }
 
@@ -91,9 +89,7 @@ install_sdk() {
     # Add nightly toolchain to provide cargo fallback for openvm toolchain
     rustup toolchain install nightly --profile minimal
 
-    # Install the customized Rust toolchain providing the built-in guest target
-    # `riscv64im-unknown-openvm-elf`, and link it into rustup. These are the steps of
-    # `cargo openvm toolchain install`, according to
+    # These are the steps of `cargo openvm toolchain install`, according to
     # https://github.com/openvm-org/openvm/blob/v2.x.0-preview.2/crates/cli/src/commands/toolchain.rs
     local host toolchain_dir
     host="$(rustup show | sed -n 's/^Default host: //p')"

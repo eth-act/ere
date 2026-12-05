@@ -2,16 +2,14 @@
 # Sets up Ubuntu 24.04 for the LambdaVM crates of Ere.
 #
 # `lambdavm.sh deps` installs the system packages and the Rust toolchain that build the crates.
-# `lambdavm.sh sdk` installs the Rust toolchains that build guest programs.
+# `lambdavm.sh sdk` installs the SDK that builds guest programs.
 set -eo pipefail
 
-# Rust toolchain that builds the LambdaVM crates, according to
+# LambdaVM pins this toolchain in
 # https://github.com/yetanotherco/lambda_vm/blob/v0.1.0/rust-toolchain.toml
 RUST_TOOLCHAIN_VERSION="1.94.0"
-
-# LambdaVM has no CLI, Ere links the LambdaVM crates directly. Guest programs
-# are built with this nightly toolchain and `-Z build-std`, which needs
-# `rust-src`, according to https://github.com/yetanotherco/lambda_vm/blob/v0.1.0/Makefile#L201
+# LambdaVM builds guest programs with this toolchain and `-Z build-std`, according to
+# https://github.com/yetanotherco/lambda_vm/blob/v0.1.0/Makefile#L201
 LAMBDAVM_TOOLCHAIN_VERSION="nightly-2026-02-01"
 
 # Runs a command as root.

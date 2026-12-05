@@ -2,15 +2,12 @@
 # Sets up Ubuntu 24.04 for the ZisK crates of Ere.
 #
 # `zisk.sh deps` installs the system packages and the Rust toolchain that build the crates.
-# `zisk.sh sdk` installs `cargo-zisk`, the ZisK sources and the Rust toolchain that builds guest programs.
-#
-# Set `CUDA` to install the SDK binaries with CUDA support.
+# `zisk.sh sdk` installs the SDK that builds guest programs.
+# With `CUDA` set, `sdk` installs the binaries with CUDA support.
 set -eo pipefail
 
-# Rust toolchain that builds the ZisK crates.
 RUST_TOOLCHAIN_VERSION="1.96.0"
-
-# Keep in sync with the ZisK tag in the workspace `Cargo.toml`.
+# Keep in sync with the ZisK version in the workspace `Cargo.toml`.
 ZISK_VERSION="1.4.0-alpha"
 
 # Runs a command as root.
@@ -43,6 +40,8 @@ add_path() {
 }
 
 install_deps() {
+    # The ZisK packages are a subset of
+    # https://0xpolygonhermez.github.io/zisk/getting_started/installation.html
     as_root apt-get update
     as_root env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
         build-essential \
@@ -58,12 +57,7 @@ install_deps() {
         ca-certificates \
         openssl \
         libssl-dev \
-        protobuf-compiler
-
-    # Install the ZisK system dependencies that the build uses, a subset of
-    # https://0xpolygonhermez.github.io/zisk/getting_started/installation.html
-    # `libprotobuf-dev` provides the well-known proto files.
-    as_root env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+        protobuf-compiler \
         xz-utils \
         libomp-dev \
         libgmp-dev \
@@ -89,20 +83,19 @@ install_sdk() {
     # Add nightly toolchain to provide cargo fallback for zisk toolchain
     rustup toolchain install nightly --profile minimal
 
-    # Download and run the script that installs the ziskup binary itself.
-    # Export USE_GPU to download pre-built cargo-zisk and zisk-worker with or without cuda support.
-    # LocalProver downloads the proving key at runtime when setup is needed.
     # `ziskup` installs to `${XDG_CONFIG_HOME}/.zisk` when that variable is set, but the ZisK
     # crates read `${HOME}/.zisk`.
     export ZISK_DIR="${HOME}/.zisk"
     export ZISK_VERSION
+    # `USE_GPU` selects the binaries with CUDA support. `SETUP_KEY=none` installs no proving
+    # key, because the prover downloads it at run time.
     export USE_GPU=$([ -n "${CUDA}" ] && echo true || echo false)
     export SETUP_KEY=none
     curl -fsSL "https://raw.githubusercontent.com/0xPolygonHermez/zisk/v${ZISK_VERSION}/ziskup/ziskup" | bash
     "${ZISK_DIR}/bin/cargo-zisk" --version
 
     add_path "${ZISK_DIR}/bin"
-    # Build the ASM services from the SDK.
+    # Makes the prover build the ASM services from the SDK.
     set_env ZISK_USE_INSTALLED 1
 }
 

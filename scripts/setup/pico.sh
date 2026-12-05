@@ -2,18 +2,15 @@
 # Sets up Ubuntu 24.04 for the Pico crates of Ere.
 #
 # `pico.sh deps` installs the system packages and the Rust toolchain that build the crates.
-# `pico.sh sdk` installs `cargo-pico` and the Rust toolchains that build guest programs.
-#
-# Set `CUDA` to also install the packages that the `cuda` feature needs.
+# `pico.sh sdk` installs the SDK that builds guest programs.
+# With `CUDA` set, `deps` also installs the packages that the `cuda` feature needs.
 set -eo pipefail
 
-# The nightly Pico builds its host crates with, and whose `rust-src` the guest
-# toolchain links for `-Z build-std`, according to
-# https://github.com/brevis-network/pico/blob/v3.1.5/rust-toolchain
+# Pico pins this toolchain in https://github.com/brevis-network/pico/blob/v3.1.5/rust-toolchain
+# The guest toolchain links its `rust-src` for `-Z build-std`.
 RUST_TOOLCHAIN_VERSION="nightly-2026-09-27"
-
-# Keep in sync with the `pico-sdk` tag in the workspace `Cargo.toml`.
-PICO_CLI_TAG="v3.1.5"
+# Keep in sync with the Pico version in the workspace `Cargo.toml`.
+PICO_VERSION="v3.1.5"
 
 # Runs a command as root.
 as_root() {
@@ -25,7 +22,6 @@ as_root() {
 }
 
 install_deps() {
-    # `distributed-vm` needs protoc under `cuda`.
     as_root apt-get update
     as_root env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
         build-essential \
@@ -67,15 +63,14 @@ install_sdk() {
     rustup toolchain install nightly --profile minimal
 
     rustup toolchain install "${RUST_TOOLCHAIN_VERSION}" --profile minimal --component rust-src
-
-    # Install pico-cli (as `cargo-pico`) with that toolchain, since it links `pico-vm`
-    cargo "+${RUST_TOOLCHAIN_VERSION}" install --locked --git https://github.com/brevis-network/pico --tag "${PICO_CLI_TAG}" pico-cli
+    # `cargo-pico` links `pico-vm`, so it builds with the toolchain that Pico pins.
+    cargo "+${RUST_TOOLCHAIN_VERSION}" install --locked --git https://github.com/brevis-network/pico --tag "${PICO_VERSION}" pico-cli
     cargo "+${RUST_TOOLCHAIN_VERSION}" pico --version
-
-    # Install the customized Rust toolchain providing the built-in guest target
-    # `riscv64im-pico-zkvm-elf`, and link it into rustup as `pico`
     cargo "+${RUST_TOOLCHAIN_VERSION}" pico install
     rustup run pico rustc --print target-list | grep -q '^riscv64im-pico-zkvm-elf$'
+    # The archive of the guest toolchain is not used after the installation. A second run
+    # downloads no archive.
+    rm -f "${HOME:?}"/.pico/*.tar.gz
 }
 
 case "$1" in
