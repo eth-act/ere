@@ -7,6 +7,7 @@ license.workspace = true
 
 [dependencies]
 anyhow = { workspace = true, optional = true }
+bitcode.workspace = true
 eyre.workspace = true
 libloading.workspace = true
 once_cell.workspace = true

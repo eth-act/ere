@@ -18,9 +18,6 @@ pub enum Error {
     #[error("Transpile elf failed: {0}")]
     Transpile(TranspilerError),
 
-    #[error("Read internal_recursive_pk failed: {0}")]
-    ReadInternalRecursivePkFailed(eyre::Error),
-
     #[error("Initialize prover failed: {0}")]
     ProverInit(SdkError),
 

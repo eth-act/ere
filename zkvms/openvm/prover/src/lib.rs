@@ -10,10 +10,6 @@
 //!
 //! ## `zkVMProver` requirements
 //!
-//! - `cargo-openvm`
-//! - Setup via `cargo openvm setup` - Writes the aggregation proving key that `OpenVMProver::new`
-//!   reads from `~/.openvm/v{OPENVM_VERSION}/internal_recursive.pk`, where `OPENVM_VERSION` is the
-//!   major and minor version of the OpenVM SDK
 //! - LLVM clang 19 or newer, `lld` and `make`, used by OpenVM's `rvr` backend to compile each guest
 //!   program to a shared library the first time it executes or proves
 //!
