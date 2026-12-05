@@ -92,13 +92,16 @@ install_sdk() {
     # Download and run the script that installs the ziskup binary itself.
     # Export USE_GPU to download pre-built cargo-zisk and zisk-worker with or without cuda support.
     # LocalProver downloads the proving key at runtime when setup is needed.
+    # `ziskup` installs to `${XDG_CONFIG_HOME}/.zisk` when that variable is set, but the ZisK
+    # crates read `${HOME}/.zisk`.
+    export ZISK_DIR="${HOME}/.zisk"
     export ZISK_VERSION
     export USE_GPU=$([ -n "${CUDA}" ] && echo true || echo false)
     export SETUP_KEY=none
     curl -fsSL "https://raw.githubusercontent.com/0xPolygonHermez/zisk/v${ZISK_VERSION}/ziskup/ziskup" | bash
-    "${HOME}/.zisk/bin/cargo-zisk" --version
+    "${ZISK_DIR}/bin/cargo-zisk" --version
 
-    add_path "${HOME}/.zisk/bin"
+    add_path "${ZISK_DIR}/bin"
     # Build the ASM services from the SDK.
     set_env ZISK_USE_INSTALLED 1
 }
