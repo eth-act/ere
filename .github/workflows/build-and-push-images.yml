@@ -54,16 +54,6 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build ere-base and ere-base-${{ matrix.zkvm }} images
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          bash .github/scripts/build-image.sh \
-            --zkvm ${{ matrix.zkvm }} \
-            --registry ${{ needs.image_meta.outputs.registry }} \
-            --tag ${{ needs.image_meta.outputs.sha_tag }} \
-            --base
-
       - name: Build ere-compiler-${{ matrix.zkvm }} and ere-server-${{ matrix.zkvm }} images
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -85,7 +75,7 @@ jobs:
 
           SHA_TAG="${{ needs.image_meta.outputs.sha_tag }}"
 
-          for IMAGE_KIND in base compiler server; do
+          for IMAGE_KIND in compiler server; do
             IMAGE="${{ needs.image_meta.outputs.registry }}/ere-$IMAGE_KIND-${{ matrix.zkvm }}"
 
             echo "Pushing $IMAGE:$SHA_TAG"
@@ -132,17 +122,6 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build ere-base and ere-base-${{ matrix.zkvm }} images with CUDA enabled
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          bash .github/scripts/build-image.sh \
-            --zkvm ${{ matrix.zkvm }} \
-            --registry ${{ needs.image_meta.outputs.registry }} \
-            --tag ${{ needs.image_meta.outputs.sha_tag }}-cuda \
-            --base \
-            --cuda-archs '${{ env.CUDA_ARCHS }}'
-
       - name: Build ere-server-${{ matrix.zkvm }} image with CUDA enabled
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -164,7 +143,7 @@ jobs:
 
           SHA_TAG="${{ needs.image_meta.outputs.sha_tag }}-cuda"
 
-          for IMAGE_KIND in base server; do
+          for IMAGE_KIND in server; do
             IMAGE="${{ needs.image_meta.outputs.registry }}/ere-$IMAGE_KIND-${{ matrix.zkvm }}"
 
             echo "Pushing $IMAGE:$SHA_TAG"

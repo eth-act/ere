@@ -461,9 +461,7 @@ ere/
 │       └── cluster-client/        # ere-cluster-client-zisk, ZisK only
 │
 ├── docker/                        # Dockerfile used by ere-dockerized
-│   ├── Dockerfile.base            # ere-base
 │   └── {zkvm}/
-│       ├── Dockerfile.base        # ere-base-{zkvm}
 │       ├── Dockerfile.compiler    # ere-compiler-{zkvm}
 │       └── Dockerfile.server      # ere-server-{zkvm}
 │

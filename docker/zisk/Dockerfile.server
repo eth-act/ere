@@ -1,11 +1,92 @@
-ARG BASE_ZKVM_IMAGE=ere-base-zisk:latest
+ARG BASE_IMAGE=ubuntu:24.04
+ARG BASE_CUDA_IMAGE=nvidia/cuda:12.9.1-devel-ubuntu24.04
 ARG RUNTIME_IMAGE=ubuntu:24.04
 ARG RUNTIME_CUDA_IMAGE=nvidia/cuda:12.9.1-runtime-ubuntu24.04
 
 # Whether to enable CUDA feature or not.
 ARG CUDA
 
-FROM $BASE_ZKVM_IMAGE AS build_stage
+FROM $BASE_IMAGE AS base
+FROM $BASE_CUDA_IMAGE AS base_cuda
+FROM base${CUDA:+_cuda} AS rust_stage
+
+# Set DEBIAN_FRONTEND to noninteractive to avoid prompts during package
+# installation when building the image.
+ARG DEBIAN_FRONTEND=noninteractive
+
+# Install common dependencies and build tools
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    clang \
+    cmake \
+    pkg-config \
+    curl \
+    wget \
+    git \
+    jq \
+    tar \
+    unzip \
+    ca-certificates \
+    openssl \
+    libssl-dev \
+    protobuf-compiler \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
+
+# Install the ZisK system dependencies that the build uses, a subset of
+# https://0xpolygonhermez.github.io/zisk/getting_started/installation.html
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    xz-utils \
+    libomp-dev \
+    libgmp-dev \
+    nlohmann-json3-dev \
+    libsodium-dev \
+    nasm \
+    libopenmpi-dev \
+    openmpi-bin \
+    openmpi-common \
+    libclang-dev \
+    # libprotobuf-dev provides the well-known proto files.
+    libprotobuf-dev \
+    gcc-riscv64-unknown-elf \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
+
+# Install rustup
+ENV RUSTUP_HOME=/usr/local/rustup \
+    CARGO_HOME=/usr/local/cargo \
+    PATH=/usr/local/cargo/bin:$PATH
+
+RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain none --no-modify-path
+
+# Set default toolchain for ZisK.
+RUN rustup toolchain install --profile minimal --component clippy,rustfmt 1.96.0 \
+    && rustup default 1.96.0
+
+# The SDK stage holds all that the tests of the ZisK crates need. CI runs clippy and the tests in it.
+FROM rust_stage AS sdk_stage
+
+# Whether to enable CUDA feature or not.
+ARG CUDA
+
+# Add nightly toolchain to provide cargo fallback for zisk toolchain
+RUN rustup toolchain install --profile minimal nightly
+
+# Copy the ZisK SDK installer script from the workspace context
+COPY --chmod=755 scripts/sdk_installers/install_zisk_sdk.sh /tmp/install_zisk_sdk.sh
+
+# Run the ZisK SDK installation script using ziskup.
+# This script installs the 'zisk' Rust toolchain and `cargo-zisk`
+RUN /tmp/install_zisk_sdk.sh && rm /tmp/install_zisk_sdk.sh
+
+# Add ZisK SDK to path
+ENV PATH=/root/.zisk/bin:$PATH
+
+# Build the ASM services from the SDK.
+ENV ZISK_USE_INSTALLED=1
+
+# Verify the ZisK SDK installation.
+RUN cargo-zisk --version
+
+FROM rust_stage AS build_stage
 
 COPY . /ere
 
@@ -44,8 +125,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
 # Copy ZisK SDK
-COPY --from=build_stage /root/.zisk/bin /root/.zisk/bin
-COPY --from=build_stage /root/.zisk/zisk /root/.zisk/zisk
+COPY --from=sdk_stage /root/.zisk/bin /root/.zisk/bin
+COPY --from=sdk_stage /root/.zisk/zisk /root/.zisk/zisk
 
 # Add ZisK SDK to path
 ENV PATH=/root/.zisk/bin:$PATH

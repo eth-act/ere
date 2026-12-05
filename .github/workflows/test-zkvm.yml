@@ -38,27 +38,8 @@ jobs:
     outputs:
       image_registry: ${{ steps.image_meta.outputs.image_registry }}
       image_tag: ${{ steps.image_meta.outputs.image_tag }}
-      cached_image_tag: ${{ steps.image_meta.outputs.cached_image_tag }}
-      base_zkvm_image: ${{ steps.image_meta.outputs.base_zkvm_image }}
+      sdk_zkvm_image: ${{ steps.image_meta.outputs.sdk_zkvm_image }}
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-        with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
-
-      - name: Check Dockerfile changes
-        id: changed_files
-        uses: tj-actions/changed-files@v47
-        with:
-          files: |
-            .github/scripts/build-image.sh
-            .github/scripts/pull-or-build-base-zkvm-image.sh
-            .github/workflows/test-zkvm.yml
-            .github/workflows/test-zkvm-${{ inputs.zkvm }}.yml
-            docker/Dockerfile.base
-            docker/${{ inputs.zkvm }}/**
-            scripts/sdk_installers/**
-
       - name: Get image metadata
         id: image_meta
         run: |
@@ -69,19 +50,12 @@ jobs:
           fi
           IMAGE_TAG="${GIT_SHA:0:7}"
 
-          CACHED_IMAGE_TAG=""
-          if [ "${{ github.event_name }}" == "pull_request" ] && [ "${{ steps.changed_files.outputs.any_changed }}" == "false" ]; then
-            CACHED_IMAGE_TAG="${{ github.event.pull_request.base.sha }}"
-            CACHED_IMAGE_TAG="${CACHED_IMAGE_TAG:0:7}"
-          fi
-
           IMAGE_REGISTRY="ghcr.io/${{ github.repository }}"
-          BASE_ZKVM_IMAGE="$IMAGE_REGISTRY/ere-base-${{ inputs.zkvm }}:$IMAGE_TAG"
+          SDK_ZKVM_IMAGE="$IMAGE_REGISTRY/ere-sdk-${{ inputs.zkvm }}:$IMAGE_TAG"
 
           echo "image_registry=$IMAGE_REGISTRY" >> $GITHUB_OUTPUT
           echo "image_tag=$IMAGE_TAG" >> $GITHUB_OUTPUT
-          echo "cached_image_tag=$CACHED_IMAGE_TAG" >> $GITHUB_OUTPUT
-          echo "base_zkvm_image=$BASE_ZKVM_IMAGE" >> $GITHUB_OUTPUT
+          echo "sdk_zkvm_image=$SDK_ZKVM_IMAGE" >> $GITHUB_OUTPUT
 
   build_image_cuda_check:
     name: Build image with CUDA enabled
@@ -94,21 +68,6 @@ jobs:
 
       - name: Free up disk space
         run: bash .github/scripts/free-up-disk-space.sh
-
-      - name: Pull or build ere-base and ere-base-${{ inputs.zkvm }} images with CUDA enabled
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          CACHED_TAG="${{ needs.image_meta.outputs.cached_image_tag }}"
-          if [ -n "$CACHED_TAG" ]; then
-            CACHED_TAG="${CACHED_TAG}-cuda"
-          fi
-          bash .github/scripts/pull-or-build-base-zkvm-image.sh \
-            --zkvm ${{ inputs.zkvm }} \
-            --registry ${{ needs.image_meta.outputs.image_registry }} \
-            --tag ${{ needs.image_meta.outputs.image_tag }}-cuda \
-            --cached-tag "$CACHED_TAG" \
-            --cuda-archs '${{ env.CUDA_ARCHS }}'
 
       - name: Build ere-server-${{ inputs.zkvm }} image with CUDA enabled
         env:
@@ -134,21 +93,15 @@ jobs:
       - name: Free up disk space
         run: bash .github/scripts/free-up-disk-space.sh
 
-      - name: Pull published base zkvm image
-        if: github.event_name == 'workflow_run'
-        run: |
-          docker pull ${{ needs.image_meta.outputs.base_zkvm_image }}
-
-      - name: Pull base zkvm image or build locally
-        if: github.event_name == 'pull_request'
+      - name: Build ere-sdk-${{ inputs.zkvm }} image
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          bash .github/scripts/pull-or-build-base-zkvm-image.sh \
+          bash .github/scripts/build-image.sh \
             --zkvm ${{ inputs.zkvm }} \
             --registry ${{ needs.image_meta.outputs.image_registry }} \
             --tag ${{ needs.image_meta.outputs.image_tag }} \
-            --cached-tag "${{ needs.image_meta.outputs.cached_image_tag }}"
+            --sdk
 
       - name: Run cargo clippy for ere-prover-${{ inputs.zkvm }} via Docker
         run: |
@@ -159,7 +112,7 @@ jobs:
             --volume $HOME/.cargo/registry:/usr/local/cargo/registry \
             --volume $HOME/.cargo/git:/usr/local/cargo/git \
             --workdir /ere/zkvms/${{ inputs.zkvm }} \
-            ${{ needs.image_meta.outputs.base_zkvm_image }} \
+            ${{ needs.image_meta.outputs.sdk_zkvm_image }} \
             /bin/bash"
 
           cat <<EOF | $DOCKER_CMD
@@ -204,21 +157,15 @@ jobs:
           # A `workflow_run` has the default branch as `github.ref`, also for a release branch push.
           save-if: ${{ github.event.workflow_run.head_branch == 'master' }}
 
-      - name: Pull published base zkvm image
-        if: github.event_name == 'workflow_run'
-        run: |
-          docker pull ${{ needs.image_meta.outputs.base_zkvm_image }}
-
-      - name: Pull base zkvm image or build locally
-        if: github.event_name == 'pull_request'
+      - name: Build ere-sdk-${{ inputs.zkvm }} image
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          bash .github/scripts/pull-or-build-base-zkvm-image.sh \
+          bash .github/scripts/build-image.sh \
             --zkvm ${{ inputs.zkvm }} \
             --registry ${{ needs.image_meta.outputs.image_registry }} \
             --tag ${{ needs.image_meta.outputs.image_tag }} \
-            --cached-tag "${{ needs.image_meta.outputs.cached_image_tag }}"
+            --sdk
 
       - name: Increase swap to 8GB
         run: |
@@ -247,7 +194,7 @@ jobs:
             --volume $HOME/.cargo/registry:/usr/local/cargo/registry \
             --volume $HOME/.cargo/git:/usr/local/cargo/git \
             --workdir /ere/zkvms/${{ inputs.zkvm }} \
-            ${{ needs.image_meta.outputs.base_zkvm_image }} \
+            ${{ needs.image_meta.outputs.sdk_zkvm_image }} \
             /bin/bash"
 
           cat <<EOF | $DOCKER_CMD
@@ -304,17 +251,11 @@ jobs:
           docker pull ${{ needs.image_meta.outputs.image_registry }}/ere-compiler-${{ inputs.zkvm }}:${{ needs.image_meta.outputs.image_tag }}
           docker pull ${{ needs.image_meta.outputs.image_registry }}/ere-server-${{ inputs.zkvm }}:${{ needs.image_meta.outputs.image_tag }}
 
-      - name: Pull images or build locally
+      - name: Build images locally
         if: github.event_name == 'pull_request'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          bash .github/scripts/pull-or-build-base-zkvm-image.sh \
-            --zkvm ${{ inputs.zkvm }} \
-            --registry ${{ needs.image_meta.outputs.image_registry }} \
-            --tag ${{ needs.image_meta.outputs.image_tag }} \
-            --cached-tag "${{ needs.image_meta.outputs.cached_image_tag }}"
-
           # Build ere-compiler-${{ inputs.zkvm }} and ere-server-${{ inputs.zkvm }}
           bash .github/scripts/build-image.sh \
             --zkvm ${{ inputs.zkvm }} \
@@ -324,8 +265,6 @@ jobs:
             --server
 
           # Reclaim the disk space
-          docker image rm ${{ needs.image_meta.outputs.image_registry }}/ere-base:${{ needs.image_meta.outputs.image_tag }} 2>/dev/null || true
-          docker image rm ${{ needs.image_meta.outputs.image_registry }}/ere-base-${{ inputs.zkvm }}:${{ needs.image_meta.outputs.image_tag }} 2>/dev/null || true
           docker builder prune -f
           docker image prune -f
 

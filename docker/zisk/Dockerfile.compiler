@@ -1,9 +1,51 @@
-ARG BASE_ZKVM_IMAGE=ere-base-zisk:latest
+ARG BASE_IMAGE=ubuntu:24.04
 ARG RUNTIME_IMAGE=ubuntu:24.04
 
-FROM $BASE_ZKVM_IMAGE AS base_zkvm
+FROM $BASE_IMAGE AS rust_stage
 
-FROM base_zkvm AS build_stage
+# Set DEBIAN_FRONTEND to noninteractive to avoid prompts during package
+# installation when building the image.
+ARG DEBIAN_FRONTEND=noninteractive
+
+# Install the tools that the build of ere-compiler and the SDK installer use.
+# cargo-zisk installs the guest toolchain and links the ZisK system libraries.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    ca-certificates \
+    curl \
+    git \
+    libomp-dev \
+    libgmp-dev \
+    libsodium-dev \
+    libopenmpi-dev \
+    openmpi-bin \
+    openmpi-common \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
+
+# Install rustup
+ENV RUSTUP_HOME=/usr/local/rustup \
+    CARGO_HOME=/usr/local/cargo \
+    PATH=/usr/local/cargo/bin:$PATH
+
+RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain none --no-modify-path
+
+# Set default toolchain for ZisK.
+RUN rustup toolchain install --profile minimal 1.96.0 \
+    && rustup default 1.96.0
+
+FROM rust_stage AS sdk_stage
+
+# Add nightly toolchain to provide cargo fallback for zisk toolchain
+RUN rustup toolchain install --profile minimal nightly
+
+# Copy the ZisK SDK installer script from the workspace context
+COPY --chmod=755 scripts/sdk_installers/install_zisk_sdk.sh /tmp/install_zisk_sdk.sh
+
+# Run the ZisK SDK installation script using ziskup.
+# This script installs the 'zisk' Rust toolchain and `cargo-zisk`
+RUN /tmp/install_zisk_sdk.sh && rm /tmp/install_zisk_sdk.sh
+
+FROM rust_stage AS build_stage
 
 COPY . /ere
 
@@ -26,8 +68,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
 # Copy Rust
-COPY --from=base_zkvm /usr/local/cargo /usr/local/cargo
-COPY --from=base_zkvm /usr/local/rustup /usr/local/rustup
+COPY --from=sdk_stage /usr/local/cargo /usr/local/cargo
+COPY --from=sdk_stage /usr/local/rustup /usr/local/rustup
 
 # Add Rust to path
 ENV RUSTUP_HOME=/usr/local/rustup \
@@ -35,7 +77,7 @@ ENV RUSTUP_HOME=/usr/local/rustup \
     PATH=/usr/local/cargo/bin:$PATH
 
 # Copy ZisK SDK
-COPY --from=base_zkvm /root/.zisk/toolchains /root/.zisk/toolchains
+COPY --from=sdk_stage /root/.zisk/toolchains /root/.zisk/toolchains
 
 # Copy ere-compiler
 COPY --from=build_stage /ere/bin/ere-compiler /ere/bin/ere-compiler

@@ -1,11 +1,93 @@
-ARG BASE_ZKVM_IMAGE=ere-base-openvm:latest
+ARG BASE_IMAGE=ubuntu:24.04
+ARG BASE_CUDA_IMAGE=nvidia/cuda:12.9.1-devel-ubuntu24.04
 ARG RUNTIME_IMAGE=ubuntu:24.04
 ARG RUNTIME_CUDA_IMAGE=nvidia/cuda:12.9.1-runtime-ubuntu24.04
 
 # Whether to enable CUDA feature or not.
 ARG CUDA
 
-FROM $BASE_ZKVM_IMAGE AS build_stage
+FROM $BASE_IMAGE AS base
+FROM $BASE_CUDA_IMAGE AS base_cuda
+FROM base${CUDA:+_cuda} AS rust_stage
+
+# Set DEBIAN_FRONTEND to noninteractive to avoid prompts during package
+# installation when building the image.
+ARG DEBIAN_FRONTEND=noninteractive
+
+# Install common dependencies and build tools
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    clang \
+    cmake \
+    pkg-config \
+    curl \
+    wget \
+    git \
+    jq \
+    tar \
+    unzip \
+    ca-certificates \
+    openssl \
+    libssl-dev \
+    protobuf-compiler \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
+
+# `rvr` compiles guest programs with clang and lld. Ubuntu 24.04 ships
+# clang-18 while rvr requires 19 or newer, so clang-22, rvr's own default,
+# comes from apt.llvm.org.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    gnupg \
+    lsb-release \
+    software-properties-common \
+    && wget -qO /tmp/llvm.sh https://apt.llvm.org/llvm.sh \
+    && chmod +x /tmp/llvm.sh \
+    && for attempt in $(seq 10); do /tmp/llvm.sh 22 && break; [ "$attempt" -lt 10 ] || exit 1; sleep 15; done \
+    && apt-get install -y --no-install-recommends lld-22 \
+    && rm -f /tmp/llvm.sh \
+    # rvr probes for a bare `lld`/`ld.lld`, and clang's `-fuse-ld=` only accepts
+    # `lld` or an absolute path, so the versioned packages need plain aliases.
+    && ln -sf /usr/bin/lld-22 /usr/bin/lld \
+    && ln -sf /usr/bin/ld.lld-22 /usr/bin/ld.lld \
+    # bindgen loads the newest libclang but probes the bare `clang` for builtin
+    # include paths, and that version skew breaks freestanding guest builds.
+    && ln -sf /usr/bin/clang-22 /usr/bin/clang \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
+
+# Install rustup
+ENV RUSTUP_HOME=/usr/local/rustup \
+    CARGO_HOME=/usr/local/cargo \
+    PATH=/usr/local/cargo/bin:$PATH
+
+RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain none --no-modify-path
+
+# Set default toolchain for OpenVM.
+RUN rustup toolchain install --profile minimal --component clippy,rustfmt 1.91.1 \
+    && rustup default 1.91.1
+
+# `OPENVM_RVR_NATIVE_CACHE_DIR` lets rvr reuse a compiled guest artifact across
+# proofs instead of rebuilding it on every call.
+ENV RVR_CC=clang-22 \
+    RVR_LD=lld \
+    OPENVM_RVR_NATIVE_CACHE_DIR=/root/.openvm/cache
+
+# Keeps mcl symbols private to each rvr library, because shared ones crash the
+# process when a library unloads. Remove once OpenVM does this itself.
+ENV LDFLAGS=-Wl,--exclude-libs,librvr_openvm_ext_pairing_ffi.a
+
+# The SDK stage holds all that the tests of the OpenVM crates need. CI runs clippy and the tests in it.
+FROM rust_stage AS sdk_stage
+
+# Add nightly toolchain to provide cargo fallback for openvm toolchain
+RUN rustup toolchain install --profile minimal nightly
+
+# Copy the OpenVM SDK installer script from the workspace context
+COPY --chmod=755 scripts/sdk_installers/install_openvm_sdk.sh /tmp/install_openvm_sdk.sh
+
+# Run the OpenVM SDK installation script.
+# This script installs the Rust toolchain OpenVM builds guest programs with.
+RUN /tmp/install_openvm_sdk.sh && rm /tmp/install_openvm_sdk.sh
+
+FROM rust_stage AS build_stage
 
 COPY . /ere
 
@@ -58,9 +140,6 @@ ENV RVR_CC=clang-22 \
 # Keeps mcl symbols private to each rvr library, because shared ones crash the
 # process when a library unloads. Remove once OpenVM does this itself.
 ENV LDFLAGS=-Wl,--exclude-libs,librvr_openvm_ext_pairing_ffi.a
-
-# Copy OpenVM internal-recursive proving key loaded by the prover at runtime.
-COPY --from=build_stage /root/.openvm/v2.1/internal_recursive.pk /root/.openvm/v2.1/internal_recursive.pk
 
 # Copy ere-server
 COPY --from=build_stage /ere/bin/ere-server /ere/bin/ere-server

@@ -1,5 +1,5 @@
 #!/bin/bash
-set -e
+set -eo pipefail
 
 # --- Utility functions (duplicated) ---
 # Checks if a tool is installed and available in PATH.
@@ -25,34 +25,32 @@ ensure_tool_installed() {
 echo "Installing OpenVM Toolchain..."
 
 ensure_tool_installed "rustup" "to manage Rust toolchains"
-ensure_tool_installed "git" "to install cargo-openvm from a git repository"
-ensure_tool_installed "cargo" "to build and install Rust packages"
+ensure_tool_installed "curl" "to download the OpenVM Rust toolchain"
 
-OPENVM_CLI_VERSION_TAG="v2.x.0-preview.2"
-# `cargo-openvm` defaults to `openvm-1.94.1`, which is too old for guests that
+# `openvm-build` defaults to `openvm-1.94.1`, which is too old for guests that
 # need Rust 1.96. Keep in sync with `DEFAULT_TOOLCHAIN` in
 # `zkvms/openvm/compiler/src/rust_rv64ima_customized.rs`.
 OPENVM_TOOLCHAIN_VERSION="openvm-1.97.1"
 
-# Install cargo-openvm at the specified version tag
-echo "Installing cargo-openvm (version ${OPENVM_CLI_VERSION_TAG}) from GitHub repository (openvm-org/openvm)..."
-cargo install --locked --git https://github.com/openvm-org/openvm.git --tag "${OPENVM_CLI_VERSION_TAG}" cargo-openvm
+# Install the customized Rust toolchain providing the built-in guest target
+# `riscv64im-unknown-openvm-elf`, and link it into rustup. These are the steps of
+# `cargo openvm toolchain install`, according to
+# https://github.com/openvm-org/openvm/blob/v2.x.0-preview.2/crates/cli/src/commands/toolchain.rs
+echo "Installing OpenVM Rust toolchain (${OPENVM_TOOLCHAIN_VERSION})..."
+HOST="$(rustup show | sed -n 's/^Default host: //p')"
+TOOLCHAIN_DIR="${HOME}/.openvm/toolchains/${OPENVM_TOOLCHAIN_VERSION}"
+if [ ! -d "${TOOLCHAIN_DIR}" ]; then
+    mkdir -p "${TOOLCHAIN_DIR}"
+    curl -fsSL "https://github.com/openvm-org/rust/releases/download/${OPENVM_TOOLCHAIN_VERSION}/rust-toolchain-${HOST}.tar.gz" \
+        | tar -xzf - --no-same-owner -C "${TOOLCHAIN_DIR}"
+fi
+rustup toolchain link "${OPENVM_TOOLCHAIN_VERSION}" "${TOOLCHAIN_DIR}"
 
-# Verify cargo-openvm installation
-echo "Verifying cargo-openvm installation..."
-# The cargo-openvm is installed as `cargo-openvm`, so it's invoked as `cargo openvm`
-if cargo openvm --version; then
-    echo "cargo-openvm installation verified successfully."
+# Verify the guest toolchain installation
+echo "Verifying OpenVM Rust toolchain installation..."
+if rustup run "${OPENVM_TOOLCHAIN_VERSION}" rustc --print target-list | grep -q '^riscv64im-unknown-openvm-elf$'; then
+    echo "OpenVM Rust toolchain installation verified successfully."
 else
-    echo "Error: 'cargo openvm --version' failed. cargo-openvm might not have installed correctly." >&2
-    echo "       Ensure ${HOME}/.cargo/bin is in your PATH for new shells." >&2
+    echo "Error: the '${OPENVM_TOOLCHAIN_VERSION}' toolchain does not provide target 'riscv64im-unknown-openvm-elf'." >&2
     exit 1
 fi
-
-# Install the customized Rust toolchain providing the built-in guest target
-# `riscv64im-unknown-openvm-elf`, and link it into rustup
-echo "Installing OpenVM Rust toolchain (${OPENVM_TOOLCHAIN_VERSION})..."
-cargo openvm toolchain install --version "${OPENVM_TOOLCHAIN_VERSION}"
-
-# Setup aggregation keys
-cargo openvm setup
