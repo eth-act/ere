@@ -37,6 +37,7 @@ COPY --from=base /ere/bin/ere-compiler /ere/bin/ere-compiler
 
 ENV RUSTUP_HOME=/usr/local/rustup \
     CARGO_HOME=/usr/local/cargo \
-    PATH=/usr/local/cargo/bin:$PATH
+    PATH=/usr/local/cargo/bin:$PATH \
+    OPENVM_RUST_TOOLCHAIN=openvm-1.97.1
 
 ENTRYPOINT ["/ere/bin/ere-compiler"]

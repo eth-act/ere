@@ -7,8 +7,8 @@ set -eo pipefail
 
 RUST_TOOLCHAIN_VERSION="1.91.1"
 # `openvm-build` defaults to `openvm-1.94.1`, which is too old for guests that
-# need Rust 1.96. Keep in sync with `DEFAULT_TOOLCHAIN` in
-# `zkvms/openvm/compiler/src/rust_rv64ima_customized.rs`.
+# need Rust 1.96. Keep in sync with `OPENVM_RUST_TOOLCHAIN` in
+# `docker/openvm/Dockerfile.compiler`.
 OPENVM_TOOLCHAIN_VERSION="openvm-1.97.1"
 
 # Runs a command as root.
@@ -77,9 +77,6 @@ install_deps() {
     rustup toolchain install "${RUST_TOOLCHAIN_VERSION}" --profile minimal --component clippy,rustfmt
     rustup default "${RUST_TOOLCHAIN_VERSION}"
 
-    # Keeps mcl symbols private to each rvr library, because shared ones crash the
-    # process when a library unloads. Remove once OpenVM does this itself.
-    set_env LDFLAGS "-Wl,--exclude-libs,librvr_openvm_ext_pairing_ffi.a"
     # Lets rvr reuse a compiled guest artifact across proofs instead of rebuilding
     # it on every call.
     set_env OPENVM_RVR_NATIVE_CACHE_DIR "${HOME}/.openvm/cache"
@@ -101,6 +98,9 @@ install_sdk() {
     fi
     rustup toolchain link "${OPENVM_TOOLCHAIN_VERSION}" "${toolchain_dir}"
     rustup run "${OPENVM_TOOLCHAIN_VERSION}" rustc --print target-list | grep -q '^riscv64im-unknown-openvm-elf$'
+
+    # Makes `openvm-build` compile guest programs with this toolchain.
+    set_env OPENVM_RUST_TOOLCHAIN "${OPENVM_TOOLCHAIN_VERSION}"
 }
 
 case "$1" in

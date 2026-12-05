@@ -52,11 +52,8 @@ COPY --from=base /ere/bin/ere-server /ere/bin/ere-server
 
 # `OPENVM_RVR_NATIVE_CACHE_DIR` lets rvr reuse a compiled guest artifact across
 # proofs instead of rebuilding it on every call.
-# `LDFLAGS` keeps mcl symbols private to each rvr library, because shared ones crash
-# the process when a library unloads. Remove once OpenVM does this itself.
 ENV RVR_CC=clang-22 \
     RVR_LD=lld \
-    OPENVM_RVR_NATIVE_CACHE_DIR=/root/.openvm/cache \
-    LDFLAGS=-Wl,--exclude-libs,librvr_openvm_ext_pairing_ffi.a
+    OPENVM_RVR_NATIVE_CACHE_DIR=/root/.openvm/cache
 
 ENTRYPOINT ["/ere/bin/ere-server"]
