@@ -111,6 +111,8 @@ jobs:
   test:
     name: Test
     runs-on: ubuntu-24.04
+    env:
+      RUSTFLAGS: -C target-cpu=x86-64-v3
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -157,9 +159,6 @@ jobs:
       - name: Run cargo test for ere-prover-${{ inputs.zkvm }}
         working-directory: zkvms/${{ inputs.zkvm }}
         run: |
-          # proofman-starks-lib-c builds libstarks.a in the cargo registry
-          # sources, which rust-cache does not restore. Only the ZisK workspace
-          # has the package.
           ${{ inputs.zkvm == 'zisk' && 'cargo clean --release -p proofman-starks-lib-c' || '' }}
 
           ${{ inputs.test_min_stack && format('RUST_MIN_STACK={0}', inputs.test_min_stack) || '' }} \
