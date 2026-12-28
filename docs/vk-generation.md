@@ -2,7 +2,7 @@
 
 Ere checks a proof against a program VK that identifies one specific compiled guest ELF. `ere_verifier_new` in the C API of `bindings/` takes that VK as an opaque byte string and decodes it with the codec of the selected zkVM, so a VK is only accepted when it already matches that exact wire encoding.
 
-This guide records the encoding for each supported zkVM and gives the commands that produce a matching VK from the upstream zkVM toolchain alone, without an Ere checkout.
+This guide records the encoding for each supported zkVM and gives the commands that produce a matching VK.
 
 ## LambdaVM
 
@@ -122,42 +122,32 @@ LambdaVM has no verifying key separate from the program: its verifier binds a pr
 
 ### Format
 
-100-bytes holding the 25 KoalaBear elements of the `vm_vk` of the program, each as a canonical `u32` in little-endian.
+For Pico v3.3.0, Ere reads the RISC-V `vm_vk` from the v3 VK bundle as the program key.
+It encodes 20 canonical KoalaBear elements as little-endian `u32` limbs (80 bytes).
+Use the same Pico source revision to compile the ELF, generate the key, and verify its
+Compress v5 proof. The previous 100-byte keys and Compress v4 proofs require the corresponding
+older verifier. Rebuild the guest and regenerate its key and proof when upgrading.
 
 ### Instructions
 
-The `mle-ethproofs-vk-bundle` binary in the Pico repository builds the VK bundle of an ELF. The VK is its `vm_vk`, bytes 8 to 107 of the zstd body.
+From the root of an Ere checkout that pins that Pico revision, build the CPU server used to generate the VK:
 
-1. Setup
+```bash
+bash .github/scripts/build-image.sh --zkvm pico --tag local-pico --server
+```
 
-    ```bash
-    sudo apt-get update && sudo apt-get install -y curl ca-certificates git build-essential pkg-config libssl-dev protobuf-compiler libprotobuf-dev zstd
+Generate the program key from the compiled guest ELF with the server's keygen command:
 
-    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain nightly-2026-09-27
-    . "$HOME/.cargo/env"
-
-    ZKVM_VERSION="v3.1.5"
-    git clone https://github.com/brevis-network/pico && git -C pico checkout "$ZKVM_VERSION"
-    ```
-2. Generate VK
-
-    ```bash
-    set -euo pipefail
-    GUEST_NAME="<guest-name>"
-    ELF_PATH="$(realpath <elf-path>)"
-    VK="$PWD/stateless-validator-$GUEST_NAME-pico-$ZKVM_VERSION.vk"
-    TEMPDIR="$(mktemp -d)"
-    (cd pico && cargo run --release -p distributed-vm --bin mle-ethproofs-vk-bundle -- --elf "$ELF_PATH" "$TEMPDIR/bundle")
-    tail -c +13 "$TEMPDIR/bundle" | zstd -dc > "$TEMPDIR/body"
-    dd if="$TEMPDIR/body" of="$VK" bs=1 skip=8 count=100 status=none
-    rm -rf "$TEMPDIR"
-    ```
-3. Sanity check
-
-    ```bash
-    [ "$(stat -c%s "$VK")" -eq 100 ] || { echo "expected 100 bytes, got $(stat -c%s "$VK")" >&2; exit 1; }
-    printf 'Generated Pico VK: 0x%s\n' "$(od -An -v -tx1 "$VK" | tr -d ' \n')"
-    ```
+```bash
+set -euo pipefail
+ELF_PATH="$(realpath path/to/guest.elf)"
+VK="stateless-validator-pico.vk"
+docker run --rm \
+    --mount "type=bind,source=$ELF_PATH,target=/guest.elf,readonly" \
+    --mount "type=bind,source=$PWD,target=/out" \
+    ere-server-pico:local-pico --elf-path /guest.elf keygen --program-vk-path "/out/$VK"
+[ "$(wc -c < "$VK")" -eq 80 ]
+```
 
 ## SP1
 

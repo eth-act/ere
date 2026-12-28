@@ -6,11 +6,11 @@
 # With `CUDA` set, `deps` also installs the packages that the `cuda` feature needs.
 set -eo pipefail
 
-# Pico pins this toolchain in https://github.com/brevis-network/pico/blob/v3.1.5/rust-toolchain
+# Pico pins this toolchain in https://github.com/brevis-network/pico/blob/v3.3.0/rust-toolchain
 # The guest toolchain links its `rust-src` for `-Z build-std`.
 RUST_TOOLCHAIN_VERSION="nightly-2026-09-27"
 # Keep in sync with the Pico version in the workspace `Cargo.toml`.
-PICO_VERSION="v3.1.5"
+PICO_VERSION="v3.3.0"
 
 # Runs a command as root.
 as_root() {

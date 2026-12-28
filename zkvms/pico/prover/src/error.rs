@@ -30,6 +30,9 @@ pub enum Error {
     #[error("Build Pico pure-mode AOT library failed: {0}")]
     PureAotBuild(String),
 
+    #[error("Build Pico prove-time AOT library failed: {0}")]
+    AotBuild(String),
+
     #[error("Pico execution failed: {0}")]
     Execute(#[source] ProveError),
 

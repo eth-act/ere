@@ -63,7 +63,7 @@ impl zkVMKind {
             Self::SP1 => "v6.10.0",
             Self::Zisk => "v1.4.0-alpha",
             Self::LambdaVM => "v0.1.0",
-            Self::Pico => "v3.1.5",
+            Self::Pico => "v3.3.0",
         }
     }
 }

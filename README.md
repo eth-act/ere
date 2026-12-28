@@ -181,7 +181,7 @@ Different zkVMs handles public values in different approaches:
 | -------- | ------------------------------------------------------------------------------- | -------- | :---: | :-------: | :-----: |
 | LambdaVM | [`0.1.0`](https://github.com/yetanotherco/lambda_vm/tree/v0.1.0)                | `RV64IM` |       |           |         |
 | OpenVM   | [`2.x.0-preview.2`](https://github.com/openvm-org/openvm/tree/v2.x.0-preview.2) | `RV64IM` |   V   |           |         |
-| Pico     | [`3.1.5`](https://github.com/brevis-network/pico/tree/v3.1.5)                   | `RV64IM` |   V   |     V     |         |
+| Pico     | [`v3.3.0`](https://github.com/brevis-network/pico/tree/v3.3.0)                   | `RV64IM` |   V   |     V     |         |
 | SP1      | [`6.10.0`](https://github.com/succinctlabs/sp1/tree/v6.10.0)                    | `RV64IM` |   V   |           |         |
 | ZisK     | [`1.4.0-alpha`](https://github.com/0xPolygonHermez/zisk/tree/v1.4.0-alpha)      | `RV64IM` |   V   |     V     |    V    |
 
@@ -321,6 +321,8 @@ Use Docker for zkVM operations without installing SDKs locally. Only requires Do
 
 For a local build, run `.github/scripts/build-image.sh`, and `ere-dockerized` then uses the images that exist on the Docker host. Set `ERE_IMAGE_REGISTRY` to the `--registry` value of the build, or to the empty string for a build with no `--registry`, and set `ERE_IMAGE_TAG` to the `--tag` value with no `-cuda` suffix.
 
+The Pico server and its prove-time AOT libraries default to the `x86-64-v3` CPU baseline (including AVX2). For a different CPU target, rebuild the server image with `--rustflags` and flags that match the host.
+
 #### 1. Create Guest Program
 
 We use the same guest program created above.
@@ -408,6 +410,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 | `ERE_OPENVM_CACHE_VOLUME`        | Volume or absolute host path mounted at the OpenVM `rvr` cache directory, so each compiled program persists across containers.          | ``      |
 | `ERE_PICO_CACHE_VOLUME`          | Volume or absolute host path mounted at the Pico GPU JIT cache directory, so kernels compiled with `G1_JIT`/`Z1_JIT` persist across containers. | ``      |
 | `ERE_PICO_PURE_CACHE_VOLUME`     | Volume or absolute host path mounted at the Pico pure-mode library cache, so each program's library persists across containers. It must be owned by root and accessible only by root (mode 700). | ``      |
+| `ERE_PICO_AOT_CACHE_VOLUME`      | Volume or absolute host path mounted at the Pico prove-time AOT library cache. Use a root-owned directory with mode 700 and trusted parent directories. | ``      |
+| `ERE_PICO_AOT`                   | Sets prove-time AOT to `full`, `snapshot`, or `off`. When unset, the server tries `full` and falls back to interpretation if the library cannot be used. | ``      |
 
 Example usage:
 

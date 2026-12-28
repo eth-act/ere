@@ -11,7 +11,7 @@ use pico_verifier::{
 use crate::{Error, PicoProgramVk, PicoProof};
 
 const NAME: &str = "pico";
-const SDK_VERSION: &str = "v3.1.5";
+const SDK_VERSION: &str = "v3.3.0";
 
 /// Verifier bound to a specific compiled guest program.
 ///

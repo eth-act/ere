@@ -1,5 +1,6 @@
 ARG BASE_IMAGE=ubuntu:24.04
 ARG RUNTIME_IMAGE=ubuntu:24.04
+ARG RUSTFLAGS="-C target-cpu=x86-64-v3"
 
 FROM $BASE_IMAGE AS base
 
@@ -14,59 +15,83 @@ RUN /tmp/pico.sh deps
 COPY . /ere
 WORKDIR /ere
 
-# Env variable read by Pico crate `cuda-mle`, comma-separated numeric arch IDs (e.g. "120" or "89,120")
+# Numeric CUDA architecture IDs, separated by commas when building for several GPUs.
 ARG CUDA_ARCH=120
 ARG RUSTFLAGS
-# Under CUDA, `ere-server` links `libgpu_api.so`, which `pico-gpu-api` builds into the pico checkout.
-# For pure execute, `pico-aot-pure/` keeps the crate the library links, the workspace manifest it
-# takes its package fields from and Pico's toolchain file, and `pico-toolchain/` the toolchain that
-# file pins, without docs, sources or tools the build does not use.
-RUN cargo build --release --manifest-path zkvms/pico/Cargo.toml --package ere-prover-pico --bin ere-server-pico --features server${CUDA:+,cuda} \
-    && mkdir bin lib pico-aot-pure pico-toolchain && mv zkvms/pico/target/release/ere-server-pico bin/ere-server \
+RUN cargo build --locked --release --manifest-path zkvms/pico/Cargo.toml \
+        --package ere-prover-pico --bin ere-server-pico --example aot_prewarm \
+        --features server${CUDA:+,cuda} \
+    && mkdir bin lib pico-src pico-toolchain \
+    && mv zkvms/pico/target/release/ere-server-pico bin/ere-server \
+    && mv zkvms/pico/target/release/examples/aot_prewarm bin/aot_prewarm \
     && if [ -n "$CUDA" ]; then \
-        cp "$(find $CARGO_HOME/git/checkouts /ere -name libgpu_api.so -print -quit)" lib/; \
+        cp "$(find "$CARGO_HOME/git/checkouts" /ere -name libgpu_api.so -print -quit)" lib/; \
     fi \
-    && crate="$(cargo metadata --manifest-path zkvms/pico/Cargo.toml --format-version 1 \
-        | jq -r '.packages[] | select(.name == "pico-aot-pure") | .manifest_path' | head -1)" \
+    && crate="$(cargo metadata --locked --manifest-path zkvms/pico/Cargo.toml --format-version 1 \
+        | jq -r '.packages[] | select(.name == "pico-aot-runtime") | .manifest_path' | head -1)" \
     && pico="$(dirname "$(dirname "$crate")")" \
-    && test -f "$pico/aot-pure/Cargo.toml" \
-    && cp "$pico/Cargo.toml" "$pico/rust-toolchain" pico-aot-pure/ \
-    && cp -r "$pico/aot-pure" pico-aot-pure/ \
+    && test -f "$pico/aot-runtime/Cargo.toml" \
+    && printf '%s\n' "$pico" > pico-path \
+    && cp "$pico/Cargo.toml" "$pico/Cargo.lock" "$pico/rust-toolchain" pico-src/ \
+    && for crate in aot-pure aot-runtime vm mle-core mle-cpu verifier derive cuda-mle gpu-api; do \
+        cp -r "$pico/$crate" pico-src/; \
+    done \
     && channel="$(sed -n 's/^channel = "\(.*\)"/\1/p' "$pico/rust-toolchain")" \
     && sysroot="$(rustup run "$channel" rustc --print sysroot)" \
     && cp -r "$sysroot/." pico-toolchain/ \
     && rm -rf pico-toolchain/share/doc pico-toolchain/lib/rustlib/src \
         pico-toolchain/bin/clippy-driver pico-toolchain/bin/cargo-clippy \
         pico-toolchain/bin/rustfmt pico-toolchain/bin/cargo-fmt \
-    && pico-toolchain/bin/cargo --version \
-    && cargo clean --manifest-path zkvms/pico/Cargo.toml && rm -rf $CARGO_HOME/registry/
+    && pico-toolchain/bin/cargo --version
+
+# Seed the vendor lock with the server lock and include the runtime features in
+# pico_vm::AOT_LIBRARY_FEATURES. Runtime compilation uses the embedded server lock.
+ARG AOT_VENDOR_FEATURES='["bigint-rug", "mmap-memory", "stage-ledger", "multi-field-transcript", "two-round-chunks", "soundness-bchks25-optimized", "vm-test-utils"]'
+RUN mkdir pico-vendor-crate \
+    && touch pico-vendor-crate/lib.rs \
+    && cp zkvms/pico/Cargo.lock pico-vendor-crate/ \
+    && printf '%s\n' '[package]' 'name = "pico-aot-vendor"' 'version = "0.0.0"' 'edition = "2024"' \
+        '[lib]' 'path = "lib.rs"' '[workspace]' '[dependencies]' \
+        "pico-aot-runtime = { path = \"$(cat pico-path)/aot-runtime\", features = $AOT_VENDOR_FEATURES }" \
+        > pico-vendor-crate/Cargo.toml \
+    && (cd pico-vendor-crate && cargo vendor --versioned-dirs /opt/pico-vendor > /opt/pico-vendor.toml) \
+    && cargo clean --manifest-path zkvms/pico/Cargo.toml \
+    && rm -rf "$CARGO_HOME/registry"
 
 FROM $RUNTIME_IMAGE AS runtime
 
-# The pure-mode build needs a linker. Under CUDA, `ere-prover-pico/cuda` links libtcmalloc at run time.
 ARG CUDA
+ARG RUSTFLAGS
 ARG DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \
     gcc \
     libc6-dev \
-    ${CUDA:+libgoogle-perftools4t64} \
+    ${CUDA:+libgoogle-perftools4t64 m4 make file} \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
-COPY --from=base /ere/pico-aot-pure /opt/pico
+COPY --from=base /ere/pico-src /opt/pico
 COPY --from=base /ere/pico-toolchain /opt/rust
+COPY --from=base /opt/pico-vendor /opt/pico-vendor
+COPY --from=base /opt/pico-vendor.toml /root/.cargo/config.toml
 COPY --from=base /ere/lib/ /usr/local/lib/
 COPY --from=base /ere/bin/ere-server /ere/bin/ere-server
+COPY --from=base /ere/bin/aot_prewarm /tmp/aot_prewarm
 
-# The GPU JIT kernels go to `MLE_JIT_CACHE_DIR` when `G1_JIT` or `Z1_JIT` is set. `ERE_PICO_CACHE_VOLUME` mounts it.
-# On the first execution of a program, `ere-server` builds its pure-mode library with cargo,
-# cached by ELF under `/root/.cache/pico-pure` (`ERE_PICO_PURE_CACHE_VOLUME` mounts it).
-# `pico-aot-pure`, the one crate the library links, has no dependencies, so the build needs only
-# the toolchain Pico pins and a linker, and runs offline.
+# G1_JIT and Z1_JIT enable the CUDA kernel JIT. Proving AOT and pure execution have separate caches.
 ENV PATH=/opt/rust/bin:$PATH \
     MLE_JIT_CACHE_DIR=/root/.mle_jit_cache \
+    MLE_JIT_MAXRREG_Z1=128 \
     ERE_PICO_PURE_RUNTIME="path = \"/opt/pico/aot-pure\"" \
-    ERE_PICO_PURE_OFFLINE=1
+    ERE_PICO_PURE_OFFLINE=1 \
+    ERE_PICO_AOT_RUNTIME="path = \"/opt/pico/aot-runtime\"" \
+    ERE_PICO_AOT_OFFLINE=1 \
+    ERE_PICO_AOT_DEPS=/opt/pico-aot-deps \
+    ERE_PICO_AOT_RUSTFLAGS="$RUSTFLAGS"
 
-RUN ldconfig && cargo --version && mkdir -p -m 700 /root/.cache/pico-pure
+# Build the runtime dependencies once. Each guest compiles its generated code at prove time.
+RUN ldconfig && cargo --version \
+    && mkdir -p -m 700 /root/.cache/pico-pure /root/.cache/pico-aot /tmp/aot-prewarm \
+    && ERE_PICO_AOT_CACHE=/tmp/aot-prewarm /tmp/aot_prewarm /opt/pico/vm/src/compiler/test_elf/fib-elf \
+    && rm -rf /tmp/aot-prewarm /tmp/aot_prewarm
 
 ENTRYPOINT ["/ere/bin/ere-server"]

@@ -10,9 +10,10 @@ anyhow = { workspace = true, optional = true }
 libc.workspace = true
 once_cell.workspace = true
 thiserror.workspace = true
+tracing.workspace = true
 
 # Pico dependencies
-pico-prover = { workspace = true, features = ["pure-build"] }
+pico-prover = { workspace = true, features = ["aot-build", "pure-build"] }
 pico-verifier.workspace = true
 
 # Local dependencies

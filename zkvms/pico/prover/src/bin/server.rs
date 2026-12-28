@@ -8,5 +8,9 @@ fn main() -> anyhow::Result<()> {
     } else {
         ProverResource::Cpu
     };
-    ere_server::run(PicoProver::new, default_resource, env!("CARGO_BIN_NAME"))
+    let new_prover = |elf, resource| {
+        // SAFETY: this executable is built with the Pico workspace lockfile.
+        unsafe { PicoProver::new_with_workspace_aot(elf, resource) }
+    };
+    ere_server::run(new_prover, default_resource, env!("CARGO_BIN_NAME"))
 }

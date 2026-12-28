@@ -6,11 +6,11 @@ use ere_verifier_core::codec::{Decode, Encode};
 use serde::{Deserialize, Serialize};
 
 /// Upper bound on the bytes that the decode of a proof reads, above the compress proof envelopes of
-/// about 270 KB that Pico writes, with room for the committed bytes.
+/// about 255 KB that Pico writes, with room for the committed bytes.
 const MAX_PROOF_BYTES: usize = 300 * 1024;
 
 /// Proof produced by the Pico host prover: a whitelist-mode compress proof, the
-/// final proof Pico hands out, as a v4 envelope of `pico-verifier`, and the bytes
+/// final proof Pico hands out, as a v5 envelope of `pico-verifier`, and the bytes
 /// the guest committed, which the proof binds by their SHA-256 digest. The verifier
 /// accepts no other kind of proof.
 ///

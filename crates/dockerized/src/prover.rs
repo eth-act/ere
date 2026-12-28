@@ -18,9 +18,9 @@ use crate::{
             docker_wait_for_exit, remove_docker_container,
         },
         env::{
-            ERE_OPENVM_CACHE_VOLUME, ERE_PICO_CACHE_VOLUME, ERE_PICO_PURE_CACHE_VOLUME,
-            ERE_ZISK_CACHE_VOLUME, ERE_ZISK_PROVING_KEY_VOLUME, docker_memory, docker_memory_swap,
-            docker_network,
+            ERE_OPENVM_CACHE_VOLUME, ERE_PICO_AOT_CACHE_VOLUME, ERE_PICO_CACHE_VOLUME,
+            ERE_PICO_PURE_CACHE_VOLUME, ERE_ZISK_CACHE_VOLUME, ERE_ZISK_PROVING_KEY_VOLUME,
+            docker_memory, docker_memory_swap, docker_network,
         },
     },
     zkVMKind,
@@ -107,9 +107,13 @@ impl ServerContainer {
                 .inherit_env("PICO_HOST_MEM")
                 .inherit_env("G1_JIT")
                 .inherit_env("Z1_JIT")
+                .inherit_env("MEMORY_POOL_SIZE")
                 .inherit_env("ERE_PICO_GPU_EVENT_POOL_SIZE")
+                .inherit_env("ERE_PICO_EMULATION_WORKERS")
+                .inherit_env("ERE_PICO_AOT")
                 .volume_from_env(ERE_PICO_CACHE_VOLUME, "/root/.mle_jit_cache")
-                .volume_from_env(ERE_PICO_PURE_CACHE_VOLUME, "/root/.cache/pico-pure"),
+                .volume_from_env(ERE_PICO_PURE_CACHE_VOLUME, "/root/.cache/pico-pure")
+                .volume_from_env(ERE_PICO_AOT_CACHE_VOLUME, "/root/.cache/pico-aot"),
         };
 
         // zkVM specific options when using GPU
@@ -247,8 +251,9 @@ impl DockerizedzkVM {
         block_on(self.setup_async(elf))
     }
 
-    /// Runs `zkVMProver::preprocess` for the current program. Its disk caches outlive the container
-    /// only in the cache volumes `ERE_ZISK_CACHE_VOLUME` and `ERE_OPENVM_CACHE_VOLUME`.
+    /// Runs `zkVMProver::preprocess` for the current program. The disk cache persists across
+    /// containers when the backend's cache volume is configured. Use `ERE_ZISK_CACHE_VOLUME` for
+    /// ZisK, `ERE_OPENVM_CACHE_VOLUME` for OpenVM, or `ERE_PICO_AOT_CACHE_VOLUME` for Pico.
     pub fn preprocess(&self) -> anyhow::Result<()> {
         block_on(self.preprocess_async())
     }

@@ -21,18 +21,24 @@ use pico_prover::{
     CostComponent, Phase, Prover, ProverBuilder, PureBuildOptions, PureLibrary, Stdin,
     build_pure_library,
 };
-use pico_verifier::bundle::decode_vk_bundle_v2;
+use pico_verifier::bundle::decode_vk_bundle_v3;
 
-use crate::error::Error;
+use crate::{aot, error::Error};
 
 pub struct PicoProver {
     elf: Elf,
     /// Executes without keygen, so execution does not wait for a running prove. The first
     /// execution builds it with the guest's pure-mode AOT library.
     emulator: OnceCell<ProverBuilder>,
-    /// Locked, because proving keeps recursion keys across calls and takes `&mut self`.
-    prover: Mutex<Prover>,
+    /// Locked because the prover keeps recursion keys and AOT state across calls.
+    proving: Mutex<ProvingState>,
     verifier: PicoVerifier,
+    aot_lockfile: Option<&'static str>,
+}
+
+struct ProvingState {
+    prover: Prover,
+    aot_prepared: bool,
 }
 
 impl PicoProver {
@@ -57,9 +63,29 @@ impl PicoProver {
         Ok(Self {
             emulator: OnceCell::new(),
             elf,
-            prover: Mutex::new(prover),
+            proving: Mutex::new(ProvingState {
+                prover,
+                aot_prepared: false,
+            }),
             verifier,
+            aot_lockfile: None,
         })
+    }
+
+    /// Creates a prover that can use the bundled Pico workspace lockfile for AOT.
+    ///
+    /// # Safety
+    ///
+    /// The loading executable must be built with Ere's `zkvms/pico/Cargo.lock`.
+    /// The AOT runtime reads the host's Rust data and needs the same dependency versions.
+    #[doc(hidden)]
+    pub unsafe fn new_with_workspace_aot(
+        elf: Elf,
+        resource: ProverResource,
+    ) -> Result<Self, Error> {
+        let mut prover = Self::new(elf, resource)?;
+        prover.aot_lockfile = Some(aot::WORKSPACE_LOCKFILE);
+        Ok(prover)
     }
 
     fn emulator(&self) -> Result<&ProverBuilder, Error> {
@@ -67,8 +93,8 @@ impl PicoProver {
             .get_or_try_init(|| Ok(builder(&self.elf).pure_aot_library(pure_library(&self.elf)?)))
     }
 
-    fn prover(&self) -> Result<MutexGuard<'_, Prover>, Error> {
-        self.prover.lock().map_err(|_| Error::ProverPoisoned)
+    fn proving(&self) -> Result<MutexGuard<'_, ProvingState>, Error> {
+        self.proving.lock().map_err(|_| Error::ProverPoisoned)
     }
 }
 
@@ -76,20 +102,37 @@ impl zkVMProver for PicoProver {
     type Verifier = PicoVerifier;
     type Error = Error;
 
+    /// Builds the guest's prove-time AOT library into its cache, unless `ERE_PICO_AOT=off`.
+    fn preprocess(&self) -> Result<(), Error> {
+        if aot::aot_mode()?.0 == aot::AotMode::Off {
+            return Ok(());
+        }
+        aot::build(&self.elf, self.aot_lockfile)?;
+        let mut proving = self.proving()?;
+        // A successful prebuild lets the next prove attach AOT after an earlier fallback.
+        if !proving.prover.emulates_with_aot() {
+            proving.aot_prepared = false;
+        }
+        Ok(())
+    }
+
     fn verifier(&self) -> &PicoVerifier {
         &self.verifier
     }
 
     fn setup(&mut self, elf: Elf) -> Result<(), Error> {
         // A prover poisoned by a panic is rebuilt even for the same program.
-        if self.elf == elf && !self.prover.is_poisoned() {
+        if self.elf == elf && !self.proving.is_poisoned() {
             return Ok(());
         }
 
         let (prover, verifier) = load(&elf)?;
         self.emulator = OnceCell::new();
         self.elf = elf;
-        self.prover = Mutex::new(prover);
+        self.proving = Mutex::new(ProvingState {
+            prover,
+            aot_prepared: false,
+        });
         self.verifier = verifier;
         Ok(())
     }
@@ -112,10 +155,9 @@ impl zkVMProver for PicoProver {
     ) -> Result<(PublicValues, CostEstimation), Error> {
         let stdin = stdin(input)?;
 
-        // `estimate_cost` does not return the committed bytes, so this emulates twice.
-        let emulator = self.emulator()?;
-        let execution = emulator.execute(stdin.clone()).map_err(Error::Execute)?;
-        let estimate = emulator.estimate_cost(stdin).map_err(Error::EstimateCost)?;
+        let (execution, estimate) = builder(&self.elf)
+            .execute_with_cost(stdin)
+            .map_err(Error::EstimateCost)?;
 
         let cost = [
             ("rv64", CostComponent::Rv64),
@@ -136,14 +178,20 @@ impl zkVMProver for PicoProver {
     fn prove(&self, input: &Input) -> Result<(PublicValues, PicoProof, Duration), Error> {
         let stdin = stdin(input)?;
 
-        let mut prover = self.prover()?;
+        let mut proving = self.proving()?;
+        // Prepare the AOT library once per prover, outside the proving timer.
+        if !proving.aot_prepared {
+            aot::prepare(&mut proving.prover, &self.elf, self.aot_lockfile)?;
+            proving.aot_prepared = true;
+        }
         let start = Instant::now();
-        let proof = prover
+        let proof = proving
+            .prover
             .prove_to(stdin, Phase::Compress)
             .map_err(Error::Prove)?;
         let proving_time = start.elapsed();
 
-        let (envelope, committed) = proof.export_compress_v4().map_err(Error::Prove)?;
+        let (envelope, committed) = proof.export_compress_v5().map_err(Error::Prove)?;
         let public_values = committed.as_slice().into();
         let proof = PicoProof::new(envelope, committed);
 
@@ -163,25 +211,36 @@ impl zkVMProver for PicoProver {
 fn builder(elf: &Elf) -> ProverBuilder {
     let builder = Prover::builder(&elf.0).shipped_whitelist();
     #[cfg(feature = "cuda")]
-    let builder = match env::var("ERE_PICO_GPU_EVENT_POOL_SIZE")
-        .ok()
-        .and_then(|value| value.parse::<NonZeroUsize>().ok())
-    {
-        Some(size) => builder.gpu_event_pool_size(size),
-        None => builder,
+    let builder = {
+        let mut builder = builder;
+        if let Some(size) = nonzero_env("ERE_PICO_GPU_EVENT_POOL_SIZE") {
+            builder = builder.gpu_event_pool_size(size);
+        }
+        if let Some(workers) = nonzero_env("ERE_PICO_EMULATION_WORKERS") {
+            builder = builder.emulation_workers(workers);
+        }
+        builder
     };
     builder
 }
 
+/// A positive count from `name`, or `None` (Pico's default) when it is unset or not one.
+#[cfg(feature = "cuda")]
+fn nonzero_env(name: &str) -> Option<NonZeroUsize> {
+    let value = env::var_os(name)?;
+    let count = value.to_str().and_then(|value| value.parse().ok());
+    if count.is_none() {
+        tracing::warn!(
+            "{name}={} is not a positive count; using Pico's default",
+            value.to_string_lossy()
+        );
+    }
+    count
+}
+
 /// Builds the pure-mode AOT library of the guest into the cache once per ELF and loads it.
 fn pure_library(elf: &Elf) -> Result<Arc<PureLibrary>, Error> {
-    let cache_dir = pure_cache_dir()?;
-    DirBuilder::new()
-        .recursive(true)
-        .mode(0o700)
-        .create(&cache_dir)
-        .map_err(|err| Error::PureAotBuild(format!("{}: {err}", cache_dir.display())))?;
-    ensure_private(&cache_dir)?;
+    let cache_dir = private_cache_dir("ERE_PICO_PURE_CACHE", "pico-pure", Error::PureAotBuild)?;
     let options = PureBuildOptions {
         runtime: env::var("ERE_PICO_PURE_RUNTIME").ok(),
         offline: env::var("ERE_PICO_PURE_OFFLINE").is_ok_and(|value| value == "1"),
@@ -196,32 +255,48 @@ fn pure_library(elf: &Elf) -> Result<Arc<PureLibrary>, Error> {
     Ok(Arc::new(library))
 }
 
-/// `ERE_PICO_PURE_CACHE`, else `pico-pure` under `$XDG_CACHE_HOME` or `$HOME/.cache`.
-fn pure_cache_dir() -> Result<PathBuf, Error> {
+/// A library cache, created private if missing: the absolute path in `key`, else `name` under
+/// `$XDG_CACHE_HOME` or `$HOME/.cache`.
+pub(crate) fn private_cache_dir(
+    key: &str,
+    name: &str,
+    error: fn(String) -> Error,
+) -> Result<PathBuf, Error> {
     let absolute = |key| {
         env::var_os(key)
             .map(PathBuf::from)
             .filter(|path| path.is_absolute())
     };
-    absolute("ERE_PICO_PURE_CACHE")
+    let dir = absolute(key)
         .or_else(|| {
             absolute("XDG_CACHE_HOME")
                 .or_else(|| absolute("HOME").map(|home| home.join(".cache")))
-                .map(|dir| dir.join("pico-pure"))
+                .map(|dir| dir.join(name))
         })
-        .ok_or_else(|| Error::PureAotBuild("neither XDG_CACHE_HOME nor HOME is set".into()))
+        .ok_or_else(|| error("neither XDG_CACHE_HOME nor HOME is set".into()))?;
+    private_dir(dir, error)
+}
+
+/// `dir`, created private if missing, and checked by [`ensure_private`].
+pub(crate) fn private_dir(dir: PathBuf, error: fn(String) -> Error) -> Result<PathBuf, Error> {
+    DirBuilder::new()
+        .recursive(true)
+        .mode(0o700)
+        .create(&dir)
+        .map_err(|err| error(format!("{}: {err}", dir.display())))?;
+    ensure_private(&dir, error)?;
+    Ok(dir)
 }
 
 /// Rejects `dir` unless the current user owns it and no other user can access it, so the modes of
 /// the libraries inside do not matter. The parent directories must not be writable by other users
 /// either.
-fn ensure_private(dir: &Path) -> Result<(), Error> {
-    let metadata = fs::metadata(dir)
-        .map_err(|err| Error::PureAotBuild(format!("{}: {err}", dir.display())))?;
+fn ensure_private(dir: &Path, error: fn(String) -> Error) -> Result<(), Error> {
+    let metadata = fs::metadata(dir).map_err(|err| error(format!("{}: {err}", dir.display())))?;
     // SAFETY: `geteuid` has no preconditions.
     let euid = unsafe { libc::geteuid() };
     if metadata.uid() != euid || metadata.mode() & 0o077 != 0 {
-        Err(Error::PureAotBuild(format!(
+        Err(error(format!(
             "{} must be owned by the current user and accessible only by it (mode 700)",
             dir.display()
         )))?
@@ -232,7 +307,7 @@ fn ensure_private(dir: &Path) -> Result<(), Error> {
 fn load(elf: &Elf) -> Result<(Prover, PicoVerifier), Error> {
     let prover = builder(elf).build().map_err(Error::ProverInit)?;
     let bundle = prover.vk_bundle().map_err(Error::ProverInit)?;
-    let vm_vk = decode_vk_bundle_v2(&bundle)?.vm_vk;
+    let vm_vk = decode_vk_bundle_v3(&bundle)?.vm_vk;
     let verifier = PicoVerifier::new(PicoProgramVk::new(vm_vk));
     Ok((prover, verifier))
 }
@@ -300,7 +375,9 @@ mod tests {
                 } else {
                     ProverResource::Cpu
                 };
-                Mutex::new(PicoProver::new(basic_elf(), resource).unwrap())
+                // SAFETY: this test binary uses the Pico workspace lockfile.
+                let prover = unsafe { PicoProver::new_with_workspace_aot(basic_elf(), resource) };
+                Mutex::new(prover.unwrap())
             })
             .lock()
             .unwrap_or_else(|err| err.into_inner())
@@ -358,6 +435,17 @@ mod tests {
         let zkvm = with_basic_elf(zkvm(false));
         let test_case = BasicProgram::<BincodeLegacy>::valid_test_case();
         run_zkvm_prove(&*zkvm, &test_case);
+        // Check the selected runtime as well as the proof, since the default can fall back.
+        let (mode, _) = crate::aot::aot_mode().unwrap();
+        let proving = zkvm.proving().unwrap();
+        assert_eq!(
+            proving.prover.emulates_with_aot(),
+            mode != crate::aot::AotMode::Off
+        );
+        assert_eq!(
+            proving.prover.replays_with_aot(),
+            mode == crate::aot::AotMode::Full
+        );
     }
 
     #[cfg(not(feature = "cuda"))]
@@ -479,9 +567,12 @@ mod tests {
             .unwrap_err();
 
         // The root proof the compress proof re-proves, as a v3 envelope: refused.
-        let mut prover = zkvm.prover().unwrap();
-        let root = prover.prove(stdin(&test_case.input()).unwrap()).unwrap();
-        drop(prover);
+        let root = zkvm
+            .proving()
+            .unwrap()
+            .prover
+            .prove(stdin(&test_case.input()).unwrap())
+            .unwrap();
         let (root_envelope, committed) = root.export_v3().unwrap();
         zkvm.verify(&PicoProof::new(root_envelope, committed))
             .unwrap_err();
