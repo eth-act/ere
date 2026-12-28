@@ -321,6 +321,8 @@ Use Docker for zkVM operations without installing SDKs locally. Only requires Do
 
 For a local build, run `.github/scripts/build-image.sh`, and `ere-dockerized` then uses the images that exist on the Docker host. Set `ERE_IMAGE_REGISTRY` to the `--registry` value of the build, or to the empty string for a build with no `--registry`, and set `ERE_IMAGE_TAG` to the `--tag` value with no `-cuda` suffix.
 
+The Pico server and its prove-time AOT libraries default to the `x86-64-v3` CPU baseline (including AVX2). For a different CPU target, rebuild the server image with `--rustflags` and flags that match the host.
+
 #### 1. Create Guest Program
 
 We use the same guest program created above.
@@ -408,7 +410,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 | `ERE_OPENVM_CACHE_VOLUME`        | Volume or absolute host path mounted at the OpenVM `rvr` cache directory, so each compiled program persists across containers.          | ``      |
 | `ERE_PICO_CACHE_VOLUME`          | Volume or absolute host path mounted at the Pico GPU JIT cache directory, so kernels compiled with `G1_JIT`/`Z1_JIT` persist across containers. | ``      |
 | `ERE_PICO_PURE_CACHE_VOLUME`     | Volume or absolute host path mounted at the Pico pure-mode library cache, so each program's library persists across containers. It must be owned by root and accessible only by root (mode 700). | ``      |
-| `ERE_PICO_AOT_CACHE_VOLUME`      | Volume or absolute host path mounted at the Pico prove-time AOT library cache. It must be owned by root and accessible only by root (mode 700). | ``      |
+| `ERE_PICO_AOT_CACHE_VOLUME`      | Volume or absolute host path mounted at the Pico prove-time AOT library cache. Use a root-owned directory with mode 700 and trusted parent directories. | ``      |
 | `ERE_PICO_AOT`                   | Sets prove-time AOT to `full`, `snapshot`, or `off`. When unset, the server tries `full` and falls back to interpretation if the library cannot be used. | ``      |
 
 Example usage:

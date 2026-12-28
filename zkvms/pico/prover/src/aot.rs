@@ -141,25 +141,6 @@ pub(crate) fn prepare(
     }
 }
 
-/// [`build`] as `ERE_PICO_AOT` asks, for `preprocess`.
-pub(crate) fn preprocess(elf: &Elf, workspace_lockfile: Option<&str>) -> Result<(), Error> {
-    let (mode, explicit) = aot_mode()?;
-    if mode == AotMode::Off {
-        return Ok(());
-    }
-    match build(elf, workspace_lockfile) {
-        Ok(_) => Ok(()),
-        Err(err) if !explicit => {
-            warn!(
-                "{err}; the first prove retries the build, and proves on the interpreted runtime \
-                 if it fails again"
-            );
-            Ok(())
-        }
-        Err(err) => Err(err),
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;

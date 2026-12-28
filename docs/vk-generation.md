@@ -122,9 +122,11 @@ LambdaVM has no verifying key separate from the program: its verifier binds a pr
 
 ### Format
 
-The Pico v3 program key encodes the 20 canonical KoalaBear elements of the program's kernel
-verifying key as little-endian `u32` limbs (80 bytes). Use the same Pico source revision to
-compile the ELF, generate the key, and verify the corresponding Compress v5 proof.
+For Pico v3.3.0, Ere reads the RISC-V `vm_vk` from the v3 VK bundle as the program key.
+It encodes 20 canonical KoalaBear elements as little-endian `u32` limbs (80 bytes).
+Use the same Pico source revision to compile the ELF, generate the key, and verify its
+Compress v5 proof. The previous 100-byte keys and Compress v4 proofs require the corresponding
+older verifier. Rebuild the guest and regenerate its key and proof when upgrading.
 
 ### Instructions
 

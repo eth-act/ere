@@ -69,14 +69,16 @@
 //! thread, which bounds proving on several cards, and the replay workers run compiled code
 //! instead of interpreting every block. The proof is the same either way.
 //!
-//! - `preprocess` builds the library. Otherwise the first prove of a program builds it, outside the
-//!   reported time; later proves load the cached library.
+//! - `preprocess` builds the library and reports any build error. A successful `preprocess` also
+//!   lets the next prove load AOT after an earlier fallback. Otherwise the first prove of a program
+//!   builds the library outside the reported time, and later proves reuse it.
 //! - `ERE_PICO_AOT` picks what runs compiled code: `full` (the snapshot thread and the replay
 //!   workers), `snapshot` (the snapshot thread alone) or `off`. Unset, it is `full`, and a library
 //!   that cannot be built or loaded is logged and proving goes on interpreted; set, that is an
 //!   error.
-//! - The cache must be owned by the current user and accessible only by it (mode 700), as for
-//!   execution.
+//! - The cache and prebuilt dependencies contain native code. The current user must own those
+//!   directories, keep them private (mode 700), and use parent directories that other users cannot
+//!   write to. The same requirements apply to the pure-mode cache.
 //!
 //! ## Cost estimation
 //!

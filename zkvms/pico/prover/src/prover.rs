@@ -104,7 +104,16 @@ impl zkVMProver for PicoProver {
 
     /// Builds the guest's prove-time AOT library into its cache, unless `ERE_PICO_AOT=off`.
     fn preprocess(&self) -> Result<(), Error> {
-        aot::preprocess(&self.elf, self.aot_lockfile)
+        if aot::aot_mode()?.0 == aot::AotMode::Off {
+            return Ok(());
+        }
+        aot::build(&self.elf, self.aot_lockfile)?;
+        let mut proving = self.proving()?;
+        // A successful prebuild lets the next prove attach AOT after an earlier fallback.
+        if !proving.prover.emulates_with_aot() {
+            proving.aot_prepared = false;
+        }
+        Ok(())
     }
 
     fn verifier(&self) -> &PicoVerifier {
@@ -146,8 +155,7 @@ impl zkVMProver for PicoProver {
     ) -> Result<(PublicValues, CostEstimation), Error> {
         let stdin = stdin(input)?;
 
-        let (execution, estimate) = self
-            .emulator()?
+        let (execution, estimate) = builder(&self.elf)
             .execute_with_cost(stdin)
             .map_err(Error::EstimateCost)?;
 
